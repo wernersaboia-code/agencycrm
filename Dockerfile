@@ -28,7 +28,7 @@ COPY . .
 # a máquina tinha pouca memória livre. O webpack roda no Node e fica no teto.
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_OUTPUT_STANDALONE=1 \
-    NODE_OPTIONS=--max-old-space-size=3072
+    NODE_OPTIONS=--max-old-space-size=2560
 RUN --mount=type=secret,id=env,target=/app/.env.production \
     npx prisma generate && npx next build --webpack
 
