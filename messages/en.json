@@ -970,7 +970,11 @@
             "noStudyVisits": "No study page visits in this period.",
             "vercelUnavailable": "Vercel data unavailable",
             "vercelNotConfigured": "Check the three VERCEL_ANALYTICS_* variables in production.",
-            "vercelError": "The query failed temporarily. Other indicators remain available."
+            "vercelError": "The query failed temporarily. Other indicators remain available.",
+            "umamiSubtitle": "Umami data from the site's VPS, refreshed every minute.",
+            "umamiSince": "Umami counting started on 11/30/2026, when the site left Vercel. Earlier history remains in the Vercel dashboard.",
+            "umamiVisitorsMeaning": "Visitors: Umami recognises a visitor by internet address and browser, without cookies; someone returning in the same month counts once in the period.",
+            "umamiNotConfigured": "Check the UMAMI_DATABASE_URL and NEXT_PUBLIC_UMAMI_WEBSITE_ID variables in the VPS .env.production."
         },
         "searchConsole": {
             "subtitle": "Organic Google performance for Easy Prospect.",

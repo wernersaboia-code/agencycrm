@@ -7,14 +7,24 @@ import { CountryAnalytics } from "@/components/admin/country-analytics"
 import { AnalyticsRanking, AnalyticsTabbedRanking } from "@/components/admin/analytics-ranking"
 import { getAdminLocale, getAdminTranslations } from "@/lib/i18n/admin-locale"
 import { getVercelWebAnalytics, type VercelAnalyticsFilters } from "@/lib/analytics/vercel-web-analytics"
+import { getUmamiWebAnalytics } from "@/lib/analytics/umami-web-analytics"
 import type { VisitasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
 import { prisma } from "@/lib/prisma"
 
 export const dynamic = "force-dynamic"
 
+/**
+ * Fonte dos números. Desde 30.11.2026 o site roda na VPS, sem Vercel Web
+ * Analytics: com UMAMI_DATABASE_URL a tela lê o Umami da VPS; sem ela, segue
+ * na API da Vercel (caso o site volte para lá).
+ */
+function usaUmami() {
+    return Boolean(process.env.UMAMI_DATABASE_URL)
+}
+
 export async function generateMetadata() {
     const t = await getAdminTranslations("admin.analytics")
-    return { title: t("vercelTitle"), description: t("vercelSubtitle") }
+    return { title: t("vercelTitle"), description: t(usaUmami() ? "umamiSubtitle" : "vercelSubtitle") }
 }
 
 function selected(value: string | undefined, max = 200) {
@@ -35,7 +45,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
         study: selected(params.study),
     }
     const [data, locale, t, estudos] = await Promise.all([
-        getVercelWebAnalytics(filters),
+        usaUmami() ? getUmamiWebAnalytics(filters) : getVercelWebAnalytics(filters),
         getAdminLocale(),
         getAdminTranslations("admin.analytics"),
         // Todos os estudos do catálogo, não só os visitados: o filtro também
@@ -49,11 +59,12 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
     const nomeDoEstudo = new Map(estudos.map((estudo) => [estudo.slug, estudo.name]))
     const linhasDeEstudo = data.studies.map((estudo) => linhaDeEstudo(estudo, nomeDoEstudo))
 
+    const umami = usaUmami()
     const viewsPerVisitor = data.visitors > 0 ? (data.pageviews / data.visitors).toFixed(1) : "0"
 
     return (
         <div className="space-y-6">
-            <div><h1 className="text-3xl font-bold tracking-tight">{t("vercelTitle")}</h1><p className="text-muted-foreground">{t("vercelSubtitle")}</p></div>
+            <div><h1 className="text-3xl font-bold tracking-tight">{t("vercelTitle")}</h1><p className="text-muted-foreground">{t(umami ? "umamiSubtitle" : "vercelSubtitle")}</p></div>
 
             <Card>
                 <CardHeader><CardTitle className="text-base">{t("filters")}</CardTitle></CardHeader>
@@ -72,7 +83,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
             </Card>
 
             {data.status !== "ready" ? (
-                <Card><CardContent className="py-8 text-center text-muted-foreground">{data.status === "not_configured" ? t("vercelNotConfigured") : t("vercelError")}</CardContent></Card>
+                <Card><CardContent className="py-8 text-center text-muted-foreground">{data.status === "not_configured" ? t(umami ? "umamiNotConfigured" : "vercelNotConfigured") : t("vercelError")}</CardContent></Card>
             ) : (
                 <>
                     <div className="grid gap-4 md:grid-cols-3">
@@ -80,8 +91,17 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
                         <Kpi title={t("visitors")} value={data.visitors.toLocaleString()} icon={Users} />
                         <Kpi title={t("viewsPerVisitor")} value={viewsPerVisitor} icon={Globe2} />
                     </div>
-                    <p className="text-sm text-muted-foreground">{t("bounceRateUnavailable")}</p>
-                    <p className="text-sm text-muted-foreground">{t("visitorsMeaning")}</p>
+                    {umami ? (
+                        <>
+                            <p className="text-sm text-muted-foreground">{t("umamiSince")}</p>
+                            <p className="text-sm text-muted-foreground">{t("umamiVisitorsMeaning")}</p>
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-sm text-muted-foreground">{t("bounceRateUnavailable")}</p>
+                            <p className="text-sm text-muted-foreground">{t("visitorsMeaning")}</p>
+                        </>
+                    )}
                     <p className="text-sm text-muted-foreground">{t("teamExcluded")}</p>
                     <Card><CardHeader><CardTitle>{days === 1 ? t("trafficLast24Hours") : t("trafficEvolution")}</CardTitle></CardHeader><CardContent><VercelAnalyticsChart data={data.daily} /></CardContent></Card>
                     <AnalyticsRanking title={t("topStudies")} rows={linhasDeEstudo} total={linhasDeEstudo.reduce((soma, linha) => soma + linha.pageviews, 0)} base="pageviews" labels={{ ...rankingLabels(t, "topStudies", linhasDeEstudo.length), dialogDescription: t("topStudiesDesc") }} emptyLabel={t("noStudyVisits")} />

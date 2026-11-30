@@ -970,7 +970,11 @@
             "noStudyVisits": "Nenhuma visita a página de estudo no período.",
             "vercelUnavailable": "Dados do Vercel indisponíveis",
             "vercelNotConfigured": "Confira as três variáveis VERCEL_ANALYTICS_* no ambiente de produção.",
-            "vercelError": "A consulta falhou temporariamente. Os demais indicadores continuam atualizados."
+            "vercelError": "A consulta falhou temporariamente. Os demais indicadores continuam atualizados.",
+            "umamiSubtitle": "Dados do Umami, na VPS do site, atualizados a cada minuto.",
+            "umamiSince": "A contagem pelo Umami começou em 30/11/2026, quando o site saiu da Vercel. O histórico anterior ficou no painel da Vercel.",
+            "umamiVisitorsMeaning": "Visitantes: o Umami reconhece o visitante pelo endereço de internet e pelo navegador, sem cookies; quem volta no mesmo mês conta uma vez no período.",
+            "umamiNotConfigured": "Confira as variáveis UMAMI_DATABASE_URL e NEXT_PUBLIC_UMAMI_WEBSITE_ID no .env.production da VPS."
         },
         "searchConsole": {
             "subtitle": "Desempenho orgânico do Google para o Easy Prospect.",

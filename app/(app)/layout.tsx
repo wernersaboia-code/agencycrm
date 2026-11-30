@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { SiteAnalytics } from "@/components/analytics/site-analytics"
+import { UmamiAnalytics } from "@/components/analytics/umami-analytics"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { headers } from "next/headers"
 import { getLocale, getTranslations } from "next-intl/server"
@@ -102,6 +103,8 @@ export default async function AppRootLayout({
                 <SiteAnalytics somenteEntrada />
                 <SpeedInsights />
             </>
+        ) : process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ? (
+            <UmamiAnalytics websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} somenteEntrada />
         ) : null}
         </body>
         </html>

@@ -970,7 +970,11 @@
             "noStudyVisits": "Keine Besuche von Studienseiten im Zeitraum.",
             "vercelUnavailable": "Vercel-Daten nicht verfügbar",
             "vercelNotConfigured": "Prüfen Sie die drei Variablen VERCEL_ANALYTICS_* in der Produktionsumgebung.",
-            "vercelError": "Die Abfrage ist vorübergehend fehlgeschlagen. Die übrigen Kennzahlen sind weiterhin aktuell."
+            "vercelError": "Die Abfrage ist vorübergehend fehlgeschlagen. Die übrigen Kennzahlen sind weiterhin aktuell.",
+            "umamiSubtitle": "Umami-Daten vom VPS der Website, jede Minute aktualisiert.",
+            "umamiSince": "Die Zählung mit Umami begann am 30.11.2026, als die Website Vercel verlassen hat. Frühere Daten bleiben im Vercel-Dashboard.",
+            "umamiVisitorsMeaning": "Besucher: Umami erkennt Besucher an Internetadresse und Browser, ohne Cookies; wer im selben Monat wiederkommt, zählt im Zeitraum einmal.",
+            "umamiNotConfigured": "Prüfen Sie die Variablen UMAMI_DATABASE_URL und NEXT_PUBLIC_UMAMI_WEBSITE_ID in der .env.production des VPS."
         },
         "searchConsole": {
             "subtitle": "Organische Google-Leistung von Easy Prospect.",

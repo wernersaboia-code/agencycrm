@@ -1,0 +1,308 @@
+import "server-only"
+
+import { Pool } from "pg"
+import { unstable_cache } from "next/cache"
+import { agruparPorEstudo, paginasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
+import type {
+    VercelAnalyticsFilters,
+    VercelAnalyticsRow,
+    VercelWebAnalyticsData,
+} from "@/lib/analytics/vercel-web-analytics"
+
+/**
+ * Audiência do site lida do Umami da VPS production-01.
+ *
+ * Desde 30.11.2026 o site roda na VPS, onde o Vercel Web Analytics não existe.
+ * O Umami já rodava lá para o storyverse; a Easy Prospect ganhou um site
+ * próprio nele, e o script é servido pelo próprio domínio (/u/script.js, pelo
+ * Caddy), com a mesma regra de não contar a equipe (trafego-interno.ts).
+ *
+ * A leitura é direta no banco do Umami, com um usuário só de leitura
+ * (`easyprospect_ro`) que enxerga duas views já filtradas pelo site da Easy
+ * Prospect — ep_website_event e ep_session —, e nada das tabelas originais nem
+ * das visitas do storyverse.
+ *
+ * Devolve o MESMO formato do módulo da Vercel, para a tela do admin não mudar.
+ * Visitante aqui é a sessão do Umami (hash de IP + navegador, com sal que muda
+ * todo mês): quem volta no mesmo mês conta uma vez no período.
+ */
+
+const FUSO = "America/Fortaleza"
+
+/** Domínios do próprio site: navegação interna não é origem de tráfego. */
+const DOMINIOS_PROPRIOS = ["www.easyprospect.com.br", "easyprospect.com.br"]
+
+let pool: Pool | null = null
+
+function getPool(url: string) {
+    pool ??= new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30_000, statement_timeout: 8_000 })
+    return pool
+}
+
+type Linha = { label: string | null; pageviews: string | number; visitors: string | number }
+
+/** Coluna de cada dimensão, sempre de `e` (evento) ou `s` (sessão). */
+const COLUNAS = {
+    path: "e.url_path",
+    country: "s.country",
+    referrer: "e.referrer_domain",
+    device: "s.device",
+    browser: "s.browser",
+    os: "s.os",
+} as const
+
+type Dimensao = keyof typeof COLUNAS
+
+const ROTULO_VAZIO: Record<Dimensao, string> = {
+    path: "Página não identificada",
+    country: "País não identificado",
+    referrer: "Direto",
+    device: "Dispositivo desconhecido",
+    browser: "Navegador desconhecido",
+    os: "Sistema operacional desconhecido",
+}
+
+/** Nomes do Umami ("edge-chromium", "crios") no formato que a tela já mostrava. */
+const NAVEGADORES: Record<string, string> = {
+    chrome: "Chrome",
+    crios: "Chrome (iOS)",
+    "edge-chromium": "Edge",
+    edge: "Edge",
+    "edge-ios": "Edge (iOS)",
+    firefox: "Firefox",
+    fxios: "Firefox (iOS)",
+    safari: "Safari",
+    ios: "Safari (iOS)",
+    "ios-webview": "WebView (iOS)",
+    opera: "Opera",
+    samsung: "Samsung Internet",
+    "chromium-webview": "WebView (Android)",
+    facebook: "Facebook",
+    instagram: "Instagram",
+    yandexbrowser: "Yandex",
+}
+
+const DISPOSITIVOS: Record<string, string> = {
+    desktop: "Desktop",
+    laptop: "Laptop",
+    mobile: "Mobile",
+    tablet: "Tablet",
+}
+
+function rotular(dimensao: Dimensao, valor: string | null): string {
+    const limpo = valor?.trim()
+    if (!limpo) return ROTULO_VAZIO[dimensao]
+    if (dimensao === "browser") return NAVEGADORES[limpo] ?? limpo
+    if (dimensao === "device") return DISPOSITIVOS[limpo] ?? limpo
+    if (dimensao === "country") return limpo.toUpperCase()
+    return limpo
+}
+
+/** Volta do rótulo exibido para o valor gravado no Umami (filtros vêm da tela). */
+function valorGravado(dimensao: Dimensao, rotulo: string): string | null {
+    if (rotulo === ROTULO_VAZIO[dimensao]) return null
+    const mapa = dimensao === "browser" ? NAVEGADORES : dimensao === "device" ? DISPOSITIVOS : null
+    const achado = mapa && Object.entries(mapa).find(([, nome]) => nome === rotulo)?.[0]
+    return achado ?? rotulo
+}
+
+class Consulta {
+    readonly condicoes: string[] = []
+    readonly valores: unknown[] = []
+
+    constructor(desde: Date, ate: Date) {
+        this.condicoes.push("e.event_type = 1")
+        this.condicoes.push(`e.created_at >= ${this.param(desde)}`)
+        this.condicoes.push(`e.created_at < ${this.param(ate)}`)
+    }
+
+    param(valor: unknown) {
+        this.valores.push(valor)
+        return `$${this.valores.length}`
+    }
+
+    igual(dimensao: Dimensao, rotulo: string | undefined) {
+        if (!rotulo) return this
+        const coluna = dimensao === "referrer" ? this.origem() : COLUNAS[dimensao]
+        const valor = valorGravado(dimensao, rotulo)
+        this.condicoes.push(valor === null ? `(${coluna} IS NULL OR ${coluna} = '')` : `${coluna} = ${this.param(valor)}`)
+        return this
+    }
+
+    paginas(caminhos: string[]) {
+        this.condicoes.push(`e.url_path = ANY(${this.param(caminhos)})`)
+        return this
+    }
+
+    /** Só páginas de estudo: /list/<slug> ou /<idioma>/list/<slug>. */
+    soEstudos() {
+        this.condicoes.push(`e.url_path ~ '^(/[a-z]{2})?/list/[^/]+$'`)
+        return this
+    }
+
+    /** Origem externa; navegação dentro do próprio site conta como direta. */
+    origem() {
+        return `CASE WHEN e.referrer_domain = ANY(${this.param(DOMINIOS_PROPRIOS)}) THEN NULL ELSE e.referrer_domain END`
+    }
+
+    get where() {
+        return this.condicoes.join(" AND ")
+    }
+}
+
+const FROM = "FROM ep_website_event e JOIN ep_session s ON s.session_id = e.session_id"
+
+async function porDimensao(db: Pool, base: () => Consulta, dimensao: Dimensao, limite: number): Promise<VercelAnalyticsRow[]> {
+    const q = base()
+    const coluna = dimensao === "referrer" ? q.origem() : COLUNAS[dimensao]
+    const { rows } = await db.query<Linha>(
+        `SELECT ${coluna} AS label, count(*) AS pageviews, count(DISTINCT e.session_id) AS visitors
+         ${FROM} WHERE ${q.where}
+         GROUP BY 1 ORDER BY 2 DESC, 3 DESC LIMIT ${limite}`,
+        q.valores
+    )
+    return rows.map((row) => ({
+        label: rotular(dimensao, row.label),
+        pageviews: Number(row.pageviews),
+        visitors: Number(row.visitors),
+    }))
+}
+
+function vazio(status: VercelWebAnalyticsData["status"], periodDays: number): VercelWebAnalyticsData {
+    return {
+        status,
+        periodDays,
+        pageviews: 0,
+        visitors: 0,
+        daily: [],
+        topPages: [],
+        countries: [],
+        referrers: [],
+        devices: [],
+        browsers: [],
+        operatingSystems: [],
+        allPages: [],
+        allCountries: [],
+        allReferrers: [],
+        allDevices: [],
+        allBrowsers: [],
+        allOperatingSystems: [],
+        studies: [],
+        filterOptions: { pages: [], countries: [], devices: [], browsers: [], referrers: [], studies: [] },
+    }
+}
+
+function rotulos(linhas: VercelAnalyticsRow[]) {
+    return linhas.map((linha) => linha.label)
+}
+
+const getCachedUmamiWebAnalytics = unstable_cache(
+    async (filters: VercelAnalyticsFilters): Promise<VercelWebAnalyticsData> => {
+        const url = process.env.UMAMI_DATABASE_URL
+        if (!url) return vazio("not_configured", filters.days)
+
+        const ate = new Date()
+        const desde = new Date(ate.getTime() - filters.days * 24 * 60 * 60 * 1000)
+        const db = getPool(url)
+
+        const filtrada = () => {
+            const q = new Consulta(desde, ate)
+                .igual("path", filters.path)
+                .igual("country", filters.country)
+                .igual("device", filters.device)
+                .igual("browser", filters.browser)
+                .igual("referrer", filters.referrer)
+            return filters.study ? q.paginas(paginasDoEstudo(filters.study)) : q
+        }
+        const semFiltro = () => new Consulta(desde, ate)
+        const temFiltro = Boolean(filters.path || filters.country || filters.device || filters.browser || filters.referrer || filters.study)
+
+        try {
+            const q = filtrada()
+            const unidade = filters.days === 1 ? "hour" : "day"
+            const fuso = q.param(FUSO)
+            const serie = await db.query<{ bucket: Date; pageviews: string; visitors: string }>(
+                `SELECT date_trunc('${unidade}', e.created_at AT TIME ZONE ${fuso}) AS bucket,
+                        count(*) AS pageviews, count(DISTINCT e.session_id) AS visitors
+                 ${FROM} WHERE ${q.where} GROUP BY 1 ORDER BY 1`,
+                q.valores
+            )
+            const totais = filtrada()
+            const total = await db.query<{ pageviews: string; visitors: string }>(
+                `SELECT count(*) AS pageviews, count(DISTINCT e.session_id) AS visitors ${FROM} WHERE ${totais.where}`,
+                totais.valores
+            )
+
+            const [paginas, paises, origens, dispositivos, navegadores, sistemas, paginasDeEstudo] = await Promise.all([
+                porDimensao(db, filtrada, "path", 100),
+                porDimensao(db, filtrada, "country", 100),
+                porDimensao(db, filtrada, "referrer", 100),
+                porDimensao(db, filtrada, "device", 50),
+                porDimensao(db, filtrada, "browser", 50),
+                porDimensao(db, filtrada, "os", 50),
+                porDimensao(db, () => filtrada().soEstudos(), "path", 500),
+            ])
+
+            const opcoes = temFiltro
+                ? await Promise.all([
+                      porDimensao(db, semFiltro, "path", 100),
+                      porDimensao(db, semFiltro, "country", 100),
+                      porDimensao(db, semFiltro, "device", 50),
+                      porDimensao(db, semFiltro, "referrer", 100),
+                      porDimensao(db, semFiltro, "browser", 50),
+                  ])
+                : [paginas, paises, dispositivos, origens, navegadores]
+
+            // O bucket vem como horário local "sem fuso" (AT TIME ZONE); o
+            // rótulo é montado a partir dele sem nova conversão.
+            const daily = serie.rows.map((row) => {
+                const iso = new Date(row.bucket).toISOString()
+                return {
+                    label: filters.days === 1 ? iso.slice(11, 16) : iso.slice(0, 10),
+                    timestamp: iso,
+                    pageviews: Number(row.pageviews),
+                    visitors: Number(row.visitors),
+                }
+            })
+            const studies = agruparPorEstudo(paginasDeEstudo)
+
+            return {
+                status: "ready",
+                periodDays: filters.days,
+                pageviews: Number(total.rows[0]?.pageviews ?? 0),
+                visitors: Number(total.rows[0]?.visitors ?? 0),
+                daily,
+                topPages: paginas.slice(0, 10),
+                countries: paises.slice(0, 6),
+                referrers: origens.slice(0, 10),
+                devices: dispositivos.slice(0, 10),
+                browsers: navegadores.slice(0, 10),
+                operatingSystems: sistemas.slice(0, 10),
+                allPages: paginas,
+                allCountries: paises,
+                allReferrers: origens,
+                allDevices: dispositivos,
+                allBrowsers: navegadores,
+                allOperatingSystems: sistemas,
+                studies,
+                filterOptions: {
+                    pages: rotulos(opcoes[0]),
+                    countries: rotulos(opcoes[1]),
+                    devices: rotulos(opcoes[2]),
+                    referrers: rotulos(opcoes[3]),
+                    browsers: rotulos(opcoes[4]),
+                    studies: studies.map((study) => study.slug),
+                },
+            }
+        } catch (error) {
+            console.error("[umami-analytics] Falha ao consultar métricas:", error)
+            return vazio("error", filters.days)
+        }
+    },
+    ["umami-web-analytics-v1"],
+    { revalidate: 60 }
+)
+
+export async function getUmamiWebAnalytics(filters: VercelAnalyticsFilters = { days: 30 }) {
+    return getCachedUmamiWebAnalytics(filters)
+}

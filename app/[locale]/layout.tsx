@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { SiteAnalytics } from "@/components/analytics/site-analytics"
+import { UmamiAnalytics } from "@/components/analytics/umami-analytics"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server"
@@ -160,6 +161,9 @@ export default async function MarketplaceLayout({
                 <SiteAnalytics />
                 <SpeedInsights />
             </>
+        ) : process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ? (
+            // Na VPS a contagem é do Umami (ver components/analytics/umami-analytics.tsx).
+            <UmamiAnalytics websiteId={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
         ) : null}
         </body>
         </html>

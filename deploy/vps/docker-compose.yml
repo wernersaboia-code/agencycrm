@@ -22,3 +22,13 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+    networks:
+      - default
+      # Banco do Umami, para o cartão de audiência do admin. O usuário
+      # `easyprospect_ro` só lê duas views filtradas pelo site da Easy Prospect.
+      - umami
+
+networks:
+  umami:
+    external: true
+    name: umami_default
