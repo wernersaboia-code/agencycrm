@@ -64,7 +64,9 @@ jobs:
         run: |
           umask 077
           printf '%s\n' "$ENV_PRODUCTION" > .env.production.vps
-          test -s .env.production.vps
+          # Segredo ausente vira uma linha em branco, que `test -s` aceitava
+          # (30.11.2026): exige a variável sem a qual o build não roda.
+          grep -q '^DATABASE_URL=.' .env.production.vps || { echo "segredo ENV_PRODUCTION ausente ou incompleto"; exit 1; }
 
       - name: Build e deploy
         env:
