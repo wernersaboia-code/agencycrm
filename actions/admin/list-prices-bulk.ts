@@ -83,6 +83,8 @@ async function semear(
 
     revalidatePath("/super-admin/marketplace/lists")
     revalidatePath("/catalog")
+    // Os cartões de destaque da home levam os preços no HTML estático.
+    revalidatePath("/[locale]", "page")
 
     return { updated }
 }

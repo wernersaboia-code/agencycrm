@@ -8,13 +8,24 @@ import { mergeMessages, type Messages } from "@/lib/i18n/merge-messages"
 
 export const SITE_TEXTS_CACHE_TAG = "site-texts-published"
 
+/**
+ * Um dia, não uma hora. Este cache é lido por `i18n/request.ts` em TODA página
+ * do funil, e o Next dá à página o MENOR `revalidate` de tudo o que ela lê: com
+ * 3600 aqui, o `revalidate = 86400` da ficha do estudo virava 1h na prática (o
+ * build mostrava "1h" ao lado das ~1.600 fichas). Isso manteve as ISR writes
+ * altas e ajudou a pausar a conta nova da Vercel em 30.11.2026.
+ *
+ * A publicação de um texto no admin não depende deste tempo: ela chama
+ * `updateTag(SITE_TEXTS_CACHE_TAG)` (actions/admin/site-content.ts), e a tag
+ * invalida junto as páginas que leram o cache.
+ */
 const getPublishedSiteTexts = unstable_cache(
     async (locale: Locale) => prisma.siteText.findMany({
         where: { locale, publishedValue: { not: null } },
         select: { key: true, publishedValue: true },
     }),
     ["site-texts-published-v1"],
-    { tags: [SITE_TEXTS_CACHE_TAG], revalidate: 3600 }
+    { tags: [SITE_TEXTS_CACHE_TAG], revalidate: 86400 }
 )
 
 function setMessageValue(messages: Record<string, unknown>, key: string, value: string) {

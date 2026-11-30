@@ -55,8 +55,10 @@ function localesDoInput(input: unknown): string[] {
 function revalidateBlog() {
     revalidatePath("/super-admin/blog")
     revalidatePath("/blog", "layout")
-    revalidatePath("/", "page")
-    revalidatePath("/de", "page")
+    // Chamada de posts da home, em todos os idiomas. O padrão da rota cobre o
+    // caminho interno (`/pt`, `/de`…); `/` e `/de` soltos não acertavam o
+    // destino da reescrita do idioma padrão nem os outros seis idiomas.
+    revalidatePath("/[locale]", "page")
 }
 
 // ---------- Categorias ----------

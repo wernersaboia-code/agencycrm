@@ -148,6 +148,10 @@ class SemPaginas extends Error {
 /**
  * URLs públicas das páginas, em ordem. Em cache com a mesma tag da amostra:
  * subir, ligar ou apagar uma amostra já invalida a tag.
+ *
+ * Um dia de `revalidate`, e não uma hora: a home lê este cache, e uma hora
+ * aqui virava o tempo de revalidação da home inteira (o Next usa o menor valor
+ * entre tudo o que a página lê). A tag já cobre toda mudança feita no admin.
  */
 const listarPaginas = unstable_cache(
     async (amostraId: string): Promise<string[]> => {
@@ -167,7 +171,7 @@ const listarPaginas = unstable_cache(
         )
     },
     ["free-sample-paginas"],
-    { tags: [TAG_AMOSTRA], revalidate: 3600 }
+    { tags: [TAG_AMOSTRA], revalidate: 86400 }
 )
 
 export async function getPaginasDaAmostra(amostraId: string): Promise<string[]> {

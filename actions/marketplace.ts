@@ -4,7 +4,8 @@
 import { prisma } from "@/lib/prisma"
 import type { LeadList, Prisma } from "@prisma/client"
 import { getActiveCurrency } from "@/lib/currency/server"
-import { resolveListPrices } from "@/lib/marketplace/list-prices"
+import { pickPrice, resolveListPrices } from "@/lib/marketplace/list-prices"
+import { DEFAULT_CURRENCY } from "@/lib/currency"
 import { CAMPOS_SO_DO_ADMIN } from "@/lib/marketplace/campos-do-admin"
 import { lerOrdenacao, ordenaPorNome, ordenarPorNome } from "@/lib/marketplace/ordenacao-catalogo"
 import { getSetores } from "@/lib/marketplace/setores-servidor"
@@ -56,7 +57,38 @@ export async function getFeaturedLists(limite = 4) {
         omit: CAMPOS_SO_DO_ADMIN,
     })
 
-    return comPrecoDoVisitante(lists)
+    return comTodosOsPrecos(lists)
+}
+
+/**
+ * Mesmo contrato da ficha do estudo (ListPriceBox): o servidor manda TODAS as
+ * moedas cadastradas e o cartão escolhe a do visitante no navegador.
+ *
+ * Ler o cookie de moeda aqui (`comPrecoDoVisitante`) tornava a home inteira
+ * dinâmica: cada visita, de gente ou de robô, era um render de origem cobrado
+ * em Fluid Active CPU, e foi a CPU que pausou a conta nova da Vercel em
+ * 30.11.2026. O HTML pré-renderizado sai em euro, que é o que qualquer
+ * visitante sem cookie já via.
+ */
+async function comTodosOsPrecos(lists: ListaPublica[]) {
+    const rows = await prisma.leadListPrice.findMany({
+        where: { listId: { in: lists.map((l) => l.id) } },
+        select: { listId: true, currency: true, amount: true },
+    })
+
+    return lists.map((list) => {
+        const precos = rows
+            .filter((row) => row.listId === list.id)
+            .map((row) => ({ currency: row.currency, amount: Number(row.amount) }))
+        const padrao = pickPrice(precos, DEFAULT_CURRENCY)
+        return {
+            ...list,
+            price: padrao ? padrao.amount : Number(list.price),
+            currency: padrao ? padrao.currency : list.currency,
+            priceIsFallback: padrao?.isFallback ?? false,
+            precos,
+        }
+    })
 }
 
 interface GetListsParams {

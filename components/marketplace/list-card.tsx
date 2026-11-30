@@ -10,6 +10,8 @@ import { formatCurrency } from "@/lib/utils"
 import { Globe, CheckCircle, ArrowRight, ShoppingCart, CalendarClock, Languages } from "lucide-react"
 import { FlagIcon } from "@/components/ui/flag-icon"
 import { useCart } from "@/contexts/cart-context"
+import { useActiveCurrency } from "@/lib/currency/client"
+import { pickPrice } from "@/lib/marketplace/list-prices"
 import { excecoesDoIdioma, nomeDePais } from "@/lib/i18n/nome-de-pais"
 
 export interface PreviewLead {
@@ -37,6 +39,13 @@ export interface MarketplaceListCardData {
     price: number
     currency: string
     priceIsFallback?: boolean
+    /**
+     * Todas as moedas cadastradas. Quando vem, o cartão escolhe a moeda do
+     * visitante no navegador e `price`/`currency` valem só para o HTML
+     * pré-renderizado (euro). A home manda isto para continuar estática; o
+     * catálogo, dinâmico, ainda manda o preço já resolvido no servidor.
+     */
+    precos?: { currency: string; amount: number }[]
     isActive: boolean
     isFeatured: boolean
     previewData: unknown
@@ -62,6 +71,10 @@ export function ListCard({ list }: ListCardProps) {
     const tCart = useTranslations("cart")
     const locale = useLocale()
     const { addItem } = useCart()
+    const moedaAtiva = useActiveCurrency()
+    const resolvido = list.precos ? pickPrice(list.precos, moedaAtiva) : null
+    const price = resolvido ? resolvido.amount : list.price
+    const currency = resolvido ? resolvido.currency : list.currency
     // Idioma da página, e não "pt-BR" fixo: o cartão em alemão dizia "nov. de 2026".
     const updatedAt = new Date(list.updatedAt).toLocaleDateString(locale, {
         month: "short",
@@ -84,8 +97,8 @@ export function ListCard({ list }: ListCardProps) {
             id: list.id,
             name: list.name,
             slug: list.slug,
-            price: list.price,
-            currency: list.currency,
+            price,
+            currency,
             totalLeads: list.totalLeads,
         })
     }
@@ -177,7 +190,7 @@ export function ListCard({ list }: ListCardProps) {
                     <div className="flex items-center justify-between">
                         <div>
                             <span className="text-2xl font-bold text-brand">
-                                {formatCurrency(list.price, list.currency, locale)}
+                                {formatCurrency(price, currency, locale)}
                             </span>
                         </div>
                         <Link

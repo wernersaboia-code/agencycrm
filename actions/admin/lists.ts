@@ -159,6 +159,12 @@ function revalidateListPaths(listSlug?: string) {
     // isto roda dentro de Server Action e precisa de expiração imediata —
     // motivo detalhado em actions/admin/free-sample.ts:32.
     updateTag(TAG_RESUMO_CATALOGO)
+
+    // Vitrine de destaques da home, nos 8 idiomas. A home virou estática em
+    // 30.11.2026 (o preço passou a ser escolhido no navegador) e só se refaz
+    // uma vez por dia; sem isto, marcar ou editar um destaque esperaria até lá.
+    // O padrão da rota, e não `/`, pelo mesmo motivo da ficha acima.
+    revalidatePath("/[locale]", "page")
 }
 
 /**

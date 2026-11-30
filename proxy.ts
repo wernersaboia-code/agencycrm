@@ -392,9 +392,15 @@ export async function proxy(request: NextRequest) {
     return respond()
 }
 
+// Cada requisição que casa com o matcher é uma invocação de função na Vercel
+// (o proxy roda em Node antes do cache), cobrada em Fluid Active CPU mesmo
+// quando a página vem do cache. Arquivos com extensão nunca precisam dele: o
+// próprio corpo do proxy já devolvia sem fazer nada para qualquer caminho com
+// ".". `robots.txt`, `sitemap.xml` e `manifest.webmanifest` são os que os
+// robôs mais pedem e agora não passam por aqui.
 export const config = {
     matcher: [
-        "/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+        "/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest|json|pdf|csv)$).*)",
     ],
 }
 
