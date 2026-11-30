@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     // No build de contêiner, poucos workers de pré-renderização: o padrão é
     // um por núcleo (16 na máquina de build), e cada um carrega o app inteiro
     // na memória. Com o Docker limitado a 4 GB o build caía no meio.
-    ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { experimental: { cpus: 2 } } : {}),
+    ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { experimental: { cpus: 1 } } : {}),
     // Módulo nativo (desenha as páginas da amostra gratuita, em
     // lib/free-sample/paginas.ts): o bundler não pode embuti-lo.
     serverExternalPackages: ['@napi-rs/canvas'],
