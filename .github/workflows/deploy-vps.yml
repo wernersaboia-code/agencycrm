@@ -1,0 +1,76 @@
+# Deploy da Easy Prospect na VPS production-01 a cada push no main.
+#
+# Por que no GitHub Actions: o build pré-renderiza ~1.600 páginas e derrubava o
+# Docker da máquina local (pouca memória livre no Windows); a VPS também não
+# comporta o build sem disputar memória com a produção do storyverse. Os
+# runners deste repositório público têm 16 GB e são gratuitos.
+#
+# O workflow reaproveita scripts/deploy-vps.sh. A imagem vai do runner para a
+# VPS por SSH (docker save | docker load); não passa por registro público.
+#
+# Segredos (Settings → Secrets and variables → Actions):
+#   VPS_SSH_KEY      chave privada de ~/.ssh/easyprospect_deploy_ci
+#   ENV_PRODUCTION   conteúdo de .env.production.vps (variáveis de produção)
+#
+# Repositório público: os logs são visíveis. Nada aqui imprime variáveis, e o
+# GitHub mascara os segredos se algo tentar imprimi-los.
+
+name: Deploy VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Um deploy por vez; um push novo espera o anterior terminar.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # O mesmo commit também chega ao repositório principal (privado), que não
+    # tem os segredos: só o espelho público publica.
+    if: github.repository == 'wernersaboiacarvalho/agencycrm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chave SSH da VPS
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Chave pública do servidor (conferida contra o known_hosts local em 30.11.2026).
+          echo "2.29.42.104 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGt+v3rNAMxcQfiFh9Y73Vzr6aVc3uJ7JxJaABxqREjT" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host storyverse
+              HostName 2.29.42.104
+              User deploy
+              IdentityFile ~/.ssh/deploy_key
+              IdentitiesOnly yes
+              ServerAliveInterval 30
+          EOF
+
+      - name: Variáveis de produção
+        env:
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+        run: |
+          umask 077
+          printf '%s\n' "$ENV_PRODUCTION" > .env.production.vps
+          test -s .env.production.vps
+
+      - name: Build e deploy
+        env:
+          DOCKER_BUILD_ARGS: --build-arg NEXT_BUILD_FLAGS= --build-arg NEXT_BUILD_CPUS=4 --build-arg NODE_HEAP_MB=6144
+        run: bash scripts/deploy-vps.sh
+
+      - name: Limpeza
+        if: always()
+        run: rm -f .env.production.vps ~/.ssh/deploy_key

@@ -13,8 +13,11 @@ const nextConfig: NextConfig = {
     output: process.env.NEXT_OUTPUT_STANDALONE === '1' ? 'standalone' : undefined,
     // No build de contêiner, poucos workers de pré-renderização: o padrão é
     // um por núcleo (16 na máquina de build), e cada um carrega o app inteiro
-    // na memória. Com o Docker limitado a 4 GB o build caía no meio.
-    ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { experimental: { cpus: 1 } } : {}),
+    // na memória. Com o Docker local limitado a 4 GB o build caía no meio.
+    // O Dockerfile define NEXT_BUILD_CPUS (1 local, mais no GitHub Actions).
+    ...(process.env.NEXT_OUTPUT_STANDALONE === '1'
+        ? { experimental: { cpus: Number(process.env.NEXT_BUILD_CPUS) || 1 } }
+        : {}),
     // Módulo nativo (desenha as páginas da amostra gratuita, em
     // lib/free-sample/paginas.ts): o bundler não pode embuti-lo.
     serverExternalPackages: ['@napi-rs/canvas'],

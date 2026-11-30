@@ -23,14 +23,19 @@ RUN npm ci --no-audit --no-fund
 FROM deps AS build
 WORKDIR /app
 COPY . .
-# Webpack, e não Turbopack, neste build: o Turbopack (Rust) não respeita o
-# teto do NODE_OPTIONS e derrubava o Docker local (4 GB) na compilação quando
-# a máquina tinha pouca memória livre. O webpack roda no Node e fica no teto.
+# Padrões pensados para a máquina local (Docker com 4 GB): webpack, porque o
+# Turbopack (Rust) não respeita o teto do NODE_OPTIONS e derrubava o Docker na
+# compilação, e 1 worker de pré-renderização. O GitHub Actions (16 GB) passa
+# NEXT_BUILD_FLAGS="" (Turbopack, como na Vercel) e mais workers.
+ARG NEXT_BUILD_FLAGS=--webpack
+ARG NEXT_BUILD_CPUS=1
+ARG NODE_HEAP_MB=2560
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_OUTPUT_STANDALONE=1 \
-    NODE_OPTIONS=--max-old-space-size=2560
+    NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS} \
+    NODE_OPTIONS=--max-old-space-size=${NODE_HEAP_MB}
 RUN --mount=type=secret,id=env,target=/app/.env.production \
-    npx prisma generate && npx next build --webpack
+    npx prisma generate && npx next build ${NEXT_BUILD_FLAGS}
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app

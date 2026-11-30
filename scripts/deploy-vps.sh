@@ -26,8 +26,11 @@ fi
 echo "== build easyprospect-web:$TAG (linux/amd64)"
 # Teto de 40 min: em 30.11.2026 o motor do Docker caiu no meio do build e o
 # comando ficou esperando por 1h30 sem dar erro.
+# DOCKER_BUILD_ARGS: o GitHub Actions passa Turbopack e mais workers (ver o
+# Dockerfile e .github/workflows/deploy-vps.yml). Vazio, valem os padrões locais.
+# shellcheck disable=SC2086
 DOCKER_BUILDKIT=1 timeout 40m docker build --platform linux/amd64 \
-    --secret id=env,src="$ENV_FILE" \
+    --secret id=env,src="$ENV_FILE" ${DOCKER_BUILD_ARGS:-} \
     -t "easyprospect-web:$TAG" -t easyprospect-web:latest .
 
 echo "== enviando imagem para $HOST"
