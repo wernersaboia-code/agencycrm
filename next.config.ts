@@ -7,6 +7,14 @@ import createNextIntlPlugin from 'next-intl/plugin'
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
+    // Build para contêiner (Dockerfile, VPS): o `standalone` copia só os
+    // arquivos que o servidor usa, e a imagem fica com uma fração do
+    // node_modules. Ligado por variável para o build da Vercel seguir igual.
+    output: process.env.NEXT_OUTPUT_STANDALONE === '1' ? 'standalone' : undefined,
+    // No build de contêiner, poucos workers de pré-renderização: o padrão é
+    // um por núcleo (16 na máquina de build), e cada um carrega o app inteiro
+    // na memória. Com o Docker limitado a 4 GB o build caía no meio.
+    ...(process.env.NEXT_OUTPUT_STANDALONE === '1' ? { experimental: { cpus: 2 } } : {}),
     // Módulo nativo (desenha as páginas da amostra gratuita, em
     // lib/free-sample/paginas.ts): o bundler não pode embuti-lo.
     serverExternalPackages: ['@napi-rs/canvas'],

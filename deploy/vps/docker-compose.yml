@@ -1,0 +1,24 @@
+# Easy Prospect na VPS production-01 (/home/deploy/easyprospect).
+#
+# O Caddy central (/home/deploy/edge) entra na rede `easyprospect_default` e
+# faz o proxy para `easyprospect-web-1:3000`; nenhuma porta é publicada aqui.
+#
+# Limites de memória e CPU porque a máquina é dividida com a produção do
+# storyverse: um pico do site não pode derrubar os outros serviços.
+
+name: easyprospect
+
+services:
+  web:
+    image: easyprospect-web:${TAG:-latest}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_OPTIONS: --max-old-space-size=640
+    mem_limit: 1g
+    cpus: 1.5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

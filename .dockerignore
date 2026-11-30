@@ -1,0 +1,12 @@
+.git
+.next
+.claude
+.hermes.md
+node_modules
+deliverables
+docs
+inspecao-indexacao.csv
+*.log
+.env
+.env.*
+tsconfig.tsbuildinfo

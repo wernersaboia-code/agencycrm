@@ -95,8 +95,14 @@ export default async function AppRootLayout({
         <Providers>
             {children}
         </Providers>
-        <SiteAnalytics somenteEntrada />
-        <SpeedInsights />
+        {/* Só na Vercel: fora dela os scripts de /_vercel/* dão 404, e cada
+            404 passava pelo servidor. Ver o comentário em app/[locale]/layout.tsx. */}
+        {process.env.VERCEL ? (
+            <>
+                <SiteAnalytics somenteEntrada />
+                <SpeedInsights />
+            </>
+        ) : null}
         </body>
         </html>
     )

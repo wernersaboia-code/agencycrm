@@ -150,8 +150,17 @@ export default async function MarketplaceLayout({
                 </CartProvider>
             </NextIntlClientProvider>
         </Providers>
-        <SiteAnalytics />
-        <SpeedInsights />
+        {/* Web Analytics e Speed Insights só existem na Vercel (a variável
+            VERCEL é definida por ela no build e na execução). Desde 30.11.2026
+            o site também roda em contêiner na VPS, onde os scripts de
+            /_vercel/* dão 404 — e cada 404 era uma requisição a mais no
+            servidor, sem medir nada. */}
+        {process.env.VERCEL ? (
+            <>
+                <SiteAnalytics />
+                <SpeedInsights />
+            </>
+        ) : null}
         </body>
         </html>
     )
