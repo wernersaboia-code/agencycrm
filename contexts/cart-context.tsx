@@ -150,13 +150,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
             const exists = current.find((i) => i.id === item.id)
 
             if (exists) {
-                toast.info(`"${item.name}" já está no carrinho`)
+                toast.info(tCart("alreadyInCart", { name: item.name }))
                 return current
             }
 
             // O drawer abre logo abaixo (setIsOpen), então o toast é só uma
             // confirmação leve — sem ação redundante "Ver carrinho".
-            toast.success(`"${item.name}" adicionado ao carrinho!`)
+            toast.success(tCart("addedToCart", { name: item.name }))
             wasAdded = true
 
             return [...current, item]

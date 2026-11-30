@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { formatCurrency } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Calendar, CheckCircle, ChevronDown, Database, Download, FileText } from "lucide-react"
@@ -55,7 +55,11 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
     const [expanded, setExpanded] = useState(false)
     const [downloading, setDownloading] = useState<string | null>(null)
     const format = useFormatter()
+    const locale = useLocale()
     const t = useTranslations("purchases")
+    // Download e "baixar tudo" só em pedido pago: num pendente a rota de
+    // download nega, e o botão prometia um arquivo que não vinha.
+    const pago = purchase.status === "paid"
 
     const statusColors: Record<string, string> = {
         paid: "bg-indigo-100 text-indigo-700",
@@ -64,11 +68,13 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
         refunded: "bg-muted text-foreground",
     }
 
+    // Antes era um mapa fixo em português ("Pendente", "Pedido #…",
+    // "lista(s)"), que aparecia assim em todos os idiomas.
     const statusLabels: Record<string, string> = {
-        paid: "Pago",
-        pending: "Pendente",
-        failed: "Falhou",
-        refunded: "Reembolsado",
+        paid: t("statusPaid"),
+        pending: t("statusPending"),
+        failed: t("statusFailed"),
+        refunded: t("statusRefunded"),
     }
 
     const downloadPdf = (itemId: string) => {
@@ -79,9 +85,9 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
         setDownloading(itemId)
         try {
             downloadPdf(itemId)
-            toast.success("Download do PDF iniciado!")
+            toast.success(t("downloadStarted"))
         } catch (error) {
-            toast.error("Erro ao fazer download")
+            toast.error(t("downloadError"))
             console.error(error)
         } finally {
             setDownloading(null)
@@ -95,9 +101,9 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
                 downloadPdf(item.id)
                 await new Promise((resolve) => setTimeout(resolve, 500))
             }
-            toast.success("Downloads iniciados!")
+            toast.success(t("downloadsStarted"))
         } catch (error) {
-            toast.error("Erro ao fazer downloads")
+            toast.error(t("downloadError"))
             console.error(error)
         } finally {
             setDownloading(null)
@@ -119,7 +125,7 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
                         <div className="min-w-0">
                             <div className="mb-1 flex flex-wrap items-center gap-2">
                                 <h3 className="font-semibold text-foreground">
-                                    Pedido #{purchase.id.slice(0, 8)}
+                                    {t("orderNumber", { id: purchase.id.slice(0, 8) })}
                                 </h3>
                                 <span className={`rounded-md px-2 py-1 text-xs font-medium ${statusColors[purchase.status] || "bg-muted text-foreground"}`}>
                                     {statusLabels[purchase.status] || purchase.status}
@@ -130,7 +136,7 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
                                     <Calendar className="h-3 w-3" />
                                     {format.dateTime(new Date(purchase.createdAt), DATA_CURTA)}
                                 </span>
-                                <span>{purchase.items.length} lista(s)</span>
+                                <span>{t("studiesCount", { count: purchase.items.length })}</span>
                             </div>
                         </div>
                     </div>
@@ -138,7 +144,7 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
                         <div className="text-left sm:text-right">
                             <div className="text-xl font-bold text-brand">
-                                {formatCurrency(purchase.total, purchase.currency)}
+                                {formatCurrency(purchase.total, purchase.currency, locale)}
                             </div>
                         </div>
                         <ChevronDown className={`h-5 w-5 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -165,34 +171,36 @@ export function PublicPurchaseCard({ purchase, mostrarComprovante = false }: Pub
 
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                     <span className="font-medium text-foreground sm:text-right">
-                                        {formatCurrency(item.price, purchase.currency)}
+                                        {formatCurrency(item.price, purchase.currency, locale)}
                                     </span>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={(e) => {
-                                            e.stopPropagation()
-                                            handleDownload(item.id)
-                                        }}
-                                        disabled={downloading !== null}
-                                    >
-                                        <Download className={`h-4 w-4 ${downloading === item.id ? "animate-spin" : ""}`} />
-                                        Baixar PDF
-                                    </Button>
+                                    {pago && (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={(e) => {
+                                                e.stopPropagation()
+                                                handleDownload(item.id)
+                                            }}
+                                            disabled={downloading !== null}
+                                        >
+                                            <Download className={`h-4 w-4 ${downloading === item.id ? "animate-spin" : ""}`} />
+                                            {t("downloadPdf")}
+                                        </Button>
+                                    )}
                                 </div>
                             </div>
                         ))}
                     </div>
 
                     <div className="mt-4 flex flex-wrap gap-3">
-                        {purchase.items.length > 1 && (
+                        {pago && purchase.items.length > 1 && (
                             <Button
                                 className="bg-brand hover:bg-brand-hover"
                                 onClick={() => handleDownloadAll()}
                                 disabled={downloading !== null}
                             >
                                 <Download className={`h-4 w-4 ${downloading === "all" ? "animate-spin" : ""}`} />
-                                Baixar tudo (PDF)
+                                {t("downloadAll")}
                             </Button>
                         )}
 

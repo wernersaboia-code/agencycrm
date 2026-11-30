@@ -366,7 +366,9 @@
         "trustDownload": "Download nach der Bestätigung freigegeben",
         "trustReview": "Sie prüfen die Bestellung vor der Zahlung",
         "currencyFellBack": "Für eine der Studien im Warenkorb gibt es keinen Preis in dieser Währung. Der Warenkorb steht wieder auf Euro.",
-        "itemUnavailable": "Eine Studie ist aus dem Katalog genommen worden und wurde aus Ihrem Warenkorb entfernt."
+        "itemUnavailable": "Eine Studie ist aus dem Katalog genommen worden und wurde aus Ihrem Warenkorb entfernt.",
+        "addedToCart": "„{name}“ wurde in den Warenkorb gelegt!",
+        "alreadyInCart": "„{name}“ ist bereits im Warenkorb"
     },
     "catalog": {
         "metaTitle": "Studienkatalog",
@@ -571,7 +573,18 @@
         "guidanceRequestTitle": "Brauchen Sie einen weiteren Markt?",
         "guidanceRequestText": "Unser Portfolio wächst mit der Nachfrage. Sagen Sie uns, welche Branche und welches Land Sie brauchen.",
         "guidanceRequestLink": "Studie anfragen",
-        "receiptButton": "Beleg herunterladen"
+        "receiptButton": "Beleg herunterladen",
+        "orderNumber": "Bestellung #{id}",
+        "statusPaid": "Bezahlt",
+        "statusPending": "Ausstehend",
+        "statusFailed": "Fehlgeschlagen",
+        "statusRefunded": "Erstattet",
+        "studiesCount": "{count, plural, one {# Studie} other {# Studien}}",
+        "downloadPdf": "PDF herunterladen",
+        "downloadAll": "Alle herunterladen (PDF)",
+        "downloadStarted": "PDF-Download gestartet!",
+        "downloadsStarted": "Downloads gestartet!",
+        "downloadError": "Der Download konnte nicht gestartet werden."
     },
     "about": {
         "meta": {

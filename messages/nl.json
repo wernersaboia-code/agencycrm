@@ -366,7 +366,9 @@
         "trustDownload": "Download beschikbaar na bevestiging",
         "trustReview": "U controleert de bestelling voordat u betaalt",
         "currencyFellBack": "Een van de studies in uw winkelwagen heeft geen prijs in die valuta. De winkelwagen staat weer op euro.",
-        "itemUnavailable": "Een studie is uit de catalogus gehaald en is uit uw winkelwagen verwijderd."
+        "itemUnavailable": "Een studie is uit de catalogus gehaald en is uit uw winkelwagen verwijderd.",
+        "addedToCart": "\"{name}\" toegevoegd aan je winkelwagen!",
+        "alreadyInCart": "\"{name}\" zit al in je winkelwagen"
     },
     "catalog": {
         "metaTitle": "Catalogus van studies",
@@ -571,7 +573,18 @@
         "guidanceRequestTitle": "Een andere markt nodig?",
         "guidanceRequestText": "Ons portfolio groeit mee met de vraag. Laat ons weten welke branche en welk land u nodig hebt.",
         "guidanceRequestLink": "Een studie aanvragen",
-        "receiptButton": "Bewijs downloaden"
+        "receiptButton": "Bewijs downloaden",
+        "orderNumber": "Bestelling #{id}",
+        "statusPaid": "Betaald",
+        "statusPending": "In behandeling",
+        "statusFailed": "Mislukt",
+        "statusRefunded": "Terugbetaald",
+        "studiesCount": "{count, plural, one {# studie} other {# studies}}",
+        "downloadPdf": "PDF downloaden",
+        "downloadAll": "Alles downloaden (PDF)",
+        "downloadStarted": "PDF-download gestart!",
+        "downloadsStarted": "Downloads gestart!",
+        "downloadError": "De download kon niet worden gestart."
     },
     "about": {
         "meta": {

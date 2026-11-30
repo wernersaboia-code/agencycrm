@@ -366,7 +366,9 @@
         "trustDownload": "Download unlocked after confirmation",
         "trustReview": "Review your order before you pay",
         "currencyFellBack": "One of the studies in your cart has no price in that currency. The cart went back to euro.",
-        "itemUnavailable": "A study left the catalogue and was removed from your cart."
+        "itemUnavailable": "A study left the catalogue and was removed from your cart.",
+        "addedToCart": "\"{name}\" added to your cart!",
+        "alreadyInCart": "\"{name}\" is already in your cart"
     },
     "catalog": {
         "metaTitle": "Catalogue of studies",
@@ -571,7 +573,18 @@
         "guidanceRequestTitle": "Need another market?",
         "guidanceRequestText": "Our portfolio grows with demand. Tell us which industry and which country you need.",
         "guidanceRequestLink": "Request a study",
-        "receiptButton": "Download receipt"
+        "receiptButton": "Download receipt",
+        "orderNumber": "Order #{id}",
+        "statusPaid": "Paid",
+        "statusPending": "Pending",
+        "statusFailed": "Failed",
+        "statusRefunded": "Refunded",
+        "studiesCount": "{count, plural, one {# study} other {# studies}}",
+        "downloadPdf": "Download PDF",
+        "downloadAll": "Download all (PDF)",
+        "downloadStarted": "PDF download started!",
+        "downloadsStarted": "Downloads started!",
+        "downloadError": "The download could not be started."
     },
     "about": {
         "meta": {

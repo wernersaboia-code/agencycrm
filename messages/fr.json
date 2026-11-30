@@ -366,7 +366,9 @@
         "trustDownload": "Téléchargement débloqué après confirmation",
         "trustReview": "Vous vérifiez la commande avant de payer",
         "currencyFellBack": "L'une des études du panier n'a pas de prix dans cette devise. Le panier est revenu à l'euro.",
-        "itemUnavailable": "Une étude a quitté le catalogue et a été retirée de votre panier."
+        "itemUnavailable": "Une étude a quitté le catalogue et a été retirée de votre panier.",
+        "addedToCart": "« {name} » ajouté au panier !",
+        "alreadyInCart": "« {name} » est déjà dans le panier"
     },
     "catalog": {
         "metaTitle": "Catalogue d'études",
@@ -571,7 +573,18 @@
         "guidanceRequestTitle": "Besoin d’un autre marché ?",
         "guidanceRequestText": "Notre portefeuille s’élargit selon la demande. Dites-nous quel secteur et quel pays vous intéressent.",
         "guidanceRequestLink": "Demander une étude",
-        "receiptButton": "Télécharger le reçu"
+        "receiptButton": "Télécharger le reçu",
+        "orderNumber": "Commande n° {id}",
+        "statusPaid": "Payée",
+        "statusPending": "En attente",
+        "statusFailed": "Échouée",
+        "statusRefunded": "Remboursée",
+        "studiesCount": "{count, plural, one {# étude} other {# études}}",
+        "downloadPdf": "Télécharger le PDF",
+        "downloadAll": "Tout télécharger (PDF)",
+        "downloadStarted": "Téléchargement du PDF lancé !",
+        "downloadsStarted": "Téléchargements lancés !",
+        "downloadError": "Le téléchargement n'a pas pu démarrer."
     },
     "about": {
         "meta": {

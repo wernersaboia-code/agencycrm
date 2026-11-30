@@ -229,7 +229,11 @@ async function PurchasesDashboard({
 }
 
 function getPurchaseStats(purchases: UserPurchase[]) {
-    return purchases.reduce(
+    // Só pedido pago conta. Pendente é checkout aberto e nunca concluído (cada
+    // clique em "pagar" cria um), e falho ou reembolsado não é dinheiro
+    // investido: com eles somados, um teste de checkout em 30.11.2026 fez o
+    // card "Investido" mostrar 267 R$ + 70 € para quem tinha pago 150 R$ + 50 €.
+    return purchases.filter((purchase) => purchase.status === "paid").reduce(
         (stats, purchase) => {
             stats.totalPurchases += 1
             stats.totalStudies += purchase.items.length

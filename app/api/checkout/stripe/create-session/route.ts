@@ -114,9 +114,12 @@ export async function POST(request: NextRequest) {
                     // Stripe quer a moeda em minúsculas e o valor em centavos.
                     currency: currency.toLowerCase(),
                     unit_amount: toStripeAmount(item.price),
+                    // Sem descrição: era "<totalLeads> leads", e desde que os
+                    // leads extraídos do PDF ficaram só para a equipe
+                    // (LEADS_DO_COMPRADOR) o total é 0 — a página da Stripe
+                    // anunciava "0 leads" ao comprador.
                     product_data: {
                         name: item.name,
-                        description: `${item.leadsCount.toLocaleString()} leads`,
                     },
                 },
             })),

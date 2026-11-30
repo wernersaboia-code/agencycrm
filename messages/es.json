@@ -366,7 +366,9 @@
         "trustDownload": "Descarga habilitada tras la confirmación",
         "trustReview": "Revise el pedido antes de pagar",
         "currencyFellBack": "Uno de los estudios del carrito no tiene precio en esa moneda. El carrito volvió al euro.",
-        "itemUnavailable": "Un estudio salió del catálogo y se eliminó de su carrito."
+        "itemUnavailable": "Un estudio salió del catálogo y se eliminó de su carrito.",
+        "addedToCart": "¡\"{name}\" añadido al carrito!",
+        "alreadyInCart": "\"{name}\" ya está en el carrito"
     },
     "catalog": {
         "metaTitle": "Catálogo de estudios",
@@ -571,7 +573,18 @@
         "guidanceRequestTitle": "¿Necesita otro mercado?",
         "guidanceRequestText": "Nuestro portfolio crece con la demanda. Díganos qué sector y qué país necesita.",
         "guidanceRequestLink": "Pedir un estudio",
-        "receiptButton": "Descargar comprobante"
+        "receiptButton": "Descargar comprobante",
+        "orderNumber": "Pedido #{id}",
+        "statusPaid": "Pagado",
+        "statusPending": "Pendiente",
+        "statusFailed": "Fallido",
+        "statusRefunded": "Reembolsado",
+        "studiesCount": "{count, plural, one {# estudio} other {# estudios}}",
+        "downloadPdf": "Descargar PDF",
+        "downloadAll": "Descargar todo (PDF)",
+        "downloadStarted": "¡Descarga del PDF iniciada!",
+        "downloadsStarted": "¡Descargas iniciadas!",
+        "downloadError": "No se pudo iniciar la descarga."
     },
     "about": {
         "meta": {
