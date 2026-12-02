@@ -73,7 +73,7 @@ A sugestão é a cidade e os marcos mais reconhecíveis. Pode trocar à vontade:
 | 36 | Indonésia | Jacarta, Monumento Nacional (Monas) | `jakarta-pencil.png` |
 | 37 | Irlanda | Dublin, Ha'penny Bridge e Liffey | `dublin-pencil.png` |
 | 38 | Islândia | Reykjavík, Hallgrímskirkja | `reykjavik-pencil.png` |
-| 39 | Itália | Roma, Coliseu e cúpulas | `rome-pencil.png` |
+| 39 | Itália | ✅ feita (Roma: São Pedro e Castel Sant'Angelo vistos do Tibre) | `rome-pencil.png` |
 | 40 | Japão | Tóquio com o Monte Fuji ao fundo | `tokyo-pencil.png` |
 | 41 | Kuwait | Cidade do Kuwait, Kuwait Towers | `kuwait-city-pencil.png` |
 | 42 | Letônia | Riga, cidade velha e rio Daugava | `riga-pencil.png` |
@@ -113,3 +113,13 @@ A sugestão é a cidade e os marcos mais reconhecíveis. Pode trocar à vontade:
 Como a capa nova vai a todos os estudos, convém começar pelos países com mais estudos. Cada ilustração serve a todos os estudos daquele país:
 
 França (13) · Países Baixos (12) · Itália (9) · Brasil (9) · Dinamarca, Noruega e Suécia (8 cada) · Finlândia (7) · Reino Unido e Polônia (6 cada) · Bélgica, Espanha e Suíça (5 cada).
+
+## Gerar pelo OpenRouter
+
+`scripts/gerar-ilustracoes-capas.py` gera a ilustração direto da tabela acima, com a chave `OPENROUTER_API_KEY` do `.env.local`. Ele manda Viena, Paris e Estocolmo como referência de estilo, pede fundo branco e converte o branco em transparência. O resultado sai em `../agencycrm-fora-do-git/ilustracoes/` com uma prévia, para aprovar antes de ir para `assets/study-covers/`.
+
+```
+python -I scripts/gerar-ilustracoes-capas.py lisbon --variacoes 2
+```
+
+Peça sempre **uma vista única e real** (de um ponto de onde a cena existe). Cena com vários monumentos soltos, como "Coliseu e cúpulas", sai como montagem. Use `--cena "..."` para trocar a cena da tabela. Roma (02.12.2026) custou US$ 0,07 por imagem com `google/gemini-3.1-flash-image`.
