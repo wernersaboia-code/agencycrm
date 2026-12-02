@@ -31,10 +31,37 @@ permissions:
   contents: read
 
 jobs:
+  # Barreira antes do deploy: commit com erro de tipo ou teste quebrado não vai
+  # ao ar. Dois reverts já apagaram correções em silêncio (13.09 e 14.09.2026);
+  # os testes que guardam essas correções só servem se rodarem antes de publicar.
+  # Não precisa de segredo nem de banco: a suíte roda sem .env (conferido em
+  # 01.12.2026 numa cópia limpa do repositório).
+  verificar:
+    if: github.repository == 'wernersaboiacarvalho/agencycrm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Testes
+        run: npx vitest run
+
   deploy:
     # O mesmo commit também chega ao repositório principal (privado), que não
     # tem os segredos: só o espelho público publica.
     if: github.repository == 'wernersaboiacarvalho/agencycrm'
+    needs: verificar
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
