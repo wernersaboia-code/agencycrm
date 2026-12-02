@@ -45,3 +45,23 @@ export function getMercadoPagoServerConfig() {
 export function getMercadoPagoWebhookSecret(): string {
     return getRequiredServerEnv("MERCADOPAGO_WEBHOOK_SECRET")
 }
+
+/**
+ * IA do assistente do admin (OpenRouter). Mesmos nomes de variável do Orbit,
+ * lidos a cada chamada. Todas são opcionais: sem a chave, ou sem
+ * `ASSISTANT_ENABLED=true`, o assistente fica indisponível e nada mais quebra.
+ *
+ * - `OPENROUTER_API_KEY`: chave do agencycrm, separada da do Orbit.
+ * - `OPENROUTER_ASSISTANT_MODEL`: modelo padrão do chat (validado em `lib/ai/model.ts`).
+ * - `OPENROUTER_BRIEFING_MODEL`: modelo do cartão "Hoje" (passo 5 do plano).
+ * - `OPENROUTER_MODEL`: modelo para usos gerais de IA fora do chat.
+ */
+export function getOpenRouterEnv() {
+    return {
+        apiKey: process.env.OPENROUTER_API_KEY || null,
+        assistantModel: process.env.OPENROUTER_ASSISTANT_MODEL || null,
+        briefingModel: process.env.OPENROUTER_BRIEFING_MODEL || null,
+        model: process.env.OPENROUTER_MODEL || null,
+        assistantEnabled: process.env.ASSISTANT_ENABLED === "true",
+    }
+}

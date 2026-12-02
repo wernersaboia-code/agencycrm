@@ -1,6 +1,7 @@
 import { createOpenRouter } from "@openrouter/ai-sdk-provider"
 import type { LanguageModel } from "ai"
 import { DEFAULT_ASSISTANT_MODEL, isAssistantModelId, type AssistantModelId } from "@/lib/ai/models"
+import { getOpenRouterEnv } from "@/lib/server-env"
 
 export class AiError extends Error {}
 
@@ -19,22 +20,22 @@ export const PRIVACY_ROUTING = {
  * projeto aparecer à parte no OpenRouter.
  */
 export function isAiConfigured(): boolean {
-    return Boolean(process.env.OPENROUTER_API_KEY)
+    return Boolean(getOpenRouterEnv().apiKey)
 }
 
 /** Chave liga/desliga do assistente. Desligado por padrão. */
 export function isAssistantEnabled(): boolean {
-    return process.env.ASSISTANT_ENABLED === "true"
+    return getOpenRouterEnv().assistantEnabled
 }
 
 /** Modelo padrão do chat, validado contra a lista fechada. */
 export function getAssistantModelId(): AssistantModelId {
-    const configured = process.env.OPENROUTER_ASSISTANT_MODEL
+    const configured = getOpenRouterEnv().assistantModel
     return isAssistantModelId(configured) ? configured : DEFAULT_ASSISTANT_MODEL
 }
 
 export function getChatModel(model?: AssistantModelId): LanguageModel {
-    const apiKey = process.env.OPENROUTER_API_KEY
+    const { apiKey } = getOpenRouterEnv()
     if (!apiKey) {
         throw new AiError("OPENROUTER_API_KEY não configurada.")
     }

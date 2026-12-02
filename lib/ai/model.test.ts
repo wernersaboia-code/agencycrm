@@ -69,3 +69,23 @@ describe("isAssistantEnabled", () => {
         expect(isAssistantEnabled()).toBe(true)
     })
 })
+
+describe("getOpenRouterEnv", () => {
+    it("lê as variáveis com os nomes do Orbit", async () => {
+        const { getOpenRouterEnv } = await import("@/lib/server-env")
+        vi.stubEnv("OPENROUTER_API_KEY", "chave-de-teste")
+        vi.stubEnv("OPENROUTER_MODEL", "anthropic/claude-haiku-5.5")
+        vi.stubEnv("OPENROUTER_BRIEFING_MODEL", "deepseek/deepseek-v4.1-flash-1017")
+        vi.stubEnv("OPENROUTER_ASSISTANT_MODEL", "anthropic/claude-opus-5.5")
+        vi.stubEnv("ASSISTANT_ENABLED", "true")
+
+        expect(getOpenRouterEnv()).toEqual({
+            apiKey: "chave-de-teste",
+            model: "anthropic/claude-haiku-5.5",
+            briefingModel: "deepseek/deepseek-v4.1-flash-1017",
+            assistantModel: "anthropic/claude-opus-5.5",
+            assistantEnabled: true,
+        })
+        expect(getAssistantModelId()).toBe("anthropic/claude-opus-5.5")
+    })
+})
