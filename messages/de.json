@@ -651,7 +651,8 @@
             "freeSample": "Kostenlose Leseprobe",
             "settings": "Einstellungen",
             "logout": "Abmelden",
-            "logoutSuccess": "Erfolgreich abgemeldet!"
+            "logoutSuccess": "Erfolgreich abgemeldet!",
+            "assistant": "Assistent"
         },
         "header": {
             "badge": "Administrationsbereich",
@@ -1701,6 +1702,20 @@
                 "success": "{count, plural, one {# Liste hat} other {# Listen haben}} jetzt einen Preis in {currency}.",
                 "error": "Die Preise konnten nicht erzeugt werden."
             }
+        },
+        "assistant": {
+            "metaTitle": "Assistent",
+            "title": "Assistent",
+            "subtitle": "Fragen Sie nach Verkäufen und dem Studienkatalog. In dieser Version liest er nur Daten und speichert das Gespräch nicht.",
+            "cardTitle": "Assistent",
+            "model": "Modell",
+            "unavailable": "Assistent nicht verfügbar.",
+            "intro": "Beispiele: „Wie viel haben wir in den letzten 30 Tagen verkauft?“, „Welche Studien zu Österreich haben wir und zu welchem Preis?“, „Wie viele aktive Studien haben kein PDF?“",
+            "thinking": "Denkt nach…",
+            "retry": "Erneut versuchen",
+            "placeholder": "Ihre Frage",
+            "inputLabel": "Nachricht an den Assistenten",
+            "send": "Senden"
         }
     },
     "a11y": {

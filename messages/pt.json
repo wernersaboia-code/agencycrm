@@ -651,7 +651,8 @@
             "freeSample": "Amostra gratuita",
             "settings": "Configurações",
             "logout": "Sair",
-            "logoutSuccess": "Logout realizado com sucesso!"
+            "logoutSuccess": "Logout realizado com sucesso!",
+            "assistant": "Assistente"
         },
         "header": {
             "badge": "Área Administrativa",
@@ -1701,6 +1702,20 @@
                 "success": "{count, plural, one {# lista ganhou} other {# listas ganharam}} preço em {currency}.",
                 "error": "Não foi possível gerar os preços."
             }
+        },
+        "assistant": {
+            "metaTitle": "Assistente",
+            "title": "Assistente",
+            "subtitle": "Pergunte sobre vendas e o catálogo de estudos. Nesta versão ele só lê dados e não guarda a conversa.",
+            "cardTitle": "Assistente",
+            "model": "Modelo",
+            "unavailable": "Assistente indisponível.",
+            "intro": "Exemplos: \"Quanto vendemos nos últimos 30 dias?\", \"Quais estudos da Áustria temos e a que preço?\", \"Quantos estudos ativos estão sem PDF?\"",
+            "thinking": "Pensando…",
+            "retry": "Tentar novamente",
+            "placeholder": "Escreva sua pergunta",
+            "inputLabel": "Mensagem para o assistente",
+            "send": "Enviar"
         }
     },
     "a11y": {

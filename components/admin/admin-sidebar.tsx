@@ -23,6 +23,7 @@ import {
     ScrollText,
     MonitorCog,
     Tags,
+    Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -58,6 +59,7 @@ export function AdminSidebar() {
             labelKey: "sectionHome",
             items: [
                 { titleKey: "dashboard", href: "/super-admin", icon: LayoutDashboard, exact: true },
+                { titleKey: "assistant", href: "/super-admin/assistente", icon: Sparkles },
                 { titleKey: "crm", href: "/dashboard", icon: MonitorCog },
             ],
         },

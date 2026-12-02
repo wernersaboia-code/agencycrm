@@ -651,7 +651,8 @@
             "freeSample": "Free sample",
             "settings": "Settings",
             "logout": "Sign out",
-            "logoutSuccess": "Logged out successfully!"
+            "logoutSuccess": "Logged out successfully!",
+            "assistant": "Assistant"
         },
         "header": {
             "badge": "Administrative Area",
@@ -1701,6 +1702,20 @@
                 "success": "{count, plural, one {# list got} other {# lists got}} a price in {currency}.",
                 "error": "Could not generate the prices."
             }
+        },
+        "assistant": {
+            "metaTitle": "Assistant",
+            "title": "Assistant",
+            "subtitle": "Ask about sales and the study catalog. In this version it only reads data and does not save the conversation.",
+            "cardTitle": "Assistant",
+            "model": "Model",
+            "unavailable": "Assistant unavailable.",
+            "intro": "Examples: \"How much did we sell in the last 30 days?\", \"Which studies do we have for Austria and at what price?\", \"How many active studies have no PDF?\"",
+            "thinking": "Thinking…",
+            "retry": "Try again",
+            "placeholder": "Type your question",
+            "inputLabel": "Message to the assistant",
+            "send": "Send"
         }
     },
     "a11y": {
