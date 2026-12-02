@@ -50,3 +50,9 @@ next-env.d.ts
 
 # Cache do Python dos scripts
 __pycache__/
+
+# Backups pontuais do banco e listas extraídas ficam fora do Git (02.12.2026).
+# Os backups antigos já versionados continuam rastreados.
+/docs/backup-*.json
+/deliverables/*.csv
+/prisma/_tmp-*
