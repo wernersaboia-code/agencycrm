@@ -4,5 +4,8 @@
 # "migration file has been modified" — e o site nao publica.
 prisma/migrations/**/*.sql text eol=lf
 
+# Scripts de shell rodam na VPS e no Actions: com CRLF o bash quebra.
+*.sh text eol=lf
+
 # Estudos publicados como PDF devem permanecer binários no Git.
 deliverables/market-studies/*.pdf binary

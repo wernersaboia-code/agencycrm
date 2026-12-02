@@ -37,21 +37,16 @@ echo "== enviando imagem para $HOST"
 docker save "easyprospect-web:$TAG" | gzip -1 | ssh "$HOST" 'gunzip | docker load'
 
 echo "== arquivos de configuração"
-ssh "$HOST" "mkdir -p $DIR"
-scp -q deploy/vps/docker-compose.yml "$HOST:$DIR/docker-compose.yml"
-scp -q "$ENV_FILE" "$HOST:$DIR/.env.production"
-ssh "$HOST" "chmod 600 $DIR/.env.production"
+# Vão com sufixo .novo: o trocar.sh guarda os que estão no ar para poder voltar.
+ssh "$HOST" "mkdir -p $DIR && umask 077 && : > $DIR/.env.production.novo"
+scp -q deploy/vps/docker-compose.yml "$HOST:$DIR/docker-compose.yml.novo"
+scp -q "$ENV_FILE" "$HOST:$DIR/.env.production.novo"
+scp -q deploy/vps/trocar.sh "$HOST:$DIR/trocar.sh"
 
-echo "== subindo"
-ssh "$HOST" "cd $DIR && TAG=$TAG docker compose up -d && echo $TAG > DEPLOYED_TAG"
-
-echo "== aguardando o healthcheck"
-for i in $(seq 1 30); do
-    estado=$(ssh "$HOST" "docker inspect -f '{{.State.Health.Status}}' easyprospect-web-1" 2>/dev/null || echo "?")
-    [ "$estado" = "healthy" ] && { echo "ok: easyprospect-web:$TAG saudável"; break; }
-    sleep 5
-done
-[ "$estado" = "healthy" ] || { echo "contêiner não ficou saudável (estado: $estado)"; ssh "$HOST" "docker logs --tail 50 easyprospect-web-1"; exit 1; }
+# Sobe a nova; se não ficar saudável, o trocar.sh volta a anterior sozinho e
+# sai com erro, o que reprova o deploy (e o run do Actions).
+echo "== trocando a versão no ar"
+ssh "$HOST" "bash $DIR/trocar.sh $TAG"
 
 # Imagens antigas: guarda as 3 últimas para voltar rápido (TAG=<hash> docker compose up -d).
 ssh "$HOST" "docker images easyprospect-web --format '{{.Tag}}' | grep -v latest | tail -n +4 | xargs -r -I{} docker rmi easyprospect-web:{} >/dev/null 2>&1 || true"
