@@ -34,6 +34,20 @@ export function getAssistantModelId(): AssistantModelId {
     return isAssistantModelId(configured) ? configured : DEFAULT_ASSISTANT_MODEL
 }
 
+/** Modelo barato das tarefas de fundo (resumo das conversas), como no Orbit. */
+export const DEFAULT_UTILITY_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+
+export function getUtilityModel(): LanguageModel {
+    const { apiKey, briefingModel, model } = getOpenRouterEnv()
+    if (!apiKey) {
+        throw new AiError("OPENROUTER_API_KEY não configurada.")
+    }
+
+    return createOpenRouter({ apiKey }).chat(briefingModel ?? model ?? DEFAULT_UTILITY_MODEL, {
+        provider: PRIVACY_ROUTING,
+    })
+}
+
 export function getChatModel(model?: AssistantModelId): LanguageModel {
     const { apiKey } = getOpenRouterEnv()
     if (!apiKey) {

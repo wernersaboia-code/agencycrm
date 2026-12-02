@@ -1,11 +1,27 @@
-import { convertToModelMessages, isStepCount, streamText, type UIMessage } from "ai"
+import {
+    convertToModelMessages,
+    createIdGenerator,
+    createUIMessageStreamResponse,
+    isStepCount,
+    streamText,
+    toUIMessageStream,
+    validateUIMessages,
+    type UIMessage,
+} from "ai"
 import { z } from "zod"
 import { getAuthenticatedActiveDbUser } from "@/lib/auth"
 import { ASSISTANT_MODEL_IDS } from "@/lib/ai/models"
 import { getChatModel, isAiConfigured, isAssistantEnabled } from "@/lib/ai/model"
 import { buildAdminAssistantSystemPrompt } from "./prompt"
+import { hojeEmSaoPaulo } from "./today"
+import { loadPromptMemories } from "./memory"
+import { buildMemoryTools } from "./memory-tools"
 import { checkAssistantRateLimit } from "./rate-limit"
+import { summarizeThreadIfDue } from "./summarize"
+import { THREAD_ID_RE, prepareThread, saveAssistantMessage, textOfMessage } from "./threads"
 import { buildAdminAssistantTools } from "./tools"
+
+export { hojeEmSaoPaulo }
 
 export const MAX_HISTORY = 20
 export const MAX_STEPS = 6
@@ -14,20 +30,23 @@ export const MAX_OUTPUT_TOKENS = 1000
 export const MAX_BODY_CHARS = 100_000
 const ASSISTANT_ERROR = "Não foi possível gerar a resposta agora."
 
+/**
+ * Com a conversa salva no banco, o navegador manda só o id da conversa e a
+ * mensagem nova; o histórico vem do banco.
+ */
 const bodySchema = z.object({
-    messages: z
-        .array(
-            z
-                .object({
-                    id: z.string(),
-                    role: z.enum(["user", "assistant"]),
-                    parts: z.array(z.unknown()),
-                })
-                .passthrough()
-        )
-        .min(1),
+    id: z.string().regex(THREAD_ID_RE),
+    message: z
+        .object({
+            id: z.string().min(1).max(100),
+            role: z.literal("user"),
+            parts: z.array(z.unknown()).min(1),
+        })
+        .passthrough(),
     model: z.enum(ASSISTANT_MODEL_IDS).optional(),
 })
+
+const generateMessageId = createIdGenerator({ prefix: "msg", size: 16 })
 
 /** Texto puro: o `useChat` mostra o corpo da resposta como mensagem de erro. */
 function fail(status: number, message: string) {
@@ -37,15 +56,6 @@ function fail(status: number, message: string) {
     })
 }
 
-/** Data de hoje no fuso da empresa, AAAA-MM-DD. */
-export function hojeEmSaoPaulo(agora: Date = new Date()): string {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "America/Sao_Paulo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).format(agora)
-}
 
 /**
  * Fluxo da rota do assistente, igual ao do Orbit (`handleAssistantRequest`)
@@ -77,12 +87,33 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
     if (rateLimit === "unavailable") return fail(503, "Assistente temporariamente indisponível.")
     if (rateLimit === "limited") return fail(429, "Muitas mensagens. Tente novamente em alguns minutos.")
 
-    const tools = buildAdminAssistantTools()
-    const messages = parsed.data.messages as unknown as UIMessage[]
+    const tools = { ...buildAdminAssistantTools(), ...buildMemoryTools({ userId: user.id }) }
+    const threadId = parsed.data.id
+
+    let message: UIMessage
+    try {
+        ;[message] = await validateUIMessages({ messages: [parsed.data.message as unknown as UIMessage], tools })
+    } catch (error) {
+        console.warn("[assistente] mensagem inválida:", error instanceof Error ? error.message : error)
+        return fail(400, "Requisição inválida.")
+    }
+
+    const prepared = await prepareThread({ threadId, userId: user.id, message })
+    if (!prepared) return fail(404, "Conversa não encontrada.")
+
+    // O histórico salvo passa pela mesma validação; se uma mensagem antiga não
+    // bater mais com as ferramentas, a conversa segue só com a pergunta nova.
+    let uiMessages: UIMessage[]
+    try {
+        uiMessages = await validateUIMessages({ messages: [...prepared.history, message], tools })
+    } catch (error) {
+        console.warn("[assistente] histórico inválido:", error instanceof Error ? error.message : error)
+        uiMessages = [message]
+    }
 
     let modelMessages
     try {
-        modelMessages = await convertToModelMessages(messages.slice(-MAX_HISTORY), {
+        modelMessages = await convertToModelMessages(uiMessages.slice(-MAX_HISTORY), {
             tools,
             ignoreIncompleteToolCalls: true,
         })
@@ -91,12 +122,21 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
         return fail(400, "Requisição inválida.")
     }
 
+    const today = hojeEmSaoPaulo()
+    const memory = await loadPromptMemories({ userId: user.id, text: textOfMessage(message), today }).catch(
+        (error) => {
+            console.error("[assistente] falha ao ler a memória:", error instanceof Error ? error.message : error)
+            return undefined
+        }
+    )
+
     const result = streamText({
         model: getChatModel(parsed.data.model),
         system: buildAdminAssistantSystemPrompt({
             userName: user.name ?? null,
             locale: user.language,
-            today: hojeEmSaoPaulo(),
+            today,
+            memory,
         }),
         messages: modelMessages,
         tools,
@@ -105,10 +145,30 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
         maxOutputTokens: MAX_OUTPUT_TOKENS,
     })
 
-    return result.toUIMessageStreamResponse({
-        onError: (error) => {
-            console.error("[assistente] falha na resposta:", error instanceof Error ? error.message : error)
-            return ASSISTANT_ERROR
-        },
+    // Consome a resposta até o fim mesmo se o navegador fechar, para salvar.
+    void result.consumeStream()
+
+    return createUIMessageStreamResponse({
+        stream: toUIMessageStream({
+            stream: result.stream,
+            tools,
+            originalMessages: uiMessages,
+            generateMessageId,
+            onEnd: async ({ messages }) => {
+                const reply = messages.at(-1)
+                if (reply?.role !== "assistant" || reply.parts.length === 0) return
+                try {
+                    await saveAssistantMessage(threadId, reply)
+                } catch (error) {
+                    console.error("[assistente] falha ao salvar a resposta:", error instanceof Error ? error.message : error)
+                    return
+                }
+                void summarizeThreadIfDue(threadId, user.id)
+            },
+            onError: (error) => {
+                console.error("[assistente] falha na resposta:", error instanceof Error ? error.message : error)
+                return ASSISTANT_ERROR
+            },
+        }),
     })
 }

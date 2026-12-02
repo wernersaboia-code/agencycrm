@@ -3,11 +3,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const authMock = vi.hoisted(() => vi.fn())
 const rateLimitMock = vi.hoisted(() => vi.fn())
 const streamTextMock = vi.hoisted(() => vi.fn())
+const toUIMessageStreamMock = vi.hoisted(() => vi.fn<(options: unknown) => string>(() => "ui-stream"))
 const getChatModelMock = vi.hoisted(() => vi.fn(() => ({ modelo: "fake" })))
+const prepareThreadMock = vi.hoisted(() => vi.fn())
+const saveAssistantMessageMock = vi.hoisted(() => vi.fn())
+const loadPromptMemoriesMock = vi.hoisted(() => vi.fn())
+const summarizeMock = vi.hoisted(() => vi.fn())
 
 vi.mock("@/lib/auth", () => ({ getAuthenticatedActiveDbUser: authMock }))
 vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 vi.mock("@/lib/ai/assistant/rate-limit", () => ({ checkAssistantRateLimit: rateLimitMock }))
+vi.mock("@/lib/ai/assistant/threads", async (original) => ({
+    ...(await original<typeof import("@/lib/ai/assistant/threads")>()),
+    prepareThread: prepareThreadMock,
+    saveAssistantMessage: saveAssistantMessageMock,
+}))
+vi.mock("@/lib/ai/assistant/memory", async (original) => ({
+    ...(await original<typeof import("@/lib/ai/assistant/memory")>()),
+    loadPromptMemories: loadPromptMemoriesMock,
+}))
+vi.mock("@/lib/ai/assistant/summarize", () => ({ summarizeThreadIfDue: summarizeMock }))
 vi.mock("@/lib/ai/model", async (original) => ({
     ...(await original<typeof import("@/lib/ai/model")>()),
     getChatModel: getChatModelMock,
@@ -15,6 +30,8 @@ vi.mock("@/lib/ai/model", async (original) => ({
 vi.mock("ai", async (original) => ({
     ...(await original<typeof import("ai")>()),
     streamText: streamTextMock,
+    toUIMessageStream: toUIMessageStreamMock,
+    createUIMessageStreamResponse: () => new Response("stream", { status: 200 }),
 }))
 
 import { POST } from "./route"
@@ -33,7 +50,9 @@ function pedido(corpo: unknown) {
     })
 }
 
-const CORPO_OK = { messages: [mensagem("m1", "Quanto vendemos?")] }
+const THREAD = "conversa_0001"
+const CORPO_OK = { id: THREAD, message: mensagem("m1", "Quanto vendemos?") }
+const consumeStream = vi.fn()
 
 beforeEach(() => {
     vi.clearAllMocks()
@@ -42,9 +61,10 @@ beforeEach(() => {
     vi.stubEnv("OPENROUTER_API_KEY", "chave-de-teste")
     authMock.mockResolvedValue(ADMIN)
     rateLimitMock.mockResolvedValue("allowed")
-    streamTextMock.mockReturnValue({
-        toUIMessageStreamResponse: () => new Response("stream", { status: 200 }),
-    })
+    streamTextMock.mockReturnValue({ stream: "base-stream", consumeStream })
+    prepareThreadMock.mockResolvedValue({ history: [] })
+    loadPromptMemoriesMock.mockResolvedValue({ dueReminders: [], memories: [] })
+    saveAssistantMessageMock.mockResolvedValue(undefined)
 })
 
 describe("POST /api/admin/assistente", () => {
@@ -71,10 +91,19 @@ describe("POST /api/admin/assistente", () => {
         expect((await POST(pedido("x".repeat(MAX_BODY_CHARS + 1)))).status).toBe(413)
     })
 
-    it("responde 400 com corpo inválido ou modelo fora da lista", async () => {
+    it("responde 400 com corpo inválido, id de conversa estranho ou modelo fora da lista", async () => {
         expect((await POST(pedido("não é json"))).status).toBe(400)
-        expect((await POST(pedido({ messages: [] }))).status).toBe(400)
+        expect((await POST(pedido({ messages: [mensagem("m1", "oi")] }))).status).toBe(400)
+        expect((await POST(pedido({ ...CORPO_OK, id: "../../etc" }))).status).toBe(400)
+        expect((await POST(pedido({ ...CORPO_OK, message: { ...CORPO_OK.message, role: "assistant" } }))).status).toBe(400)
         expect((await POST(pedido({ ...CORPO_OK, model: "openai/gpt-qualquer" }))).status).toBe(400)
+        expect(prepareThreadMock).not.toHaveBeenCalled()
+    })
+
+    it("responde 404 quando a conversa é de outro admin", async () => {
+        prepareThreadMock.mockResolvedValue(null)
+        expect((await POST(pedido(CORPO_OK))).status).toBe(404)
+        expect(streamTextMock).not.toHaveBeenCalled()
     })
 
     it("responde 503 sem a chave do OpenRouter", async () => {
@@ -91,25 +120,71 @@ describe("POST /api/admin/assistente", () => {
         expect(streamTextMock).not.toHaveBeenCalled()
     })
 
-    it("transmite a resposta com prompt no idioma da conta, ferramentas de leitura e histórico cortado", async () => {
-        const muitas = Array.from({ length: MAX_HISTORY + 5 }, (_, i) => mensagem(`m${i}`, `pergunta ${i}`))
+    it("monta o histórico salvo, põe a memória no prompt e transmite com as ferramentas", async () => {
+        const antigas = Array.from({ length: MAX_HISTORY + 5 }, (_, i) => mensagem(`h${i}`, `pergunta ${i}`))
+        prepareThreadMock.mockResolvedValue({ history: antigas })
+        loadPromptMemoriesMock.mockResolvedValue({
+            dueReminders: [{ id: "r1", kind: "reminder", content: "Ligar para o contador", dueDate: "2026-12-02" }],
+            memories: [{ id: "f1", kind: "fact", content: "Preço padrão da Áustria é 290 EUR", dueDate: null }],
+        })
 
-        const response = await POST(pedido({ messages: muitas, model: "anthropic/claude-sonnet-5.5" }))
+        const response = await POST(pedido({ ...CORPO_OK, model: "anthropic/claude-sonnet-5.5" }))
 
         expect(response.status).toBe(200)
         expect(rateLimitMock).toHaveBeenCalledWith("u1")
+        expect(prepareThreadMock).toHaveBeenCalledWith({
+            threadId: THREAD,
+            userId: "u1",
+            message: expect.objectContaining({ id: "m1" }),
+        })
+        expect(loadPromptMemoriesMock).toHaveBeenCalledWith(
+            expect.objectContaining({ userId: "u1", text: "Quanto vendemos?" })
+        )
         expect(getChatModelMock).toHaveBeenCalledWith("anthropic/claude-sonnet-5.5")
         const opcoes = streamTextMock.mock.calls[0][0]
         expect(opcoes.system).toContain("Responda sempre em Deutsch")
         expect(opcoes.system).toContain("Você está ajudando Werner.")
+        expect(opcoes.system).toContain("[r1] lembrete (2026-12-02): Ligar para o contador")
+        expect(opcoes.system).toContain("[f1] fato: Preço padrão da Áustria é 290 EUR")
         expect(Object.keys(opcoes.tools).sort()).toEqual([
+            "completeReminder",
+            "forget",
             "getCatalogOverview",
             "getSalesSummary",
             "listRecentPurchases",
+            "remember",
+            "searchMemories",
             "searchStudies",
         ])
         expect(opcoes.messages).toHaveLength(MAX_HISTORY)
         expect(opcoes.maxOutputTokens).toBe(1000)
+        expect(consumeStream).toHaveBeenCalled()
+        const stream = toUIMessageStreamMock.mock.calls[0][0] as { originalMessages: unknown[] }
+        expect(stream.originalMessages).toHaveLength(MAX_HISTORY + 6)
+    })
+
+    it("salva a resposta no fim e pede o resumo; não salva se a resposta vier vazia", async () => {
+        await POST(pedido(CORPO_OK))
+        const { onEnd } = toUIMessageStreamMock.mock.calls[0][0] as {
+            onEnd: (event: { messages: unknown[] }) => Promise<void>
+        }
+        const resposta = { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "R$ 1.500" }] }
+
+        await onEnd({ messages: [CORPO_OK.message, resposta] })
+        expect(saveAssistantMessageMock).toHaveBeenCalledWith(THREAD, resposta)
+        expect(summarizeMock).toHaveBeenCalledWith(THREAD, "u1")
+
+        vi.clearAllMocks()
+        await onEnd({ messages: [CORPO_OK.message, { id: "msg_2", role: "assistant", parts: [] }] })
+        expect(saveAssistantMessageMock).not.toHaveBeenCalled()
+        expect(summarizeMock).not.toHaveBeenCalled()
+    })
+
+    it("segue sem memória quando a leitura dela falha", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {})
+        loadPromptMemoriesMock.mockRejectedValue(new Error("banco fora"))
+        expect((await POST(pedido(CORPO_OK))).status).toBe(200)
+        expect(streamTextMock.mock.calls[0][0].system).not.toContain("<memoria>")
     })
 })
 

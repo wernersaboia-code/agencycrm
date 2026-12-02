@@ -172,10 +172,12 @@ model User {
   // Relacionamentos
   workspaces           Workspace[]
   workspaceMemberships WorkspaceMember[]
-  assignedLeads        Lead[]            @relation("LeadAssignee")
+  assignedLeads        Lead[]                @relation("LeadAssignee")
   purchases            Purchase[]
   purchaseAccessTokens PurchaseAccessToken[]
   blogPosts            BlogPost[]            @relation("BlogAuthor")
+  assistantThreads     AssistantThread[]
+  assistantReminders   AssistantMemory[]     @relation("AssistantMemoryOwner")
 
   @@map("users")
 }
@@ -1107,4 +1109,70 @@ model GoogleSearchConsoleConnection {
   updatedAt             DateTime @updatedAt
 
   @@map("google_search_console_connections")
+}
+
+// ==================== ASSISTENTE DO ADMIN ====================
+
+/// Conversa do assistente do super-admin. É pessoal: cada admin vê só as
+/// próprias conversas.
+model AssistantThread {
+  id                 String   @id
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title              String
+  /// Quantas mensagens já entraram no último resumo automático.
+  summarizedMessages Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  messages AssistantMessage[]
+  memories AssistantMemory[]
+
+  @@index([userId, updatedAt])
+  @@map("assistant_threads")
+}
+
+/// Mensagem no formato `UIMessage` do AI SDK (`parts` em JSON).
+model AssistantMessage {
+  id        String          @id @default(cuid())
+  threadId  String
+  thread    AssistantThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  /// Id da mensagem no `useChat`.
+  uiId      String
+  role      String
+  parts     Json
+  createdAt DateTime        @default(now())
+
+  @@unique([threadId, uiId])
+  @@index([threadId, createdAt])
+  @@map("assistant_messages")
+}
+
+/// Memória do assistente. `ownerId` nulo = memória da empresa, compartilhada
+/// entre os admins (fatos, preferências e o registro do que foi feito);
+/// lembretes têm sempre dono e são pessoais.
+/// kind: fact | preference | done | reminder
+/// status: proposed | active | done | archived
+/// source: user | assistant | system
+model AssistantMemory {
+  id             String           @id @default(cuid())
+  kind           String
+  content        String           @db.VarChar(500)
+  status         String           @default("active")
+  source         String
+  dueAt          DateTime?
+  completedAt    DateTime?
+  ownerId        String?
+  owner          User?            @relation("AssistantMemoryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdById    String?
+  approvedById   String?
+  sourceThreadId String?
+  sourceThread   AssistantThread? @relation(fields: [sourceThreadId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([ownerId, status, dueAt])
+  @@index([kind, status, updatedAt])
+  @@index([sourceThreadId])
+  @@map("assistant_memories")
 }

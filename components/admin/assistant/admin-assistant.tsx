@@ -1,33 +1,67 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { useChat } from "@ai-sdk/react"
-import { DefaultChatTransport } from "ai"
+import { DefaultChatTransport, type UIMessage } from "ai"
 import { useTranslations } from "next-intl"
-import { Send, Sparkles } from "lucide-react"
+import { BookmarkCheck, Send, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { ASSISTANT_MODELS, type AssistantModelId } from "@/lib/ai/models"
 
+/** Ferramentas de memória que deixam um aviso discreto na conversa. */
+const MEMORY_NOTICES = {
+    "tool-remember": "memorySaved",
+    "tool-completeReminder": "reminderDone",
+    "tool-forget": "memoryForgotten",
+} as const
+
+function memoryNotice(part: UIMessage["parts"][number]) {
+    if (!(part.type in MEMORY_NOTICES) || !("state" in part) || part.state !== "output-available") return null
+    const output = (part as { output?: unknown }).output
+    if (output && typeof output === "object" && "erro" in output) return null
+    return MEMORY_NOTICES[part.type as keyof typeof MEMORY_NOTICES]
+}
+
 /**
  * Chat do assistente do admin, portado do `EntityAssistant` do Orbit.
- * Passo 1: só leitura, sem cartões de ação e sem memória salva — a conversa
- * vive no navegador e as últimas mensagens vão a cada pedido.
+ * A conversa fica salva no banco: o navegador manda só a mensagem nova e o
+ * id da conversa, e o servidor monta o histórico.
  */
 export function AdminAssistant({
     enabled,
+    threadId,
+    initialMessages,
     defaultModel,
 }: {
     enabled: boolean
+    threadId: string
+    initialMessages: UIMessage[]
     defaultModel: AssistantModelId
 }) {
     const t = useTranslations("admin.assistant")
+    const router = useRouter()
     const [input, setInput] = useState("")
     const [model, setModel] = useState<AssistantModelId>(defaultModel)
     // Transporte criado uma vez; o modelo escolhido vai no corpo de cada envio.
-    const [transport] = useState(() => new DefaultChatTransport({ api: "/api/admin/assistente" }))
-    const { messages, status, error, sendMessage, regenerate } = useChat({ transport })
+    const [transport] = useState(
+        () =>
+            new DefaultChatTransport({
+                api: "/api/admin/assistente",
+                prepareSendMessagesRequest: ({ id, messages, body }) => ({
+                    body: { id, message: messages[messages.length - 1], model: body?.model },
+                }),
+            })
+    )
+    const { messages, status, error, sendMessage, regenerate } = useChat({
+        id: threadId,
+        messages: initialMessages,
+        transport,
+        // Atualiza a lista de conversas (título e ordem) depois de cada resposta.
+        onFinish: () => router.refresh(),
+    })
 
     const busy = status === "submitted" || status === "streaming"
 
@@ -83,13 +117,25 @@ export function AdminAssistant({
                                             : "mr-8 space-y-2 text-sm"
                                     }
                                 >
-                                    {message.parts.map((part, index) =>
-                                        part.type === "text" ? (
-                                            <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">
-                                                {part.text}
+                                    {message.parts.map((part, index) => {
+                                        if (part.type === "text") {
+                                            return (
+                                                <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">
+                                                    {part.text}
+                                                </p>
+                                            )
+                                        }
+                                        const notice = memoryNotice(part)
+                                        return notice ? (
+                                            <p
+                                                key={`${message.id}-${index}`}
+                                                className="flex items-center gap-1 text-xs text-muted-foreground"
+                                            >
+                                                <BookmarkCheck className="size-3" />
+                                                {t(notice)}
                                             </p>
                                         ) : null
-                                    )}
+                                    })}
                                 </div>
                             ))}
                             {busy && <p className="text-sm text-muted-foreground">{t("thinking")}</p>}

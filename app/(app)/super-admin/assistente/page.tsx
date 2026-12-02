@@ -1,23 +1,100 @@
-import { getAdminTranslations } from "@/lib/i18n/admin-locale"
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { generateId, type UIMessage } from "ai"
+import { Plus } from "lucide-react"
+import { requireAdmin } from "@/lib/auth"
+import { getAdminLocale, getAdminTranslations } from "@/lib/i18n/admin-locale"
+import { htmlLangFor } from "@/lib/i18n/locales"
 import { getAssistantModelId, isAiConfigured, isAssistantEnabled } from "@/lib/ai/model"
+import { THREAD_ID_RE, listThreads, loadThreadMessages } from "@/lib/ai/assistant/threads"
 import { AdminAssistant } from "@/components/admin/assistant/admin-assistant"
+import { AssistantTabs } from "@/components/admin/assistant/assistant-tabs"
+import { DeleteThreadButton } from "@/components/admin/assistant/delete-thread-button"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export async function generateMetadata() {
     const t = await getAdminTranslations("admin.assistant")
     return { title: t("metaTitle") }
 }
 
-export default async function SuperAdminAssistantPage() {
+const PAGE = "/super-admin/assistente"
+
+export default async function SuperAdminAssistantPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ c?: string }>
+}) {
+    const user = await requireAdmin()
     const t = await getAdminTranslations("admin.assistant")
     const enabled = isAssistantEnabled() && isAiConfigured()
+    const { c } = await searchParams
+
+    // Toda conversa tem id desde o começo: a nova ganha um aqui e só vira
+    // linha no banco com a primeira mensagem.
+    if (enabled && (!c || !THREAD_ID_RE.test(c))) redirect(`${PAGE}?c=${generateId()}`)
+
+    const [threads, stored] = enabled
+        ? await Promise.all([listThreads(user.id), loadThreadMessages(user.id, c!)])
+        : [[], null]
+    const initialMessages: UIMessage[] = stored ?? []
+    const bcp47 = htmlLangFor(await getAdminLocale())
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="mx-auto max-w-6xl space-y-6">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
                 <p className="text-muted-foreground">{t("subtitle")}</p>
             </div>
-            <AdminAssistant enabled={enabled} defaultModel={getAssistantModelId()} />
+            <AssistantTabs active="chat" />
+            {enabled ? (
+                <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+                    <nav aria-label={t("threads")} className="space-y-2">
+                        <Button asChild variant="outline" size="sm" className="w-full justify-start">
+                            <Link href={PAGE}>
+                                <Plus />
+                                {t("newThread")}
+                            </Link>
+                        </Button>
+                        {threads.length === 0 ? (
+                            <p className="px-1 text-sm text-muted-foreground">{t("noThreads")}</p>
+                        ) : (
+                            <ul className="space-y-1">
+                                {threads.map((thread) => (
+                                    <li
+                                        key={thread.id}
+                                        className={cn(
+                                            "group flex items-center gap-1 rounded-md pr-1 text-sm hover:bg-muted",
+                                            thread.id === c && "bg-muted"
+                                        )}
+                                    >
+                                        <Link
+                                            href={`${PAGE}?c=${thread.id}`}
+                                            className="min-w-0 flex-1 px-2 py-1.5"
+                                            aria-current={thread.id === c ? "page" : undefined}
+                                        >
+                                            <span className="block truncate">{thread.title}</span>
+                                            <span className="block text-xs text-muted-foreground">
+                                                {thread.updatedAt.toLocaleDateString(bcp47)}
+                                            </span>
+                                        </Link>
+                                        <DeleteThreadButton threadId={thread.id} title={thread.title} current={thread.id === c} />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </nav>
+                    <AdminAssistant
+                        key={c}
+                        enabled
+                        threadId={c!}
+                        initialMessages={initialMessages}
+                        defaultModel={getAssistantModelId()}
+                    />
+                </div>
+            ) : (
+                <AdminAssistant enabled={false} threadId="" initialMessages={[]} defaultModel={getAssistantModelId()} />
+            )}
         </div>
     )
 }

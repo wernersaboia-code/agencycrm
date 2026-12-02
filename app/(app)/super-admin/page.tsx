@@ -20,9 +20,11 @@ import { Button } from "@/components/ui/button"
 import { getGlobalStats } from "@/actions/admin/global-stats"
 import { formatarReceita } from "@/lib/admin/receita"
 import { getCoberturaDoCatalogo } from "@/lib/admin/cobertura"
+import { requireAdmin } from "@/lib/auth"
+import { AssistantRemindersCard } from "@/components/admin/assistant/reminders-card"
 
 export default async function SuperAdminDashboardPage() {
-    const [stats, cobertura] = await Promise.all([getGlobalStats(), getCoberturaDoCatalogo()])
+    const [stats, cobertura, admin] = await Promise.all([getGlobalStats(), getCoberturaDoCatalogo(), requireAdmin()])
     const t = await getAdminTranslations("admin.dashboard")
     const common = await getAdminTranslations("admin.common")
     const bcp47 = htmlLangFor(await getAdminLocale())
@@ -114,6 +116,8 @@ export default async function SuperAdminDashboardPage() {
                     </Button>
                 </div>
             </section>
+
+            <AssistantRemindersCard userId={admin.id} />
 
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {mainActions.map((action) => (
