@@ -9,15 +9,15 @@
 
 ## Aplicar a outros estudos
 
-O script [`scripts/padronizar-capas-estudos.py`](../../scripts/padronizar-capas-estudos.py) recebe um PDF existente, os textos que já constam nele e uma ilustração PNG com fundo transparente. Exemplo:
+O script [`scripts/padronizar-capas-estudos.py`](../../scripts/padronizar-capas-estudos.py) recebe um PDF existente e uma ilustração PNG com fundo transparente (uma por país, cerca de 1536 × 1024, cena na metade de baixo). Título, subtítulo e data são lidos da capa original; `--title`, `--subtitle` e `--date` servem para corrigir quando a leitura errar. Exemplo:
 
 ```powershell
-& 'C:\Users\werne\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' scripts/padronizar-capas-estudos.py `
+& 'C:\Users\werne\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' -I scripts/padronizar-capas-estudos.py `
   'origem.pdf' 'destino_premium.pdf' `
-  --title 'Título original do estudo' `
-  --subtitle 'Subtítulo original do estudo' `
-  --date 'Data original' --country 'País' `
-  --illustration 'assets\study-covers\cidade-pencil.png'
+  --country 'Austria' --sector 'Baby & Toddler Products' --sector-key baby_toddler_products `
+  --illustration 'assets\study-covers\vienna-pencil.png'
 ```
 
-O script verifica a quantidade de páginas e compara o texto extraído de cada página original com o resultado. A nova capa é visual e não substitui o conteúdo pesquisável. Para uma revisão completa da tipografia e das tabelas internas, será necessário reconstruir o arquivo a partir da fonte editável do estudo; o PDF final não fornece essa estrutura de edição com segurança.
+`--sector-key` escolhe a cor de destaque do setor (tabela `SECTOR_ACCENTS` no script); `--lang pt|es` traduz o rótulo da capa. Piloto da capa v2 (15/11): `Baby_Toddler_Products_Austria_capa_v2_piloto.pdf`.
+
+O script verifica a quantidade de páginas e compara o texto extraído de cada página original com o resultado. A capa é desenhada em vetor (título pesquisável) e não altera o miolo. Para uma revisão completa da tipografia e das tabelas internas, será necessário reconstruir o arquivo a partir da fonte editável do estudo; o PDF final não fornece essa estrutura de edição com segurança.
