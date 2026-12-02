@@ -2,8 +2,9 @@
 #
 # Por que no GitHub Actions: o build pré-renderiza ~1.600 páginas e derrubava o
 # Docker da máquina local (pouca memória livre no Windows); a VPS também não
-# comporta o build sem disputar memória com a produção do storyverse. Os
-# runners deste repositório público têm 16 GB e são gratuitos.
+# comporta o build sem disputar memória com a produção do storyverse. O
+# espelho é PRIVADO desde 02.12.2026: runner menor (ver "Build e deploy") e
+# cota de minutos do plano gratuito (2.000/mês).
 #
 # O workflow reaproveita scripts/deploy-vps.sh. A imagem vai do runner para a
 # VPS por SSH (docker save | docker load); não passa por registro público.
@@ -12,8 +13,8 @@
 #   VPS_SSH_KEY      chave privada de ~/.ssh/easyprospect_deploy_ci
 #   ENV_PRODUCTION   conteúdo de .env.production.vps (variáveis de produção)
 #
-# Repositório público: os logs são visíveis. Nada aqui imprime variáveis, e o
-# GitHub mascara os segredos se algo tentar imprimi-los.
+# Nada aqui imprime variáveis, e o GitHub mascara os segredos se algo tentar
+# imprimi-los.
 
 name: Deploy VPS
 
@@ -95,9 +96,13 @@ jobs:
           # (30.11.2026): exige a variável sem a qual o build não roda.
           grep -q '^DATABASE_URL=.' .env.production.vps || { echo "segredo ENV_PRODUCTION ausente ou incompleto"; exit 1; }
 
+      # O espelho virou privado em 02.12.2026 (estudos completos e backups do
+      # banco estavam baixáveis por qualquer um). Runner de repositório privado
+      # tem 2 núcleos e ~7 GB, não 4 e 16: webpack (o Turbopack não respeita o
+      # teto de heap), 2 workers e heap de 3 GB por processo.
       - name: Build e deploy
         env:
-          DOCKER_BUILD_ARGS: --build-arg NEXT_BUILD_FLAGS= --build-arg NEXT_BUILD_CPUS=4 --build-arg NODE_HEAP_MB=6144
+          DOCKER_BUILD_ARGS: --build-arg NEXT_BUILD_FLAGS=--webpack --build-arg NEXT_BUILD_CPUS=2 --build-arg NODE_HEAP_MB=3072
         run: bash scripts/deploy-vps.sh
 
       - name: Limpeza
