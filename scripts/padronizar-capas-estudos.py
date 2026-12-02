@@ -263,7 +263,7 @@ def main() -> None:
     parser.add_argument("--sector", required=True, help="sector name as shown on the cover")
     parser.add_argument("--sector-key", default="", help=f"one of: {', '.join(SECTOR_ACCENTS)}")
     parser.add_argument("--illustration", required=True, type=Path)
-    parser.add_argument("--lang", choices=["en", "pt", "es", "fr", "it", "nl"], default="en")
+    parser.add_argument("--lang", choices=["en", "pt", "es", "fr", "it", "nl", "de"], default="en")
     parser.add_argument("--title", help="default: read from the source cover")
     parser.add_argument("--subtitle", help="default: read from the source cover")
     parser.add_argument("--date", help="default: read from the source cover")

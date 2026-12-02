@@ -89,6 +89,7 @@ LABELS = {
     "fr": {"kicker": "ÉTUDE D'ENTRÉE SUR LE MARCHÉ", "contents": "Table des matières", "rail": "SOMMAIRE"},
     "it": {"kicker": "STUDIO DI INGRESSO NEL MERCATO", "contents": "Indice", "rail": "INDICE"},
     "nl": {"kicker": "MARKTINTREDESTUDIE", "contents": "Inhoudsopgave", "rail": "INHOUD"},
+    "de": {"kicker": "MARKTEINTRITTSSTUDIE", "contents": "Inhaltsverzeichnis", "rail": "INHALT"},
 }
 
 # Heading of the source's own table of contents, which the generated one replaces.
