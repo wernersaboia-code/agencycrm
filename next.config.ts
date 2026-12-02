@@ -133,19 +133,6 @@ export default withSentryConfig(withNextIntl(nextConfig), {
 
     widenClientFileUpload: true,
 
-    // Desde 30.11.2026 o build do contêiner usa webpack, e com webpack o SDK
-    // envolve cada page/layout do App Router num wrapper que lê os headers da
-    // requisição (sentry-trace/baggage). Numa página pré-renderizada isso conta
-    // como acesso dinâmico: `/ads.txt`, `/keyfile.json` e todo caminho com
-    // ponto que cai no `[locale]` viravam "Page changed from static to dynamic
-    // at runtime ... reason: headers", um 500 no lugar do 404. Na Vercel
-    // (Turbopack) esse wrapper nunca existiu, e com o tracing desligado ele não
-    // acrescenta nada: o erro de Server Component continua chegando pelo
-    // `onRequestError` do instrumentation.ts.
-    webpack: {
-        autoInstrumentAppDirectory: false,
-    },
-
     silent: !process.env.CI,
     telemetry: false,
 })

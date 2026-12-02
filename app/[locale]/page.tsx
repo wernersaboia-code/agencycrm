@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 import { hasLocale } from "next-intl"
-import { getTranslations } from "next-intl/server"
+import { getTranslations, setRequestLocale } from "next-intl/server"
+import { notFound } from "next/navigation"
 import { routing } from "@/lib/i18n/routing"
 import { alternatesFor } from "@/lib/i18n/alternates"
 import { ogLocaleFor, type Locale } from "@/lib/i18n/locales"
@@ -67,6 +68,17 @@ export default async function EasyProspectHome({
     params: Promise<{ locale: string }>
 }) {
     const { locale: routeLocale } = await params
+
+    // O Next renderiza layout e página EM PARALELO: o `notFound()` do layout
+    // não impede esta função de rodar com `/ads.txt` no lugar do idioma. Sem a
+    // guarda e o `setRequestLocale`, o `Link` do next-intl nas seções pergunta
+    // o idioma ao next-intl, que lê os headers da requisição — e a página
+    // pré-renderizada vira "Page changed from static to dynamic at runtime",
+    // um 500 no lugar do 404 (visto na VPS em 02.12.2026, a cada robô que
+    // procura `/keyfile.json`, `/phpinfo.php` etc.).
+    if (!hasLocale(routing.locales, routeLocale)) notFound()
+    setRequestLocale(routeLocale)
+
     const locale = toLandingLocale(routeLocale)
 
     return (
