@@ -6,8 +6,8 @@ import { SMTP_PROVIDERS } from "@/lib/constants/smtp.constants"
 /**
  * Configuração SMTP do PRÓPRIO sistema (variáveis de ambiente), usada nos
  * e-mails que o Easy Prospect manda em nome próprio: confirmação de compra,
- * aviso de pergunta no FAQ. Não confundir com o SMTP por workspace, que é
- * credencial do cliente e vive criptografada no banco.
+ * aviso de pergunta no FAQ, cadastro. Desde que o CRM interno saiu (03.12.2026)
+ * é o único SMTP do projeto.
  *
  * Devolve `null` quando não há credencial nenhuma — o `sendEmail` trata isso
  * devolvendo erro, sem enviar. Devolver um objeto vazio faria o nodemailer

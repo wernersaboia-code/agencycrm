@@ -35,12 +35,6 @@
                     "shortTitle": "Área Administrativa",
                     "description": "Gestionar listas, usuarios, ventas y configuración.",
                     "button": "Entrar en el Área Administrativa"
-                },
-                "crm": {
-                    "title": "CRM",
-                    "shortTitle": "Entrar en el CRM",
-                    "description": "Leads, campañas, llamadas, informes y rutina comercial.",
-                    "button": "Entrar en el CRM"
                 }
             }
         },

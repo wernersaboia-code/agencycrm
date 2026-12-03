@@ -9,7 +9,6 @@ import {
     LayoutDashboard,
     Package,
     Users,
-    Building2,
     ShoppingCart,
     Settings,
     LogOut,
@@ -21,7 +20,6 @@ import {
     FileDown,
     PencilLine,
     ScrollText,
-    MonitorCog,
     Tags,
     Sparkles,
 } from "lucide-react"
@@ -60,14 +58,12 @@ export function AdminSidebar() {
             items: [
                 { titleKey: "dashboard", href: "/super-admin", icon: LayoutDashboard, exact: true },
                 { titleKey: "assistant", href: "/super-admin/assistente", icon: Sparkles },
-                { titleKey: "crm", href: "/dashboard", icon: MonitorCog },
             ],
         },
         {
             labelKey: "sectionAdmin",
             items: [
                 { titleKey: "users", href: "/super-admin/users", icon: Users },
-                { titleKey: "workspaces", href: "/super-admin/workspaces", icon: Building2 },
                 { titleKey: "audit", href: "/super-admin/audit", icon: ScrollText },
             ],
         },

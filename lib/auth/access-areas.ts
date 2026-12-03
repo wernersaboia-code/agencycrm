@@ -8,7 +8,7 @@
  * mandava todo mundo para a Área Administrativa.
  */
 
-export type AccessAreaId = "crm" | "purchases" | "admin"
+export type AccessAreaId = "purchases" | "admin"
 
 /**
  * Área assumida quando não há nada na URL indicando o destino.
@@ -22,18 +22,6 @@ export const DEFAULT_ACCESS_AREA: AccessAreaId = "purchases"
 /** Para onde cai quem tentou uma área que o papel dele não alcança. */
 export const FALLBACK_REDIRECT = "/my-purchases"
 
-export function normalizeRedirect(path: string): string {
-    if (path === "/crm" || path === "/crm/dashboard") {
-        return "/dashboard"
-    }
-
-    if (path.startsWith("/crm/")) {
-        return path.replace(/^\/crm/, "")
-    }
-
-    return path
-}
-
 export function getAreaFromRedirect(
     redirect: string | null,
     from: string | null
@@ -42,26 +30,13 @@ export function getAreaFromRedirect(
         return "purchases"
     }
 
-    if (!redirect) {
-        return DEFAULT_ACCESS_AREA
-    }
-
-    const normalizedRedirect = normalizeRedirect(redirect)
-
-    if (
-        normalizedRedirect === "/my-purchases" ||
-        normalizedRedirect.startsWith("/my-purchases/") ||
-        normalizedRedirect.startsWith("/checkout") ||
-        normalizedRedirect.startsWith("/cart")
-    ) {
-        return "purchases"
-    }
-
-    if (normalizedRedirect === "/super-admin" || normalizedRedirect.startsWith("/super-admin/")) {
+    if (redirect && isAdminDestination(redirect)) {
         return "admin"
     }
 
-    return "crm"
+    // Compras, checkout, carrinho e qualquer outro destino: a área de compras.
+    // O CRM interno, que era a terceira área, saiu em 03.12.2026.
+    return DEFAULT_ACCESS_AREA
 }
 
 export function isAdminDestination(path: string): boolean {

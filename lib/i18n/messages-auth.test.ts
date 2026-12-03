@@ -8,7 +8,6 @@ const REQUIRED_PATHS = [
     "signIn.cardDescription",
     "signIn.areas.purchases.title",
     "signIn.areas.admin.button",
-    "signIn.areas.crm.shortTitle",
     "signIn.errLinkExpired",
     "signUp.mktTitle",
     "signUp.benefitsTitle",

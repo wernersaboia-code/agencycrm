@@ -35,11 +35,10 @@ export async function proxy(request: NextRequest) {
         return new NextResponse('Authentication configuration missing', { status: 503 })
     }
 
-    // Layouts do App Router não recebem o caminho da requisição, e o layout do
-    // CRM precisa dele para não aplicar a guarda de workspace justamente nas
-    // telas que servem para sair daquele estado. Precisa ir no header do
-    // REQUEST encaminhado: header de resposta não é visível para `headers()`
-    // dentro de um Server Component.
+    // Layouts do App Router não recebem o caminho da requisição, e o layout
+    // raiz da área interna precisa dele para escolher o idioma do super-admin.
+    // Precisa ir no header do REQUEST encaminhado: header de resposta não é
+    // visível para `headers()` dentro de um Server Component.
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set("x-pathname", pathname)
 
@@ -61,9 +60,8 @@ export async function proxy(request: NextRequest) {
                     )
                     // Reconstrói os headers a partir do request com os cookies
                     // novos e repõe o x-pathname: `NextResponse.next({ request })`
-                    // sozinho descartaria o header, e o layout do CRM aplicaria
-                    // a guarda de trial em /trial-expired justo na requisição
-                    // em que a sessão foi renovada.
+                    // sozinho descartaria o header justo na requisição em que a
+                    // sessão foi renovada.
                     const refreshedHeaders = new Headers(request.headers)
                     refreshedHeaders.set("x-pathname", pathname)
                     supabaseResponse = NextResponse.next({
@@ -121,8 +119,8 @@ export async function proxy(request: NextRequest) {
     const isMarketplaceRoute = matchesRoute(pathForMatching, marketplaceRoutes)
 
     // Lista de EXCLUSÃO: prefixos que estruturalmente ficam fora de
-    // app/[locale] (grupos de rota app/(crm), app/(auth), e as pastas de raiz
-    // app/crm, app/super-admin, além do arquivo especial
+    // app/[locale] (o grupo de rota app/(auth) e a pasta app/super-admin,
+    // além do arquivo especial
     // app/opengraph-image.tsx). Tudo que não estiver aqui é considerado parte
     // do segmento de locale por padrão — assim uma rota nova do funil (ex.:
     // app/[locale]/nova-rota) passa a funcionar sem ninguém lembrar de
@@ -136,7 +134,6 @@ export async function proxy(request: NextRequest) {
     // Nota: /api já é interceptado no bloco anterior (linhas 148-154), não
     // precisa estar listado aqui.
     const nonLocaleSegmentPrefixes = [
-        "/crm",
         "/super-admin",
         "/sign-in",
         "/sign-up",
@@ -153,28 +150,16 @@ export async function proxy(request: NextRequest) {
         // idioma e o prefixo de locale quebraria o link que a pessoa já
         // recebeu na caixa de entrada — mesmo motivo de /auth acima.
         "/free-sample",
-        // app/(crm) — grupo de rota, sem prefixo na URL, mas fora de [locale]
-        "/dashboard",
-        "/calls",
-        "/campaigns",
-        "/leads",
-        "/pricing",
-        "/purchases",
-        "/reports",
-        "/settings",
-        "/templates",
-        "/trial-expired",
-        "/workspaces",
     ]
     const isLocaleSegmentRoute = !matchesRoute(pathForMatching, nonLocaleSegmentPrefixes)
 
     // O middleware de locale só se aplica às rotas do segmento [locale]: ele
     // reescreve a URL (prefixo as-needed) e precisa dos cookies de sessão já
-    // aplicados. Rotas fora do segmento (CRM, super-admin, auth legado) não
+    // aplicados. Rotas fora do segmento (super-admin, auth legado) não
     // têm página correspondente com prefixo de idioma e virariam 404 se
     // passassem por aqui.
     // A moeda é decidida uma única vez, na primeira visita, a partir do país do
-    // IP. Só vale para as rotas do funil — CRM e super-admin não têm vitrine.
+    // IP. Só vale para as rotas do funil — o super-admin não tem vitrine.
     const currencyToSet = isLocaleSegmentRoute
         ? decideCurrencyCookie({
             existing: request.cookies.get(CURRENCY_COOKIE)?.value ?? null,
@@ -203,17 +188,6 @@ export async function proxy(request: NextRequest) {
         }
         return withCurrencyCookie(intlResponse)
     }
-
-    // ============================================
-    // ROTAS PÚBLICAS DO CRM
-    // ============================================
-    const crmPublicRoutes = [
-        "/crm",
-        "/crm/sign-in",
-        "/crm/sign-up",
-    ]
-
-    const isCRMPublicRoute = matchesRoute(pathForMatching, crmPublicRoutes)
 
     // ============================================
     // ROTAS DE AUTH (públicas - legado)
@@ -263,13 +237,6 @@ export async function proxy(request: NextRequest) {
     }
 
     // ============================================
-    // CRM PÚBLICO - não verifica auth
-    // ============================================
-    if (isCRMPublicRoute) {
-        return supabaseResponse
-    }
-
-    // ============================================
     // CALLBACK DE CONFIRMAÇÃO DE E-MAIL
     // ============================================
     // Duas rotas, mesmo motivo: precisam passar direto, sem nenhuma das duas
@@ -296,19 +263,7 @@ export async function proxy(request: NextRequest) {
         // Se não está logado e tenta acessar rota protegida
         if (!user && !isAuthRoute) {
             const url = request.nextUrl.clone()
-
-            // Se está tentando acessar o CRM, redireciona para /crm/sign-in
-            if (pathForMatching.startsWith('/crm')) {
-                url.pathname = "/crm/sign-in"
-            }
-            // Se está tentando acessar dashboard legado, redireciona para /crm/sign-in
-            else if (pathForMatching === '/dashboard' || pathForMatching.startsWith('/dashboard/')) {
-                url.pathname = "/crm/sign-in"
-            }
-            // Outras rotas protegidas
-            else {
-                url.pathname = "/sign-in"
-            }
+            url.pathname = "/sign-in"
 
             // A query da rota original não pertence a /sign-in — ela vai
             // inteira dentro de `redirect`, senão /checkout/success?purchaseId=…
@@ -349,8 +304,6 @@ export async function proxy(request: NextRequest) {
                 // URL real, prefixo incluso.
                 const { pathname: redirectPathForMatching } = stripLocale(redirectUrl.pathname)
                 const allowedRedirects = [
-                    "/dashboard",
-                    "/crm",
                     "/my-purchases",
                     "/checkout",
                     "/cart",
@@ -381,7 +334,7 @@ export async function proxy(request: NextRequest) {
         // protegida. Rotas de auth seguem acessíveis para o usuário se logar.
         if (!isAuthRoute) {
             const url = request.nextUrl.clone()
-            url.pathname = pathForMatching.startsWith('/crm') ? '/crm/sign-in' : '/sign-in'
+            url.pathname = '/sign-in'
             url.searchParams.set('redirect', pathname)
             return NextResponse.redirect(url)
         }

@@ -72,7 +72,7 @@ export const CONFIG_KEYS = {
     comprovante: ["SELLER_NAME", "SELLER_ADDRESS"],
     analytics: ["UMAMI_DATABASE_URL", "GOOGLE_SEARCH_CONSOLE_CLIENT_ID", "GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET"],
     assistente: ["OPENROUTER_API_KEY", "ASSISTANT_ENABLED"],
-    outros: ["CRON_SECRET", "NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_SENTRY_DSN"],
+    outros: ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_SENTRY_DSN"],
 } as const
 
 const compraResumo = {

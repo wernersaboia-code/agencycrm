@@ -1,12 +1,7 @@
 import Link from "next/link"
 import { subDays } from "date-fns"
 import {
-    Activity,
     ArrowRight,
-    BarChart3,
-    Building2,
-    CheckCircle2,
-    Mail,
     MousePointerClick,
     Package,
     ShoppingCart,
@@ -18,7 +13,6 @@ import { prisma } from "@/lib/prisma"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { formatCurrency } from "@/lib/utils"
 import { formatarReceita, receitaPorMoeda, VENDA_REAL, type ReceitaNaMoeda } from "@/lib/admin/receita"
 
@@ -42,77 +36,20 @@ async function getAnalyticsData() {
         activeUsers,
         usersLast30,
         usersPrevious30,
-        workspacesTotal,
-        workspacesLast30,
-        leadsTotal,
-        leadsLast30,
-        campaignsLast30,
-        emailStatsLast30,
-        emailStatsPrevious30,
-        callStatsLast30,
         purchaseStatsLast30,
         purchaseStatsPrevious30,
         marketplaceLists,
         marketplaceLeadsTotal,
-        topWorkspaces,
         topLists,
     ] = await Promise.all([
         prisma.user.count(),
         prisma.user.count({ where: { status: "ACTIVE" } }),
         prisma.user.count({ where: { createdAt: { gte: last30Days } } }),
         prisma.user.count({ where: { createdAt: { gte: previous30Days, lt: last30Days } } }),
-        prisma.workspace.count(),
-        prisma.workspace.count({ where: { createdAt: { gte: last30Days } } }),
-        prisma.lead.count(),
-        prisma.lead.count({ where: { createdAt: { gte: last30Days } } }),
-        prisma.campaign.count({ where: { createdAt: { gte: last30Days } } }),
-        prisma.emailSend.aggregate({
-            where: { sentAt: { gte: last30Days } },
-            _count: { id: true },
-            _sum: {
-                openCount: true,
-                clickCount: true,
-            },
-        }),
-        prisma.emailSend.aggregate({
-            where: { sentAt: { gte: previous30Days, lt: last30Days } },
-            _count: { id: true },
-            _sum: {
-                openCount: true,
-                clickCount: true,
-            },
-        }),
-        prisma.call.groupBy({
-            by: ["result"],
-            where: { calledAt: { gte: last30Days } },
-            _count: { id: true },
-        }),
         receitaPorMoeda({ status: "paid", paidAt: { gte: last30Days } }),
         receitaPorMoeda({ status: "paid", paidAt: { gte: previous30Days, lt: last30Days } }),
         prisma.leadList.count({ where: { isActive: true } }),
         prisma.marketplaceLead.count(),
-        prisma.workspace.findMany({
-            orderBy: { leads: { _count: "desc" } },
-            take: 5,
-            select: {
-                id: true,
-                name: true,
-                plan: true,
-                user: {
-                    select: {
-                        name: true,
-                        email: true,
-                    },
-                },
-                _count: {
-                    select: {
-                        leads: true,
-                        campaigns: true,
-                        calls: true,
-                    },
-                },
-            },
-        }),
         prisma.leadList.findMany({
             where: { isActive: true },
             orderBy: { purchaseItems: { _count: "desc" } },
@@ -132,42 +69,17 @@ async function getAnalyticsData() {
         }),
     ])
 
-    const emailsSent = emailStatsLast30._count.id
-    const emailsOpened = emailStatsLast30._sum.openCount || 0
-    const emailsClicked = emailStatsLast30._sum.clickCount || 0
-    const previousEmailsSent = emailStatsPrevious30._count.id
     const somaVendas = (receitas: ReceitaNaMoeda[]) => receitas.reduce((acc, receita) => acc + receita.vendas, 0)
-    const answeredResults = ["ANSWERED", "INTERESTED", "NOT_INTERESTED", "CALLBACK", "MEETING_SCHEDULED"]
-    const callsTotal = callStatsLast30.reduce((sum, item) => sum + item._count.id, 0)
-    const callsAnswered = callStatsLast30
-        .filter((item) => answeredResults.includes(item.result))
-        .reduce((sum, item) => sum + item._count.id, 0)
-
     return {
         usersTotal,
         activeUsers,
         usersLast30,
         usersPrevious30,
-        workspacesTotal,
-        workspacesLast30,
-        leadsTotal,
-        leadsLast30,
-        campaignsLast30,
         marketplaceLists,
         marketplaceLeadsTotal,
-        emailsSent,
-        emailsOpened,
-        emailsClicked,
-        previousEmailsSent,
-        openRate: percentage(emailsOpened, emailsSent),
-        clickRate: percentage(emailsClicked, emailsSent),
-        callsTotal,
-        callsAnswered,
-        callAnswerRate: percentage(callsAnswered, callsTotal),
         purchasesLast30: somaVendas(purchaseStatsLast30),
         purchasesPrevious30: somaVendas(purchaseStatsPrevious30),
         revenueLast30: purchaseStatsLast30,
-        topWorkspaces,
         topLists: topLists.map((list) => ({
             ...list,
             price: Number(list.price),
@@ -179,8 +91,6 @@ export default async function SuperAdminAnalyticsPage() {
     const t = await getAdminTranslations("admin.analytics")
     const data = await getAnalyticsData()
     const activationRate = percentage(data.activeUsers, data.usersTotal)
-    const crmMomentum = data.leadsLast30 + data.campaignsLast30 + data.callsTotal
-    const marketplaceMomentum = data.purchasesLast30 + data.marketplaceLists
 
     return (
         <div className="space-y-6">
@@ -206,7 +116,7 @@ export default async function SuperAdminAnalyticsPage() {
                 </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-3">
                 <MetricCard
                     title={t("activeUsers")}
                     value={`${data.activeUsers}/${data.usersTotal}`}
@@ -226,91 +136,15 @@ export default async function SuperAdminAnalyticsPage() {
                     trend={compare(data.purchasesLast30, data.purchasesPrevious30)}
                 />
                 <MetricCard
-                    title={t("emailsSent")}
-                    value={data.emailsSent.toLocaleString()}
-                    description={t("emailsSentDesc", {openRate: data.openRate, clickRate: data.clickRate})}
-                    icon={Mail}
-                    tone="violet"
-                    trend={compare(data.emailsSent, data.previousEmailsSent)}
-                />
-                <MetricCard
                     title={t("leadsInSystem")}
-                    value={(data.leadsTotal + data.marketplaceLeadsTotal).toLocaleString()}
-                    description={t("leadsInSystemDesc", {count: data.leadsLast30})}
+                    value={data.marketplaceLeadsTotal.toLocaleString()}
+                    description={t("catalogLeadsDesc", {lists: data.marketplaceLists})}
                     icon={Package}
                     tone="amber"
                 />
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <BarChart3 className="h-5 w-5" />
-                            {t("operationalFunnel")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-5">
-                        <ProgressRow
-                            label={t("userActivation")}
-                            value={activationRate}
-                            detail={t("userActivationDetail", {active: data.activeUsers, total: data.usersTotal})}
-                        />
-                        <ProgressRow
-                            label={t("emailOpenRate")}
-                            value={data.openRate}
-                            detail={t("emailOpenRateDetail", {opened: data.emailsOpened, sent: data.emailsSent})}
-                        />
-                        <ProgressRow
-                            label={t("campaignClicks")}
-                            value={data.clickRate}
-                            detail={t("campaignClicksDetail", {clicks: data.emailsClicked})}
-                        />
-                        <ProgressRow
-                            label={t("callsAnswered")}
-                            value={data.callAnswerRate}
-                            detail={t("callsAnsweredDetail", {answered: data.callsAnswered, total: data.callsTotal})}
-                        />
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Activity className="h-5 w-5" />
-                            {t("quickSignals")}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        <Signal
-                            title="CRM"
-                            value={crmMomentum}
-                            description={t("crmSignal", {leads: data.leadsLast30, campaigns: data.campaignsLast30, calls: data.callsTotal})}
-                            healthy={crmMomentum > 0}
-                            href="/super-admin/workspaces"
-                        />
-                        <Signal
-                            title="Catálogo"
-                            value={marketplaceMomentum}
-                            description={t("marketplaceSignal", {lists: data.marketplaceLists, sales: data.purchasesLast30})}
-                            healthy={marketplaceMomentum > 0}
-                            href="/super-admin/marketplace"
-                        />
-                        <Signal
-                            title="Empresas/Contas"
-                            value={data.workspacesTotal}
-                            description={t("workspacesSignal", {count: data.workspacesLast30})}
-                            healthy={data.workspacesTotal > 0}
-                            href="/super-admin/workspaces"
-                        />
-                    </CardContent>
-                </Card>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-2">
-                <TopWorkspaces data={data} t={t} />
-                <TopLists data={data} t={t} />
-            </div>
+            <TopLists data={data} t={t} />
         </div>
     )
 }
@@ -340,13 +174,12 @@ function MetricCard({
     value: string
     description: string
     icon: React.ComponentType<{ className?: string }>
-    tone: "blue" | "indigo" | "violet" | "amber"
+    tone: "blue" | "indigo" | "amber"
     trend?: string
 }) {
     const tones = {
         blue: "bg-blue-50 text-blue-600",
         indigo: "bg-admin-soft text-admin",
-        violet: "bg-violet-50 text-violet-600",
         amber: "bg-amber-50 text-amber-600",
     }
 
@@ -371,97 +204,6 @@ function MetricCard({
             <CardContent>
                 <div className="text-2xl font-bold">{value}</div>
                 <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            </CardContent>
-        </Card>
-    )
-}
-
-function ProgressRow({ label, value, detail }: { label: string; value: number; detail: string }) {
-    return (
-        <div className="space-y-2">
-            <div className="flex items-center justify-between gap-4 text-sm">
-                <span className="font-medium">{label}</span>
-                <span className="text-muted-foreground">{value}%</span>
-            </div>
-            <Progress value={value} />
-            <p className="text-xs text-muted-foreground">{detail}</p>
-        </div>
-    )
-}
-
-function Signal({
-    title,
-    value,
-    description,
-    healthy,
-    href,
-}: {
-    title: string
-    value: number
-    description: string
-    healthy: boolean
-    href: string
-}) {
-    return (
-        <Link
-            href={href}
-            className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
-        >
-            <div className="flex min-w-0 items-start gap-3">
-                {healthy ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-admin" />
-                ) : (
-                    <Activity className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                )}
-                <div>
-                    <p className="font-medium">{title}</p>
-                    <p className="text-sm text-muted-foreground">{description}</p>
-                </div>
-            </div>
-            <div className="text-xl font-semibold">{value.toLocaleString()}</div>
-        </Link>
-    )
-}
-
-function TopWorkspaces({ data, t }: { data: AnalyticsData; t: Awaited<ReturnType<typeof getAdminTranslations>> }) {
-    return (
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                    <Building2 className="h-5 w-5" />
-                    {t("workspacesByVolume")}
-                </CardTitle>
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href="/super-admin/workspaces">
-                        {t("viewAll")}
-                    </Link>
-                </Button>
-            </CardHeader>
-            <CardContent className="space-y-3">
-                {data.topWorkspaces.length === 0 ? (
-                    <EmptyText text={t("noWorkspaces")} />
-                ) : (
-                    data.topWorkspaces.map((workspace) => (
-                        <Link
-                            key={workspace.id}
-                            href={`/super-admin/workspaces/${workspace.id}`}
-                            className="flex items-center justify-between gap-4 rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                        >
-                            <div className="min-w-0">
-                                <p className="truncate font-medium">{workspace.name}</p>
-                                <p className="truncate text-sm text-muted-foreground">
-                                    {workspace.user.name || workspace.user.email} - {workspace.plan}
-                                </p>
-                            </div>
-                            <div className="text-right text-sm">
-                                <p className="font-semibold">{workspace._count.leads.toLocaleString()} leads</p>
-                                <p className="text-muted-foreground">
-                                    {workspace._count.campaigns} campanhas, {workspace._count.calls} ligações
-                                </p>
-                            </div>
-                        </Link>
-                    ))
-                )}
             </CardContent>
         </Card>
     )

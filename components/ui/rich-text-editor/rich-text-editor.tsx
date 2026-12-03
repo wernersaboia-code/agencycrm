@@ -13,7 +13,6 @@ import { useEffect, useRef } from "react"
 import type { Editor } from "@tiptap/react"
 import { cn } from "@/lib/utils"
 import { RichTextToolbar } from "./rich-text-toolbar"
-import { renderTemplateVariablesForEditor } from "@/lib/constants/template.constants"
 import { ehColagemInterna, limparHtmlDeColagem } from "@/lib/blog/paste-cleanup"
 import { rebaixarTitulosDoCorpo } from "@/lib/blog/heading-levels"
 import { textoParaHtml } from "@/lib/marketplace/resumo-formatado"
@@ -54,15 +53,10 @@ export function RichTextEditor({
     const ehArtigo = preset === "article"
     const ehEstudo = preset === "study"
     const ehRico = ehArtigo || ehEstudo
-    // Chip de variável só existe no mundo do cold mail.
     // No artigo, o h1 é o título do post: o corpo só tem h2 e h3. Post antigo
     // com h1 no corpo é rebaixado ao abrir — sem isso o editor, que não
     // conhece h1 neste preset, transformaria os títulos em parágrafo.
-    const editorContent = ehArtigo
-        ? rebaixarTitulosDoCorpo(content)
-        : ehEstudo
-            ? content
-            : renderTemplateVariablesForEditor(content)
+    const editorContent = ehArtigo ? rebaixarTitulosDoCorpo(content) : content
 
     // O handlePaste do ProseMirror precisa do editor já criado; o ref é
     // preenchido no efeito logo depois da criação.
@@ -176,10 +170,7 @@ export function RichTextEditor({
                         : ehEstudo
                         ? "prose-sm min-h-[240px] p-4 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0 prose-headings:tracking-tight"
                         : "prose-sm min-h-[200px] p-4 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0",
-                    "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6",
-                    "[&_span[data-template-variable]]:inline-flex [&_span[data-template-variable]]:rounded",
-                    "[&_span[data-template-variable]]:bg-primary/10 [&_span[data-template-variable]]:px-1.5",
-                    "[&_span[data-template-variable]]:py-0.5 [&_span[data-template-variable]]:text-primary"
+                    "[&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6"
                 ),
             },
         },

@@ -3,7 +3,6 @@
 "use client"
 
 import { ThemeProvider } from "@/components/providers/theme-provider"
-import { ActiveCallProvider } from "@/contexts/active-call-context"
 import { Toaster } from "sonner"
 
 export function Providers({
@@ -18,9 +17,7 @@ export function Providers({
             enableSystem
             disableTransitionOnChange
         >
-            <ActiveCallProvider>
-                {children}
-            </ActiveCallProvider>
+            {children}
             <Toaster position="top-right" richColors />
         </ThemeProvider>
     )

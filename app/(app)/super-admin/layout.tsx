@@ -26,7 +26,7 @@ export default async function SuperAdminLayout({
     }
 
     if (dbUser.role !== "ADMIN" || dbUser.status !== "ACTIVE") {
-        redirect("/dashboard")
+        redirect("/my-purchases")
     }
 
     // Mesma fonte que as páginas server usam via getAdminTranslations, para o

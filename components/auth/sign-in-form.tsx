@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { ComponentType, FormEvent } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Building2, CheckCircle2, Loader2, ShieldCheck, ShoppingBag } from "lucide-react"
+import { CheckCircle2, Loader2, ShieldCheck, ShoppingBag } from "lucide-react"
 import { toast } from "sonner"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -22,7 +22,6 @@ import { Label } from "@/components/ui/label"
 import { createClient } from "@/lib/supabase/client"
 import {
     getAreaFromRedirect,
-    normalizeRedirect,
     resolvePostLoginRedirect,
     type AccessAreaId,
 } from "@/lib/auth/access-areas"
@@ -30,22 +29,17 @@ import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales"
 import { cn } from "@/lib/utils"
 
 // Só os campos estruturais ficam aqui; título/descrição/botão vêm das
-// traduções por id (auth.signIn.areas.<id>). `visivel` controla se aparece na
-// lista de escolha — o CRM é interno, resolve como destino mas não é ofertado.
+// traduções por id (auth.signIn.areas.<id>).
 type AccessArea = {
     id: AccessAreaId
     redirect: string
     icon: ComponentType<{ className?: string }>
-    visivel: boolean
 }
 
 const accessAreas: AccessArea[] = [
-    { id: "purchases", redirect: "/my-purchases", icon: ShoppingBag, visivel: true },
-    { id: "admin", redirect: "/super-admin", icon: ShieldCheck, visivel: true },
-    { id: "crm", redirect: "/dashboard", icon: Building2, visivel: false },
+    { id: "purchases", redirect: "/my-purchases", icon: ShoppingBag },
+    { id: "admin", redirect: "/super-admin", icon: ShieldCheck },
 ]
-
-const areasVisiveis = accessAreas.filter((area) => area.visivel)
 
 export function SignInForm() {
     const router = useRouter()
@@ -102,9 +96,7 @@ export function SignInForm() {
                 return
             }
 
-            const intended = explicitRedirect
-                ? normalizeRedirect(explicitRedirect)
-                : selectedArea.redirect
+            const intended = explicitRedirect ?? selectedArea.redirect
 
             let role: string | null = null
             try {
@@ -144,7 +136,7 @@ export function SignInForm() {
                 </div>
 
                 <div className="grid gap-3">
-                    {areasVisiveis.map((area) => {
+                    {accessAreas.map((area) => {
                         const Icon = area.icon
                         const isSelected = area.id === selectedArea.id
 

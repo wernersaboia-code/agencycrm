@@ -20,7 +20,7 @@ export interface UserListItem {
     createdAt: string
     lastLoginAt: string | null
     _count: {
-        workspaces: number
+        purchases: number
     }
 }
 
@@ -35,18 +35,7 @@ export interface UserDetails {
     timezone: string
     createdAt: string
     lastLoginAt: string | null
-    workspaces: {
-        id: string
-        name: string
-        color: string
-        _count: {
-            leads: number
-            campaigns: number
-            calls: number
-        }
-    }[]
     _count: {
-        workspaces: number
         purchases: number
     }
 }
@@ -172,7 +161,7 @@ export async function getUsers(filters: UsersFilters = {}) {
                 lastLoginAt: true,
                 _count: {
                     select: {
-                        workspaces: true,
+                        purchases: true,
                     },
                 },
             },
@@ -203,23 +192,8 @@ export async function getUserDetails(userId: string): Promise<UserDetails | null
     const user = await prisma.user.findUnique({
         where: { id: userId },
         include: {
-            workspaces: {
-                select: {
-                    id: true,
-                    name: true,
-                    color: true,
-                    _count: {
-                        select: {
-                            leads: true,
-                            campaigns: true,
-                            calls: true,
-                        },
-                    },
-                },
-            },
             _count: {
                 select: {
-                    workspaces: true,
                     purchases: true,
                 },
             },
@@ -339,60 +313,3 @@ export async function sendPasswordReset(email: string) {
     return { success: true }
 }
 
-// ==================== ESTATÍSTICAS DO USUÁRIO ====================
-
-export async function getUserStats(userId: string) {
-    await requireAdmin()
-
-    const [
-        totalLeads,
-        totalCampaigns,
-        totalCalls,
-        totalEmails,
-        recentActivity,
-    ] = await Promise.all([
-        // Total de leads em todos os workspaces do usuário
-        prisma.lead.count({
-            where: {
-                workspace: { userId },
-            },
-        }),
-        // Total de campanhas
-        prisma.campaign.count({
-            where: {
-                workspace: { userId },
-            },
-        }),
-        // Total de ligações
-        prisma.call.count({
-            where: {
-                workspace: { userId },
-            },
-        }),
-        // Total de emails enviados
-        prisma.emailSend.count({
-            where: {
-                campaign: {
-                    workspace: { userId },
-                },
-            },
-        }),
-        // Última atividade (última campanha enviada)
-        prisma.campaign.findFirst({
-            where: {
-                workspace: { userId },
-                sentAt: { not: null },
-            },
-            orderBy: { sentAt: "desc" },
-            select: { sentAt: true },
-        }),
-    ])
-
-    return {
-        totalLeads,
-        totalCampaigns,
-        totalCalls,
-        totalEmails,
-        lastActivity: recentActivity?.sentAt?.toISOString() || null,
-    }
-}

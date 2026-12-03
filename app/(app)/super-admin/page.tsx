@@ -5,10 +5,8 @@ import { htmlLangFor } from "@/lib/i18n/locales"
 import {
     ArrowRight,
     BarChart3,
-    Building2,
     LifeBuoy,
     Package,
-    Rocket,
     Settings,
     ShoppingCart,
     Store,
@@ -49,20 +47,6 @@ export default async function SuperAdminDashboardPage() {
             description: t("manageUsersDesc"),
             href: "/super-admin/users",
             icon: Users,
-            tone: "default",
-        },
-        {
-            title: t("companies"),
-            description: t("companiesDesc"),
-            href: "/super-admin/workspaces",
-            icon: Building2,
-            tone: "default",
-        },
-        {
-            title: t("openCrm"),
-            description: t("openCrmDesc"),
-            href: "/dashboard",
-            icon: Rocket,
             tone: "default",
         },
     ] as const
@@ -119,7 +103,7 @@ export default async function SuperAdminDashboardPage() {
 
             <AssistantTodayCard userId={admin.id} />
 
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <section className="grid gap-4 md:grid-cols-3">
                 {mainActions.map((action) => (
                     <AdminActionCard key={action.href} {...action} />
                 ))}

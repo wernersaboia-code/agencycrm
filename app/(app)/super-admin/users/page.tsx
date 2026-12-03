@@ -8,7 +8,6 @@ import {
     AlertCircle,
     ArrowLeft,
     ArrowRight,
-    Building2,
     CheckCircle2,
     Clock,
     Filter,
@@ -195,7 +194,6 @@ async function UsersTable({
     const admins = users.filter((user) => user.role === "ADMIN").length
     const pendingUsers = users.filter((user) => user.status === "PENDING").length
     const inactiveUsers = users.filter((user) => user.status === "INACTIVE").length
-    const usersWithoutWorkspace = users.filter((user) => user._count.workspaces === 0).length
     const nowTime = new Date().getTime()
     const staleUsers = users.filter((user) => {
         if (!user.lastLoginAt) return true
@@ -221,14 +219,6 @@ async function UsersTable({
             href: "/super-admin/users?status=INACTIVE",
         },
         {
-            label: t("noWorkspace"),
-            value: usersWithoutWorkspace,
-            description: t("noWorkspaceDesc"),
-            icon: Building2,
-            tone: usersWithoutWorkspace > 0 ? "warning" : "success",
-            href: "/super-admin/users",
-        },
-        {
             label: t("admins"),
             value: admins,
             description: t("adminsDesc"),
@@ -240,7 +230,7 @@ async function UsersTable({
 
     return (
         <div className="space-y-4">
-        <Card className={pendingUsers + inactiveUsers + usersWithoutWorkspace > 0 ? "border-amber-300 dark:border-amber-900" : "border-admin dark:border-admin-soft"}>
+        <Card className={pendingUsers + inactiveUsers > 0 ? "border-amber-300 dark:border-amber-900" : "border-admin dark:border-admin-soft"}>
             <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>
                     <CardTitle>{t("userOverview")}</CardTitle>
@@ -248,11 +238,11 @@ async function UsersTable({
                         {t("overviewDesc", { count: users.length, total, stale: staleUsers })}
                     </p>
                 </div>
-                <Badge variant={pendingUsers + inactiveUsers + usersWithoutWorkspace > 0 ? "outline" : "default"}>
-                    {pendingUsers + inactiveUsers + usersWithoutWorkspace > 0 ? common("reviewAccess") : common("accessInOrder")}
+                <Badge variant={pendingUsers + inactiveUsers > 0 ? "outline" : "default"}>
+                    {pendingUsers + inactiveUsers > 0 ? common("reviewAccess") : common("accessInOrder")}
                 </Badge>
             </CardHeader>
-            <CardContent className="grid gap-3 md:grid-cols-4">
+            <CardContent className="grid gap-3 md:grid-cols-3">
                 {userSignals.map((signal) => (
                     <Link
                         key={signal.label}
@@ -287,7 +277,7 @@ async function UsersTable({
                             <TableHead>{t("colUser")}</TableHead>
                             <TableHead>{t("colRole")}</TableHead>
                             <TableHead>{t("colStatus")}</TableHead>
-                            <TableHead className="text-center">{t("colWorkspaces")}</TableHead>
+                            <TableHead className="text-center">{t("colPurchases")}</TableHead>
                             <TableHead>{t("colCreated")}</TableHead>
                             <TableHead>{t("colLastAccess")}</TableHead>
                             <TableHead className="text-right">{t("colActions")}</TableHead>
@@ -335,7 +325,7 @@ async function UsersTable({
                                     </TableCell>
                                     <TableCell className="text-center">
                                         <Badge variant="outline">
-                                            {user._count.workspaces}
+                                            {user._count.purchases}
                                         </Badge>
                                     </TableCell>
                                     <TableCell>

@@ -35,12 +35,6 @@
                     "shortTitle": "Beheeromgeving",
                     "description": "Lijsten, gebruikers, verkopen en instellingen beheren.",
                     "button": "Naar de Beheeromgeving"
-                },
-                "crm": {
-                    "title": "CRM",
-                    "shortTitle": "Naar het CRM",
-                    "description": "Leads, campagnes, gesprekken, rapporten en dagelijkse verkoop.",
-                    "button": "Naar het CRM"
                 }
             }
         },

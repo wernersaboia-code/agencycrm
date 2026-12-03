@@ -35,12 +35,6 @@
                     "shortTitle": "Espace administration",
                     "description": "Gérer les listes, utilisateurs, ventes et paramètres.",
                     "button": "Accéder à l'Espace administration"
-                },
-                "crm": {
-                    "title": "CRM",
-                    "shortTitle": "Accéder au CRM",
-                    "description": "Leads, campagnes, appels, rapports et activité commerciale.",
-                    "button": "Accéder au CRM"
                 }
             }
         },

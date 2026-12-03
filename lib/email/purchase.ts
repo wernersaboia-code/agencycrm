@@ -5,12 +5,10 @@
 // escolhido por quem chama — um e-mail do nosso domínio com link arbitrário.
 import "server-only"
 
-import { sendEmail, SmtpConfig } from "@/lib/email"
+import { sendEmail } from "@/lib/email"
 import { generatePurchaseConfirmationEmail } from "./templates/purchase-confirmation"
 import { prisma } from "@/lib/prisma"
-import { SMTP_PROVIDERS } from "@/lib/constants/smtp.constants"
 import { getSystemSmtpConfig } from "./system-smtp"
-import { decryptSecret } from "@/lib/secrets"
 import { localeFromUserLanguage } from "@/lib/i18n/user-locale"
 import { gerarComprovantePdf } from "@/lib/checkout/comprovante-pdf"
 import { vendedorEstaConfigurado } from "@/lib/checkout/vendedor"
@@ -65,54 +63,15 @@ export async function sendPurchaseConfirmationEmail({
         console.log("  Buyer Email:", purchase.user.email)
         console.log("  Total Items:", purchase.items.length)
 
-        // 🆕 Tentar obter SMTP do workspace do usuário
-        let smtpConfig: SmtpConfig | null = null
-        const workspace = await prisma.workspace.findFirst({
-            where: { userId },
-            select: {
-                senderName: true,
-                senderEmail: true,
-                smtpProvider: true,
-                smtpHost: true,
-                smtpPort: true,
-                smtpUser: true,
-                smtpPass: true,
-                smtpSecure: true,
-            },
-        })
-
-        // Se o workspace tem SMTP configurado, usa ele
-        const smtpPass = decryptSecret(workspace?.smtpPass)
-        if (workspace?.smtpUser && smtpPass) {
-            console.log("✅ Usando SMTP do workspace do usuário")
-
-            const providerConfig = workspace.smtpProvider
-                ? SMTP_PROVIDERS[workspace.smtpProvider as keyof typeof SMTP_PROVIDERS]
-                : null
-
-            smtpConfig = {
-                provider: workspace.smtpProvider || null,
-                host: workspace.smtpHost || providerConfig?.host || null,
-                port: workspace.smtpPort || providerConfig?.port || 587,
-                user: workspace.smtpUser,
-                pass: smtpPass,
-                secure: workspace.smtpSecure ?? false,
-                senderName: workspace.senderName || purchase.user.name || "Easy Prospect",
-                senderEmail: workspace.senderEmail || workspace.smtpUser,
-            }
-        } else {
-            // 🆕 Se não tem workspace com SMTP, usar configuração do sistema
-            console.log("📧 Workspace sem SMTP. Usando configuração do sistema...")
-            smtpConfig = getSystemSmtpConfig()
-
-            // Se mesmo assim não tem SMTP, não tem como enviar
-            if (!smtpConfig?.user || !smtpConfig.pass) {
-                console.error("❌ Nenhuma configuração SMTP disponível!")
-                console.error("   Configure SMTP no .env ou no workspace do usuário")
-                return {
-                    success: false,
-                    error: "Serviço de email não configurado. Contate o suporte."
-                }
+        // Sempre o SMTP do sistema. Antes o comprovante tentava o SMTP do
+        // workspace do comprador, herança do CRM interno que saiu: o e-mail de
+        // uma compra da Easy Prospect sai do domínio da Easy Prospect.
+        const smtpConfig = getSystemSmtpConfig()
+        if (!smtpConfig?.user || !smtpConfig.pass) {
+            console.error("❌ SMTP do sistema não configurado; confirmação não enviada")
+            return {
+                success: false,
+                error: "Serviço de email não configurado. Contate o suporte."
             }
         }
 

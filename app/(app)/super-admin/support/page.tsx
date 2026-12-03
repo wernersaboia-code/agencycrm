@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { LifeBuoy, Mail, Settings, Users } from "lucide-react"
+import { Mail, Settings, Users } from "lucide-react"
 import { getAdminTranslations } from "@/lib/i18n/admin-locale"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -24,19 +24,12 @@ export default async function SuperAdminSupportPage() {
                 </p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
                 <SupportCard
                     title={t("usersCard")}
                     description={t("usersCardDesc")}
                     href="/super-admin/users"
                     icon={Users}
-                    t={t}
-                />
-                <SupportCard
-                    title={t("workspacesCard")}
-                    description={t("workspacesCardDesc")}
-                    href="/super-admin/workspaces"
-                    icon={LifeBuoy}
                     t={t}
                 />
                 <SupportCard

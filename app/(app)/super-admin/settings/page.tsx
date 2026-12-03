@@ -2,11 +2,8 @@ import Link from "next/link"
 import {
     CheckCircle2,
     CreditCard,
-    Database,
     ExternalLink,
     KeyRound,
-    LockKeyhole,
-    Mail,
     ServerCog,
     Settings,
     ShieldCheck,
@@ -97,14 +94,6 @@ function getConfigStatuses(t: Traduzir, common: Traduzir): ConfigStatus[] {
             configured: Boolean(process.env.PAYPAL_CLIENT_SECRET),
             critical: false,
             value: maskSecret(process.env.PAYPAL_CLIENT_SECRET, common),
-        },
-        {
-            key: "CRON_SECRET",
-            label: "Cron secret",
-            description: t("vars.CRON_SECRET"),
-            configured: Boolean(process.env.CRON_SECRET),
-            critical: false,
-            value: maskSecret(process.env.CRON_SECRET, common),
         },
         {
             key: "NEXT_PUBLIC_APP_URL",
@@ -262,7 +251,6 @@ export default async function SuperAdminSettingsPage() {
                             </p>
                             <Separator />
                             <ChecklistItem checked={Boolean(process.env.SECRETS_ENCRYPTION_KEY)} text={t("encryptionKeySet")} />
-                            <ChecklistItem checked={Boolean(process.env.CRON_SECRET)} text={t("cronProtected")} />
                             <ChecklistItem checked={isPaypalReady(configs)} text={t("paypalReady")} />
                             <ChecklistItem checked={isStripeReady(configs)} text={t("stripeReady")} />
                             <ChecklistItem checked={isReceiptReady(configs)} text={t("receiptReady")} />
@@ -275,7 +263,6 @@ export default async function SuperAdminSettingsPage() {
                         </CardHeader>
                         <CardContent className="grid gap-2">
                             <AdminLink href="/super-admin/users" label={t("manageUsers")} />
-                            <AdminLink href="/super-admin/workspaces" label={t("manageWorkspaces")} />
                             <AdminLink href="/super-admin/marketplace/lists" label={t("manageLists")} />
                             <AdminLink href="/super-admin/marketplace/purchases" label={t("checkSales")} />
                         </CardContent>
@@ -283,17 +270,6 @@ export default async function SuperAdminSettingsPage() {
                 </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>{t("planLimits")}</CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-3 md:grid-cols-4">
-                    <PlanLimit name="FREE" leads={t("unlimited")} users={t("user1")} emails={t("unlimited")} />
-                    <PlanLimit name="TRIAL" leads={t("perWorkspace")} users={t("user1")} emails={t("perWorkspace")} />
-                    <PlanLimit name="STARTER" leads={t("leads5k")} users={t("user1")} emails={t("configurableDaily")} />
-                    <PlanLimit name="PRO" leads={t("leads50k")} users={t("users3")} emails={t("configurableDaily")} />
-                </CardContent>
-            </Card>
         </div>
     )
 }
@@ -413,31 +389,5 @@ function AdminLink({ href, label }: { href: string; label: string }) {
                 <ExternalLink className="h-4 w-4" />
             </Link>
         </Button>
-    )
-}
-
-function PlanLimit({
-    name,
-    leads,
-    users,
-    emails,
-}: {
-    name: string
-    leads: string
-    users: string
-    emails: string
-}) {
-    return (
-        <div className="rounded-lg border p-4">
-            <div className="mb-3 flex items-center gap-2 font-semibold">
-                <Database className="h-4 w-4 text-violet-600" />
-                {name}
-            </div>
-            <div className="space-y-2 text-sm text-muted-foreground">
-                <p className="flex items-center gap-2"><LockKeyhole className="h-4 w-4" />{leads}</p>
-                <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" />{users}</p>
-                <p className="flex items-center gap-2"><Mail className="h-4 w-4" />{emails}</p>
-            </div>
-        </div>
     )
 }

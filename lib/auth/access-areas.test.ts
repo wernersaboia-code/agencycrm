@@ -3,7 +3,6 @@ import {
     DEFAULT_ACCESS_AREA,
     getAreaFromRedirect,
     isAdminDestination,
-    normalizeRedirect,
     resolvePostLoginRedirect,
 } from "./access-areas"
 
@@ -31,21 +30,8 @@ describe("getAreaFromRedirect", () => {
         expect(getAreaFromRedirect("/my-purchases", null)).toBe("purchases")
         expect(getAreaFromRedirect("/checkout", null)).toBe("purchases")
         expect(getAreaFromRedirect("/cart", null)).toBe("purchases")
-        expect(getAreaFromRedirect("/dashboard", null)).toBe("crm")
-        expect(getAreaFromRedirect("/leads", null)).toBe("crm")
-    })
-})
-
-describe("normalizeRedirect", () => {
-    it("converte as rotas legadas de /crm", () => {
-        expect(normalizeRedirect("/crm")).toBe("/dashboard")
-        expect(normalizeRedirect("/crm/dashboard")).toBe("/dashboard")
-        expect(normalizeRedirect("/crm/leads")).toBe("/leads")
-    })
-
-    it("deixa as demais rotas intactas", () => {
-        expect(normalizeRedirect("/my-purchases")).toBe("/my-purchases")
-        expect(normalizeRedirect("/super-admin")).toBe("/super-admin")
+        // Destino que não é do admin cai na área de compras (o CRM saiu).
+        expect(getAreaFromRedirect("/dashboard", null)).toBe("purchases")
     })
 })
 
@@ -53,7 +39,7 @@ describe("isAdminDestination", () => {
     it("reconhece as rotas administrativas", () => {
         expect(isAdminDestination("/super-admin")).toBe(true)
         expect(isAdminDestination("/super-admin/users")).toBe(true)
-        expect(isAdminDestination("/dashboard")).toBe(false)
+        expect(isAdminDestination("/my-purchases")).toBe(false)
         // não confunde um prefixo parecido com a área administrativa
         expect(isAdminDestination("/super-admin-outra-coisa")).toBe(false)
     })
@@ -73,8 +59,8 @@ describe("resolvePostLoginRedirect", () => {
     })
 
     it("não interfere em destinos não administrativos", () => {
-        expect(resolvePostLoginRedirect("/dashboard", "USER")).toBe("/dashboard")
+        expect(resolvePostLoginRedirect("/checkout", "USER")).toBe("/checkout")
         expect(resolvePostLoginRedirect("/my-purchases", null)).toBe("/my-purchases")
-        expect(resolvePostLoginRedirect("/dashboard", "ADMIN")).toBe("/dashboard")
+        expect(resolvePostLoginRedirect("/my-purchases", "ADMIN")).toBe("/my-purchases")
     })
 })

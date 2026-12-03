@@ -28,7 +28,6 @@ import {
 } from "lucide-react"
 import { Toggle } from "@/components/ui/toggle"
 import { Separator } from "@/components/ui/separator"
-import { VariableDropdown } from "./variable-dropdown"
 import { useState } from "react"
 import { toast } from "sonner"
 import {
@@ -39,7 +38,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { getVariableChipHtml } from "@/lib/constants/template.constants"
 import { uploadBlogImage } from "@/lib/blog/storage"
 import type { RichTextPreset } from "./rich-text-editor"
 
@@ -98,10 +96,6 @@ export function RichTextToolbar({ editor, disabled, preset = "email" }: RichText
 
     const removeLink = () => {
         editor.chain().focus().unsetLink().run()
-    }
-
-    const insertVariable = (variable: string) => {
-        editor.chain().focus().insertContent(getVariableChipHtml(variable)).run()
     }
 
     return (
@@ -431,12 +425,6 @@ export function RichTextToolbar({ editor, disabled, preset = "email" }: RichText
                 </Toggle>
             )}
 
-            {!ehArtigo && (
-                <>
-                    <Separator orientation="vertical" className="mx-1 h-6" />
-                    <VariableDropdown onSelect={insertVariable} disabled={disabled} />
-                </>
-            )}
         </div>
     )
 }

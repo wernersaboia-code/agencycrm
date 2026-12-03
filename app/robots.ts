@@ -9,9 +9,6 @@ export default function robots() {
                 // /de/my-purchases e demais idiomas. As outras entradas ficam
                 // fora de [locale] e nunca ganham prefixo.
                 disallow: [
-                    "/dashboard",
-                    "/crm",
-                    "/pricing",
                     "/super-admin",
                     "/api/",
                     "/my-purchases",
