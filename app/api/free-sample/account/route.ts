@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { getAuthenticatedUser } from "@/lib/auth"
 import { createFreeSampleSignedUrl } from "@/lib/supabase/free-sample"
 import { gerarToken, calcularExpiracao } from "@/lib/free-sample/token"
+import { notificarOrbit } from "@/lib/orbit/events"
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales"
 
 /**
@@ -53,6 +54,7 @@ export async function GET(request: Request) {
                     userAgent: request.headers.get("user-agent")?.slice(0, 500) ?? null,
                 },
             })
+            await notificarOrbit("sample_download", { email: user.email, locale, via: "account" })
         } catch (error) {
             console.error("Erro ao registrar download do estudo gratuito pela conta:", error)
         }

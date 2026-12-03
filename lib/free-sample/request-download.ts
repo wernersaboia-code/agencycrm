@@ -13,6 +13,7 @@ import { getClientIpFromHeaders } from "@/lib/http/client-ip"
 import { freeSampleRequestSchema } from "@/lib/validations/free-sample"
 import { getPublicAppUrl } from "@/lib/env"
 import { gerarToken, calcularExpiracao } from "./token"
+import { notificarOrbit } from "@/lib/orbit/events"
 
 export type RequestFreeSampleResult =
     | { success: true; downloadUrl?: string }
@@ -81,6 +82,8 @@ export async function requestFreeSample(input: unknown): Promise<RequestFreeSamp
                 userAgent,
             },
         })
+        // Amostra baixada vira lead no Orbit.
+        await notificarOrbit("sample_download", { email: data.email, locale: data.locale, via: "form" })
     } catch (error) {
         console.error("Erro ao registrar pedido da amostra:", error)
         return { success: false, error: "unknown" }

@@ -654,3 +654,24 @@ model AssistantMemory {
   @@index([sourceThreadId])
   @@map("assistant_memories")
 }
+
+// ==================== INTEGRAÇÃO COM O ORBIT ====================
+
+/// Fila de eventos para o Orbit (passo 7 do plano do assistente). O `id` é o
+/// id do evento no Orbit e se repete em todo reenvio: é o que torna a entrega
+/// idempotente lá. `sentAt` preenchido = entregue; `sentAt` e `nextAttemptAt`
+/// nulos = desistiu (erro permanente ou tentativas esgotadas).
+/// type: signup | purchase | support_message | sample_download
+model OrbitEvent {
+  id            String    @id @default(uuid())
+  type          String
+  payload       Json
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime? @default(now())
+  sentAt        DateTime?
+  lastError     String?   @db.VarChar(500)
+  createdAt     DateTime  @default(now())
+
+  @@index([sentAt, nextAttemptAt])
+  @@map("orbit_events")
+}

@@ -1640,7 +1640,9 @@
                 "draftSupportReply": "Antwort auf die Kontaktnachricht",
                 "draftSiteText": "Entwurf für einen Seitentext",
                 "draftBlogPost": "Entwurf für einen Blogbeitrag",
-                "draftStudyChange": "Vorschlag für die Studie"
+                "draftStudyChange": "Vorschlag für die Studie",
+                "draftOrbitLead": "Neuer Lead in Orbit",
+                "draftOrbitTask": "Neue Aufgabe in Orbit"
             },
             "to": "An",
             "subject": "Betreff",
@@ -1674,7 +1676,21 @@
             "doneToast": "Aktion abgeschlossen.",
             "discarded": "Verworfen.",
             "processing": "Wird ausgeführt…",
-            "open": "Öffnen"
+            "open": "Öffnen",
+            "confirmCreate": "In Orbit anlegen",
+            "leadName": "Lead",
+            "contact": "Kontakt",
+            "description": "Beschreibung",
+            "project": "Projekt",
+            "taskName": "Aufgabe",
+            "dueAndPriority": "Fälligkeit und Priorität",
+            "priorities": {
+                "baixa": "Niedrig",
+                "media": "Mittel",
+                "alta": "Hoch",
+                "urgente": "Dringend"
+            },
+            "orbitNote": "Legt den Eintrag in Orbit an, dem CRM des Teams."
         }
     },
     "a11y": {

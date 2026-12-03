@@ -5,6 +5,7 @@ import { getSystemSmtpConfig } from "@/lib/email/system-smtp"
 import { rateLimit } from "@/lib/rate-limit"
 import { faqContactSchema } from "@/lib/validations/faq"
 import { getClientIpFromHeaders } from "@/lib/http/client-ip"
+import { notificarOrbit } from "@/lib/orbit/events"
 
 export interface SubmitFaqResult {
     success: boolean
@@ -62,7 +63,7 @@ export async function submitFaqQuestion(input: unknown): Promise<SubmitFaqResult
             return { success: false, error: "rate_limited" }
         }
 
-        await prisma.faqSubmission.create({
+        const mensagem = await prisma.faqSubmission.create({
             data: {
                 name: data.name,
                 company: data.company || null,
@@ -74,6 +75,16 @@ export async function submitFaqQuestion(input: unknown): Promise<SubmitFaqResult
                 ip,
                 userAgent,
             },
+        })
+        // Mensagem de contato vira ticket no Orbit.
+        await notificarOrbit("support_message", {
+            messageId: mensagem?.id,
+            name: data.name,
+            email: data.email,
+            company: data.company || null,
+            subject: data.subject,
+            message: data.message,
+            locale: data.locale,
         })
     } catch (error) {
         console.error("Erro ao salvar pergunta do FAQ:", error)

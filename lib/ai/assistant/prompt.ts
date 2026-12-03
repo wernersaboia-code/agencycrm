@@ -44,6 +44,8 @@ export function buildAdminAssistantSystemPrompt(input: {
     locale: string | null | undefined
     today: string
     memory?: { dueReminders: PromptMemory[]; memories: PromptMemory[] }
+    /** Integração com o Orbit configurada (ferramentas orbit* no chat). */
+    orbit?: boolean
 }): string {
     const user = input.userName ? ` Você está ajudando ${input.userName}.` : ""
 
@@ -65,6 +67,11 @@ export function buildAdminAssistantSystemPrompt(input: {
         "- Memória: use remember só quando o admin pedir para guardar algo ou para ser lembrado; lembretes precisam de data (converta \"amanhã\" ou \"sexta\" a partir de hoje). Use forget e completeReminder só a pedido dele. Nunca guarde e-mails nem telefones.",
         "- Fatos e preferências da memória são da empresa e valem para todos os admins; lembretes são só deste admin.",
         "- Datas no formato AAAA-MM-DD.",
+        ...(input.orbit
+            ? [
+                  "- O CRM da equipe é o Orbit: cadastros, amostras baixadas e mensagens de contato do site chegam lá como leads e tickets, e cada compra vira cliente com fatura. Para leads, tickets, tarefas e projetos, use orbitLeads, orbitTickets, orbitTasks e orbitProjects. Para criar, prepare o cartão: draftOrbitLead (lead) ou draftOrbitTask (tarefa, sempre num projeto de orbitProjects).",
+              ]
+            : []),
         ...(input.memory ? buildMemorySection(input.memory) : []),
     ].join("\n")
 }

@@ -24,6 +24,8 @@ import { buildAdminAssistantTools } from "./tools"
 import { buildTrafficTools } from "./traffic-tools"
 import { buildAdminReadTools } from "./admin-read-tools"
 import { buildActionTools } from "./action-tools"
+import { buildOrbitTools } from "./orbit-tools"
+import { getOrbitEnv } from "@/lib/server-env"
 
 export { hojeEmSaoPaulo }
 
@@ -93,12 +95,14 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
     if (rateLimit === "unavailable") return fail(503, "Assistente temporariamente indisponível.")
     if (rateLimit === "limited") return fail(429, "Muitas mensagens. Tente novamente em alguns minutos.")
 
+    const orbit = getOrbitEnv().apiEnabled
     const tools = {
         ...buildAdminAssistantTools(),
         ...buildTrafficTools(),
         ...buildAdminReadTools(),
         ...buildActionTools(),
         ...buildMemoryTools({ userId: user.id }),
+        ...(orbit ? buildOrbitTools() : {}),
     }
     const threadId = parsed.data.id
 
@@ -149,6 +153,7 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
             locale: user.language,
             today,
             memory,
+            orbit,
         }),
         messages: modelMessages,
         tools,

@@ -15,6 +15,7 @@ const siteDraftMock = vi.hoisted(() => vi.fn())
 const createPostMock = vi.hoisted(() => vi.fn())
 const recordDoneMock = vi.hoisted(() => vi.fn())
 const knownRecipientMock = vi.hoisted(() => vi.fn())
+const criarNoOrbitMock = vi.hoisted(() => vi.fn())
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
@@ -29,6 +30,7 @@ vi.mock("@/lib/auth/magic-link", () => ({
 vi.mock("@/actions/admin/site-content", () => ({ saveSiteTextDraft: siteDraftMock }))
 vi.mock("@/actions/admin/blog", () => ({ createPost: createPostMock }))
 vi.mock("./memory", () => ({ recordDone: recordDoneMock }))
+vi.mock("@/lib/orbit/api", () => ({ criarNoOrbit: criarNoOrbitMock }))
 vi.mock("./action-tools", async (original) => ({
     ...(await original<typeof import("./action-tools")>()),
     knownRecipient: knownRecipientMock,
@@ -214,5 +216,42 @@ describe("decidePendingAction", () => {
         const resultado = await decidePendingAction({ ...base, decision: "confirm" })
         expect(createPostMock.mock.calls[0][0].status).toBe("DRAFT")
         expect(resultado).toMatchObject({ output: { resultado: { link: "/super-admin/blog/post1" } } })
+    })
+
+    it("lead do Orbit é criado com os dados GRAVADOS no cartão e auditado", async () => {
+        mensagemCom("tool-draftOrbitLead", { status: "pending", lead: { name: "Ana", email: "ana@firma.de" } })
+        criarNoOrbitMock.mockResolvedValue({ ok: true, data: { id: "lead-9", nome: "Ana" } })
+
+        const resultado = await decidePendingAction({ ...base, decision: "confirm" })
+
+        expect(resultado.ok).toBe(true)
+        expect(criarNoOrbitMock).toHaveBeenCalledWith("leads", { name: "Ana", email: "ana@firma.de" })
+        expect(outputGravado()).toMatchObject({ status: "done", resultado: { orbitId: "lead-9" } })
+        expect(auditMock).toHaveBeenCalledWith(expect.objectContaining({ action: "orbit.lead_created", targetId: "lead-9" }))
+    })
+
+    it("tarefa do Orbit leva projeto, prazo e prioridade; erro do Orbit deixa o cartão em falha", async () => {
+        const tarefa = {
+            projetoId: "proj-1",
+            projeto: "Lançamento",
+            nome: "Ligar",
+            descricao: null,
+            prazo: "2026-12-10",
+            prioridade: "alta",
+            prioridadeNumero: 3,
+        }
+        mensagemCom("tool-draftOrbitTask", { status: "pending", tarefa })
+        criarNoOrbitMock.mockResolvedValue({ ok: false, status: 409, erro: "O plano do Orbit atingiu o limite." })
+
+        await decidePendingAction({ ...base, decision: "confirm" })
+
+        expect(criarNoOrbitMock).toHaveBeenCalledWith("tasks", {
+            project_id: "proj-1",
+            name: "Ligar",
+            due_date: "2026-12-10",
+            priority: 3,
+        })
+        expect(outputGravado()).toMatchObject({ status: "failed", erroDaAcao: expect.stringContaining("Nada foi criado") })
+        expect(auditMock).not.toHaveBeenCalled()
     })
 })

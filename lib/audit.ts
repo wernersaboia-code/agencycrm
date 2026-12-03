@@ -35,6 +35,8 @@ export type AuditAction =
     | "support.replied"
     | "site_text.draft_saved"
     | "blog.draft_created"
+    | "orbit.lead_created"
+    | "orbit.task_created"
 
 export interface AuditInput {
     actorId: string

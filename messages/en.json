@@ -1640,7 +1640,9 @@
                 "draftSupportReply": "Reply to contact message",
                 "draftSiteText": "Site text draft",
                 "draftBlogPost": "Blog post draft",
-                "draftStudyChange": "Suggestion for the study"
+                "draftStudyChange": "Suggestion for the study",
+                "draftOrbitLead": "New lead in Orbit",
+                "draftOrbitTask": "New task in Orbit"
             },
             "to": "To",
             "subject": "Subject",
@@ -1674,7 +1676,21 @@
             "doneToast": "Action completed.",
             "discarded": "Discarded.",
             "processing": "In progress…",
-            "open": "Open"
+            "open": "Open",
+            "confirmCreate": "Create in Orbit",
+            "leadName": "Lead",
+            "contact": "Contact",
+            "description": "Description",
+            "project": "Project",
+            "taskName": "Task",
+            "dueAndPriority": "Due date and priority",
+            "priorities": {
+                "baixa": "Low",
+                "media": "Medium",
+                "alta": "High",
+                "urgente": "Urgent"
+            },
+            "orbitNote": "Creates the record in Orbit, the team's CRM."
         }
     },
     "a11y": {

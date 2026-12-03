@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { CheckCircle2, CircleSlash, Loader2, Mail, PenLine, Receipt, TriangleAlert } from "lucide-react"
+import { CheckCircle2, CircleSlash, ListTodo, Loader2, Mail, PenLine, Receipt, TriangleAlert, UserPlus } from "lucide-react"
 import { toast } from "sonner"
 import type { UIMessage } from "ai"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,8 @@ const CARD_TOOLS = [
     "draftSiteText",
     "draftBlogPost",
     "draftStudyChange",
+    "draftOrbitLead",
+    "draftOrbitTask",
 ] as const
 type CardTool = (typeof CARD_TOOLS)[number]
 
@@ -128,6 +130,10 @@ export function ActionCard({
             <Receipt className="size-4" />
         ) : tool === "draftCustomerEmail" || tool === "draftSupportReply" ? (
             <Mail className="size-4" />
+        ) : tool === "draftOrbitLead" ? (
+            <UserPlus className="size-4" />
+        ) : tool === "draftOrbitTask" ? (
+            <ListTodo className="size-4" />
         ) : (
             <PenLine className="size-4" />
         )
@@ -196,13 +202,21 @@ export function ActionCard({
 
             {tool === "draftStudyChange" && <StudyChangePreview output={output} />}
 
+            {tool === "draftOrbitLead" && <OrbitLeadPreview lead={(output.lead ?? {}) as Record<string, unknown>} />}
+
+            {tool === "draftOrbitTask" && <OrbitTaskPreview tarefa={(output.tarefa ?? {}) as Record<string, unknown>} />}
+
             {tool !== "draftStudyChange" && (
                 <CardFooter
                     status={status}
                     output={output}
                     busy={pending || disabled}
                     confirmLabel={
-                        tool === "draftSiteText" || tool === "draftBlogPost" ? t("confirmSave") : t("confirmSend")
+                        tool === "draftOrbitLead" || tool === "draftOrbitTask"
+                            ? t("confirmCreate")
+                            : tool === "draftSiteText" || tool === "draftBlogPost"
+                              ? t("confirmSave")
+                              : t("confirmSend")
                     }
                     onConfirm={() => decide("confirm")}
                     onDiscard={() => decide("discard")}
@@ -253,6 +267,56 @@ function BlogPreview({ post }: { post: Record<string, unknown> }) {
                 </p>
             </Field>
             <p className="text-xs text-muted-foreground">{t("draftOnlyBlog")}</p>
+        </div>
+    )
+}
+
+function OrbitLeadPreview({ lead }: { lead: Record<string, unknown> }) {
+    const t = useTranslations("admin.assistantActions")
+    return (
+        <div className="space-y-2 text-sm">
+            <Field label={t("leadName")}>
+                <p>
+                    {str(lead.name)}
+                    {str(lead.company) ? ` · ${str(lead.company)}` : ""}
+                </p>
+            </Field>
+            {(str(lead.email) || str(lead.phone)) && (
+                <Field label={t("contact")}>
+                    <p>{[str(lead.email), str(lead.phone)].filter(Boolean).join(" · ")}</p>
+                </Field>
+            )}
+            {str(lead.description) && (
+                <Field label={t("description")}>
+                    <p className="whitespace-pre-wrap text-xs">{str(lead.description)}</p>
+                </Field>
+            )}
+            <p className="text-xs text-muted-foreground">{t("orbitNote")}</p>
+        </div>
+    )
+}
+
+function OrbitTaskPreview({ tarefa }: { tarefa: Record<string, unknown> }) {
+    const t = useTranslations("admin.assistantActions")
+    return (
+        <div className="space-y-2 text-sm">
+            <Field label={t("project")}>
+                <p>{str(tarefa.projeto)}</p>
+            </Field>
+            <Field label={t("taskName")}>
+                <p>{str(tarefa.nome)}</p>
+            </Field>
+            <Field label={t("dueAndPriority")}>
+                <p>
+                    {str(tarefa.prazo) || "—"} · {t(`priorities.${str(tarefa.prioridade) || "media"}`)}
+                </p>
+            </Field>
+            {str(tarefa.descricao) && (
+                <Field label={t("description")}>
+                    <p className="whitespace-pre-wrap text-xs">{str(tarefa.descricao)}</p>
+                </Field>
+            )}
+            <p className="text-xs text-muted-foreground">{t("orbitNote")}</p>
         </div>
     )
 }

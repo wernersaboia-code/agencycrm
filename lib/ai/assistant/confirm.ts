@@ -11,6 +11,7 @@ import { saveSiteTextDraft } from "@/actions/admin/site-content"
 import { createPost } from "@/actions/admin/blog"
 import { CONFIRMABLE_TOOLS, EMAIL_BODY_MAX, EMAIL_SUBJECT_MAX, knownRecipient, type ConfirmableTool } from "./action-tools"
 import { recordDone } from "./memory"
+import { criarNoOrbit } from "@/lib/orbit/api"
 
 /**
  * Execução dos cartões de confirmação do assistente.
@@ -157,6 +158,43 @@ async function executar(nome: ConfirmableTool, output: Output, edits: Edits): Pr
                 resultado: { postId: criado.id, link: `/super-admin/blog/${criado.id}` },
                 audit: { action: "blog.draft_created", targetType: "blog_post", targetId: criado.id, metadata: { slug: post.slug } },
                 feito: `Rascunho de post "${post.title}" (${post.locale}) criado no blog; não publicado.`,
+            }
+        }
+
+        case "draftOrbitLead": {
+            const lead = output.lead as { name: string; email?: string; phone?: string; company?: string; description?: string }
+            const criado = await criarNoOrbit("leads", lead)
+            if (!criado.ok) throw new ActionError(`${criado.erro} Nada foi criado.`)
+            const id = String(criado.data.id ?? "")
+            return {
+                resultado: { orbitId: id },
+                audit: { action: "orbit.lead_created", targetType: "orbit_lead", targetId: id, metadata: { nome: lead.name, email: lead.email ?? null } },
+                feito: `Lead "${lead.name}" criado no Orbit.`,
+            }
+        }
+
+        case "draftOrbitTask": {
+            const tarefa = output.tarefa as {
+                projetoId: string
+                projeto: string
+                nome: string
+                descricao: string | null
+                prazo: string | null
+                prioridadeNumero: number
+            }
+            const criado = await criarNoOrbit("tasks", {
+                project_id: tarefa.projetoId,
+                name: tarefa.nome,
+                ...(tarefa.descricao ? { description: tarefa.descricao } : {}),
+                ...(tarefa.prazo ? { due_date: tarefa.prazo } : {}),
+                priority: tarefa.prioridadeNumero,
+            })
+            if (!criado.ok) throw new ActionError(`${criado.erro} Nada foi criado.`)
+            const id = String(criado.data.id ?? "")
+            return {
+                resultado: { orbitId: id },
+                audit: { action: "orbit.task_created", targetType: "orbit_task", targetId: id, metadata: { nome: tarefa.nome, projeto: tarefa.projeto } },
+                feito: `Tarefa "${tarefa.nome}" criada no projeto ${tarefa.projeto} do Orbit.`,
             }
         }
     }

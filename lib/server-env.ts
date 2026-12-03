@@ -65,3 +65,28 @@ export function getOpenRouterEnv() {
         assistantEnabled: process.env.ASSISTANT_ENABLED === "true",
     }
 }
+
+/**
+ * Ligação com o Orbit (passo 7). Tudo opcional e atrás de `ASSISTANT_ENABLED`:
+ * sem a chave ligada, nenhum evento é gravado nem enviado e as ferramentas do
+ * assistente no Orbit não aparecem.
+ *
+ * - `ORBIT_URL`: base do Orbit, sem barra final (ex.: https://orbit.exemplo.com).
+ * - `ORBIT_EVENTS_SECRET`: segredo HMAC compartilhado com o Orbit
+ *   (`EASYPROSPECT_WEBHOOK_SECRET` lá).
+ * - `ORBIT_API_TOKEN`: token `orb_...` do tenant da Easy Prospect, criado no
+ *   Orbit com `scripts/create-integration-token.mjs` (escopos read,write).
+ */
+export function getOrbitEnv() {
+    const url = (process.env.ORBIT_URL || "").replace(/\/+$/, "") || null
+    const eventsSecret = process.env.ORBIT_EVENTS_SECRET || null
+    const apiToken = process.env.ORBIT_API_TOKEN || null
+    const assistantEnabled = process.env.ASSISTANT_ENABLED === "true"
+    return {
+        url,
+        eventsSecret,
+        apiToken,
+        eventsEnabled: assistantEnabled && Boolean(url && eventsSecret),
+        apiEnabled: assistantEnabled && Boolean(url && apiToken),
+    }
+}

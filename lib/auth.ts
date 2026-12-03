@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { prisma } from '@/lib/prisma'
 import type { UserRole, UserStatus } from '@prisma/client'
 import { localeFromUserLanguage } from '@/lib/i18n/user-locale'
+import { notificarOrbit } from '@/lib/orbit/events'
 
 /**
  * O usuário local nasce no primeiro acesso, e "ler depois criar" tem uma
@@ -21,6 +22,22 @@ function isUniqueViolation(error: unknown): boolean {
         error !== null &&
         (error as { code?: string }).code === "P2002"
     )
+}
+
+/**
+ * Cadastro vira lead no Orbit. Só quem criou a linha avisa: quem perdeu a
+ * corrida do P2002 cai no catch e não gera um segundo evento. Nunca lança.
+ */
+async function notificarCadastro(
+    user: { id: string; email: string; name: string | null },
+    locale: unknown
+): Promise<void> {
+    await notificarOrbit("signup", {
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+        locale: typeof locale === "string" ? locale.slice(0, 10) : null,
+    })
 }
 
 // ============================================================
@@ -83,6 +100,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
 
             try {
                 user = await prisma.user.create({ data, select })
+                await notificarCadastro(user, supabaseUser.user_metadata?.locale)
             } catch (error) {
                 if (!isUniqueViolation(error)) throw error
                 user = await prisma.user.findUnique({ where: { id: supabaseUser.id }, select })
@@ -139,6 +157,7 @@ export async function getAuthenticatedDbUser(): Promise<AuthenticatedDbUser | nu
 
         try {
             user = await prisma.user.create({ data, select })
+            await notificarCadastro(user, supabaseUser.user_metadata?.locale)
         } catch (error) {
             // Era esta a linha sem proteção: o P2002 subia até derrubar o
             // render com "Erro crítico" no primeiro acesso do cliente novo.

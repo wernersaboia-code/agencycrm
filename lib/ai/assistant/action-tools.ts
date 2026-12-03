@@ -26,6 +26,9 @@ export const CONFIRMABLE_TOOLS = [
     "draftSupportReply",
     "draftSiteText",
     "draftBlogPost",
+    // Passo 7: criar no Orbit (ferramentas em orbit-tools.ts).
+    "draftOrbitLead",
+    "draftOrbitTask",
 ] as const
 export type ConfirmableTool = (typeof CONFIRMABLE_TOOLS)[number]
 

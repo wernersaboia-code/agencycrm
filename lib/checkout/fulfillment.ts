@@ -22,6 +22,7 @@ import type { PrismaClient } from "@prisma/client"
 import { generatePurchaseAccessToken, generateMagicLinkUrl } from "@/lib/auth/magic-link"
 import { after } from "next/server"
 import { sendPurchaseConfirmationEmail } from "@/lib/email/purchase"
+import { dadosDaCompra, notificarOrbit } from "@/lib/orbit/events"
 
 /**
  * Agenda trabalho para depois da resposta, sem deixá-lo morrer no caminho.
@@ -211,6 +212,10 @@ export async function fulfillPurchase(
             console.error("[Fulfillment] Erro ao enviar e-mail de confirmação:", error)
         })
     )
+
+    // Compra vira cliente com fatura no Orbit. Só no caminho que efetivou:
+    // a corrida perdida acima não gera um segundo evento.
+    await notificarOrbit("purchase", () => dadosDaCompra(purchase.id))
 
     return { status: "fulfilled", purchaseId: purchase.id, accessUrl }
 }
