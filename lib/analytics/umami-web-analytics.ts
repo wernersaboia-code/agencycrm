@@ -196,13 +196,20 @@ function rotulos(linhas: VercelAnalyticsRow[]) {
     return linhas.map((linha) => linha.label)
 }
 
+/**
+ * Janela exata, em ISO. Sem ela, vale "os últimos `days` dias até agora", como
+ * na tela; com ela, dá para pedir "hoje desde a meia-noite" (o assistente).
+ * `days` continua decidindo a granularidade da série (1 = por hora).
+ */
+export type UmamiWindow = { since: string; until: string }
+
 const getCachedUmamiWebAnalytics = unstable_cache(
-    async (filters: VercelAnalyticsFilters): Promise<VercelWebAnalyticsData> => {
+    async (filters: VercelAnalyticsFilters, janela?: UmamiWindow): Promise<VercelWebAnalyticsData> => {
         const url = process.env.UMAMI_DATABASE_URL
         if (!url) return vazio("not_configured", filters.days)
 
-        const ate = new Date()
-        const desde = new Date(ate.getTime() - filters.days * 24 * 60 * 60 * 1000)
+        const ate = janela ? new Date(janela.until) : new Date()
+        const desde = janela ? new Date(janela.since) : new Date(ate.getTime() - filters.days * 24 * 60 * 60 * 1000)
         const db = getPool(url)
 
         const filtrada = () => {
@@ -303,6 +310,6 @@ const getCachedUmamiWebAnalytics = unstable_cache(
     { revalidate: 60 }
 )
 
-export async function getUmamiWebAnalytics(filters: VercelAnalyticsFilters = { days: 30 }) {
-    return getCachedUmamiWebAnalytics(filters)
+export async function getUmamiWebAnalytics(filters: VercelAnalyticsFilters = { days: 30 }, janela?: UmamiWindow) {
+    return janela ? getCachedUmamiWebAnalytics(filters, janela) : getCachedUmamiWebAnalytics(filters)
 }

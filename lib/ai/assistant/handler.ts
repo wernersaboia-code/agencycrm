@@ -20,6 +20,7 @@ import { checkAssistantRateLimit } from "./rate-limit"
 import { summarizeThreadIfDue } from "./summarize"
 import { THREAD_ID_RE, prepareThread, saveAssistantMessage, textOfMessage } from "./threads"
 import { buildAdminAssistantTools } from "./tools"
+import { buildTrafficTools } from "./traffic-tools"
 
 export { hojeEmSaoPaulo }
 
@@ -87,7 +88,11 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
     if (rateLimit === "unavailable") return fail(503, "Assistente temporariamente indisponível.")
     if (rateLimit === "limited") return fail(429, "Muitas mensagens. Tente novamente em alguns minutos.")
 
-    const tools = { ...buildAdminAssistantTools(), ...buildMemoryTools({ userId: user.id }) }
+    const tools = {
+        ...buildAdminAssistantTools(),
+        ...buildTrafficTools(),
+        ...buildMemoryTools({ userId: user.id }),
+    }
     const threadId = parsed.data.id
 
     let message: UIMessage
