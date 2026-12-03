@@ -178,6 +178,7 @@ model User {
   blogPosts            BlogPost[]            @relation("BlogAuthor")
   assistantThreads     AssistantThread[]
   assistantReminders   AssistantMemory[]     @relation("AssistantMemoryOwner")
+  assistantBriefings   AssistantBriefing[]
 
   @@map("users")
 }
@@ -1146,6 +1147,27 @@ model AssistantMessage {
   @@unique([threadId, uiId])
   @@index([threadId, createdAt])
   @@map("assistant_messages")
+}
+
+/// Cartão "Hoje" do painel: um por admin e dia (fuso de São Paulo). Os sinais
+/// (títulos, fatos, links) são calculados em código; a IA só escreve o resumo,
+/// o porquê e o próximo passo. `locale` é o idioma em que foi gerado.
+/// source: ai | fallback
+model AssistantBriefing {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         String   @db.VarChar(10)
+  locale       String   @db.VarChar(5)
+  source       String
+  payload      Json
+  model        String?
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  generatedAt  DateTime @default(now())
+
+  @@unique([userId, date])
+  @@map("assistant_briefings")
 }
 
 /// Memória do assistente. `ownerId` nulo = memória da empresa, compartilhada

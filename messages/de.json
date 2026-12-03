@@ -1787,6 +1787,30 @@
                 "system": "Automatisches Protokoll"
             }
         },
+        "assistantToday": {
+            "title": "Heute",
+            "refresh": "Aktualisieren",
+            "refreshing": "Wird aktualisiert…",
+            "loading": "„Heute“ wird geladen…",
+            "loadError": "„Heute“ konnte gerade nicht geladen werden.",
+            "retry": "Erneut versuchen",
+            "summaryEmpty": "Heute gibt es nichts Dringendes.",
+            "summaryCount": "{count, plural, one {# Punkt braucht heute Ihre Aufmerksamkeit.} other {# Punkte brauchen heute Ihre Aufmerksamkeit.}}",
+            "genericWhy": "Dieser Punkt braucht heute Ihre Aufmerksamkeit.",
+            "genericNextStep": "Öffnen Sie den Punkt, um die Details zu prüfen.",
+            "nextStep": "Nächster Schritt",
+            "fallbackNote": "Automatische Zusammenfassung nicht verfügbar; die wichtigsten Punkte werden angezeigt.",
+            "signals": {
+                "sales": "{count, plural, one {# bezahlter Kauf seit gestern} other {# bezahlte Käufe seit gestern}}",
+                "salesTotal": "Summe: {value}",
+                "failed": "{count, plural, one {# Zahlung ist in den letzten {days} Tagen fehlgeschlagen} other {# Zahlungen sind in den letzten {days} Tagen fehlgeschlagen}}",
+                "support": "{count, plural, one {# Kontaktnachricht der letzten {days} Tage ohne erfasste Antwort} other {# Kontaktnachrichten der letzten {days} Tage ohne erfasste Antwort}}",
+                "supportNote": "Als beantwortet gelten nur Antworten, die über den Assistenten gesendet wurden; direkt per E-Mail versandte Antworten werden nicht erfasst.",
+                "searchDrop": "Google-Impressionen sind letzte Woche um {percent} % gesunken",
+                "searchImpressions": "Impressionen: {before} → {after} ({from} bis {to}, gegenüber den 7 Tagen davor)",
+                "searchClicks": "Klicks: {before} → {after}"
+            }
+        },
         "assistantActions": {
             "titles": {
                 "prepareReceiptResend": "Kaufbeleg erneut senden",

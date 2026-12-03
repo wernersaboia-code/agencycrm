@@ -33,8 +33,13 @@ vi.mock("@/lib/ai/assistant/memory", () => ({
 vi.mock("@/lib/ai/assistant/threads", () => ({ THREAD_ID_RE: /^[A-Za-z0-9_-]{8,64}$/, ...threadsMock }))
 vi.mock("@/lib/ai/assistant/action-tools", () => ({ EMAIL_SUBJECT_MAX: 200 }))
 vi.mock("@/lib/ai/assistant/confirm", () => ({ decidePendingAction: decideMock }))
+const todayMock = vi.hoisted(() => vi.fn())
+vi.mock("@/lib/ai/assistant/today-briefing", () => ({ loadTodayBriefing: todayMock }))
+vi.mock("@/lib/ai/model", () => ({ isAssistantEnabled: () => true }))
+vi.mock("@/lib/i18n/admin-locale", () => ({ getAdminLocale: async () => "pt" }))
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }))
 
-import { decideAssistantAction, deleteAssistantThread, listMyAssistantThreads } from "./assistant"
+import { decideAssistantAction, deleteAssistantThread, listMyAssistantThreads, loadAssistantToday } from "./assistant"
 
 beforeEach(() => {
     vi.clearAllMocks()
@@ -69,9 +74,25 @@ describe("ações chamadas pela tela do chat não renderizam a página de novo",
     })
 })
 
+describe("cartão Hoje do painel", () => {
+    it("carregar ou atualizar o Hoje só devolve dados", async () => {
+        todayMock.mockResolvedValue({ summary: null, items: [], source: "fallback", generatedAt: "2026-12-03T12:00:00Z" })
+        const result = await loadAssistantToday({ regenerate: true })
+        expect(result.ok).toBe(true)
+        expect(todayMock.mock.calls[0][0]).toMatchObject({ userId: "admin-1", locale: "pt", regenerate: true })
+        expect(revalidatePathMock).not.toHaveBeenCalled()
+    })
+})
+
 describe("componentes do chat não pedem refresh nem navegação", () => {
     const pasta = join(process.cwd(), "components/admin/assistant")
-    const arquivos = ["admin-assistant.tsx", "assistant-workspace.tsx", "delete-thread-button.tsx", "action-card.tsx"]
+    const arquivos = [
+        "admin-assistant.tsx",
+        "assistant-workspace.tsx",
+        "delete-thread-button.tsx",
+        "action-card.tsx",
+        "today-card-client.tsx",
+    ]
 
     it.each(arquivos)("%s", (arquivo) => {
         const codigo = readFileSync(join(pasta, arquivo), "utf8")

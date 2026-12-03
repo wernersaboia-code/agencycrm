@@ -1787,6 +1787,30 @@
                 "system": "Registro automático"
             }
         },
+        "assistantToday": {
+            "title": "Hoje",
+            "refresh": "Atualizar",
+            "refreshing": "Atualizando…",
+            "loading": "Carregando o Hoje…",
+            "loadError": "Não foi possível carregar o Hoje agora.",
+            "retry": "Tentar de novo",
+            "summaryEmpty": "Nada urgente por aqui hoje.",
+            "summaryCount": "{count, plural, one {# item pede atenção hoje.} other {# itens pedem atenção hoje.}}",
+            "genericWhy": "Este item pede sua atenção hoje.",
+            "genericNextStep": "Abra o item para revisar os detalhes.",
+            "nextStep": "Próximo passo",
+            "fallbackNote": "Resumo automático indisponível; mostrando os itens prioritários.",
+            "signals": {
+                "sales": "{count, plural, one {# compra paga desde ontem} other {# compras pagas desde ontem}}",
+                "salesTotal": "Total: {value}",
+                "failed": "{count, plural, one {# pagamento falhou nos últimos {days} dias} other {# pagamentos falharam nos últimos {days} dias}}",
+                "support": "{count, plural, one {# mensagem de contato dos últimos {days} dias sem resposta registrada} other {# mensagens de contato dos últimos {days} dias sem resposta registrada}}",
+                "supportNote": "Só aparecem como respondidas as respostas enviadas pelo assistente; as mandadas direto pelo e-mail não ficam registradas.",
+                "searchDrop": "Impressões no Google caíram {percent}% na última semana",
+                "searchImpressions": "Impressões: {before} → {after} ({from} a {to}, contra os 7 dias anteriores)",
+                "searchClicks": "Cliques: {before} → {after}"
+            }
+        },
         "assistantActions": {
             "titles": {
                 "prepareReceiptResend": "Reenviar comprovante da compra",

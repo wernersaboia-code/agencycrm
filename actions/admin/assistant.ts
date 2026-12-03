@@ -17,6 +17,11 @@ import {
 import { THREAD_ID_RE, deleteThread, listThreadSummaries, type ThreadSummary } from "@/lib/ai/assistant/threads"
 import { EMAIL_SUBJECT_MAX } from "@/lib/ai/assistant/action-tools"
 import { decidePendingAction, type ConfirmResult } from "@/lib/ai/assistant/confirm"
+import { loadTodayBriefing, type TodayBriefingResponse } from "@/lib/ai/assistant/today-briefing"
+import { getTranslations } from "next-intl/server"
+import { getAdminLocale } from "@/lib/i18n/admin-locale"
+import { htmlLangFor } from "@/lib/i18n/locales"
+import { isAssistantEnabled } from "@/lib/ai/model"
 
 export type AssistantActionResult = { ok: true } | { ok: false; error: string }
 
@@ -137,5 +142,33 @@ export async function decideAssistantAction(input: z.infer<typeof decideSchema>)
     } catch (error) {
         console.error("[assistente] falha ao decidir cartão:", error instanceof Error ? error.message : error)
         return { ok: false, error: "Não foi possível concluir agora." }
+    }
+}
+
+/**
+ * Cartão "Hoje" do painel: devolve o resumo do dia (do cache, da IA ou a
+ * versão sem IA). Só dado: nada de revalidatePath, que renderizaria o painel
+ * de novo.
+ */
+export async function loadAssistantToday(input: { regenerate?: boolean } = {}): Promise<
+    { ok: true; briefing: TodayBriefingResponse } | { ok: false }
+> {
+    const user = await requireAdmin()
+    if (!isAssistantEnabled()) return { ok: false }
+    try {
+        const locale = await getAdminLocale()
+        const t = await getTranslations({ locale, namespace: "admin.assistantToday" })
+        const briefing = await loadTodayBriefing({
+            userId: user.id,
+            userName: user.name ?? null,
+            locale,
+            bcp47: htmlLangFor(locale),
+            t: (key, values) => t(key as never, values as never),
+            regenerate: input.regenerate === true,
+        })
+        return { ok: true, briefing }
+    } catch (error) {
+        console.error("[assistente] falha ao carregar o Hoje:", error instanceof Error ? error.message : error)
+        return { ok: false }
     }
 }

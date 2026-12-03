@@ -21,7 +21,7 @@ import { getGlobalStats } from "@/actions/admin/global-stats"
 import { formatarReceita } from "@/lib/admin/receita"
 import { getCoberturaDoCatalogo } from "@/lib/admin/cobertura"
 import { requireAdmin } from "@/lib/auth"
-import { AssistantRemindersCard } from "@/components/admin/assistant/reminders-card"
+import { AssistantTodayCard } from "@/components/admin/assistant/today-card"
 
 export default async function SuperAdminDashboardPage() {
     const [stats, cobertura, admin] = await Promise.all([getGlobalStats(), getCoberturaDoCatalogo(), requireAdmin()])
@@ -117,7 +117,7 @@ export default async function SuperAdminDashboardPage() {
                 </div>
             </section>
 
-            <AssistantRemindersCard userId={admin.id} />
+            <AssistantTodayCard userId={admin.id} />
 
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {mainActions.map((action) => (

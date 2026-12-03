@@ -1787,6 +1787,30 @@
                 "system": "Automatic record"
             }
         },
+        "assistantToday": {
+            "title": "Today",
+            "refresh": "Refresh",
+            "refreshing": "Refreshing…",
+            "loading": "Loading Today…",
+            "loadError": "Could not load Today right now.",
+            "retry": "Try again",
+            "summaryEmpty": "Nothing urgent here today.",
+            "summaryCount": "{count, plural, one {# item needs attention today.} other {# items need attention today.}}",
+            "genericWhy": "This item needs your attention today.",
+            "genericNextStep": "Open the item to review the details.",
+            "nextStep": "Next step",
+            "fallbackNote": "Automatic summary unavailable; showing the priority items.",
+            "signals": {
+                "sales": "{count, plural, one {# paid purchase since yesterday} other {# paid purchases since yesterday}}",
+                "salesTotal": "Total: {value}",
+                "failed": "{count, plural, one {# payment failed in the last {days} days} other {# payments failed in the last {days} days}}",
+                "support": "{count, plural, one {# contact message from the last {days} days with no recorded reply} other {# contact messages from the last {days} days with no recorded reply}}",
+                "supportNote": "Only replies sent by the assistant count as answered; replies sent directly by email are not recorded.",
+                "searchDrop": "Google impressions dropped {percent}% last week",
+                "searchImpressions": "Impressions: {before} → {after} ({from} to {to}, against the previous 7 days)",
+                "searchClicks": "Clicks: {before} → {after}"
+            }
+        },
         "assistantActions": {
             "titles": {
                 "prepareReceiptResend": "Resend purchase receipt",
