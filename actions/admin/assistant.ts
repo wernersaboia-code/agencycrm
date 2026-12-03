@@ -14,7 +14,7 @@ import {
     restoreMemory,
     updateMemory,
 } from "@/lib/ai/assistant/memory"
-import { THREAD_ID_RE, deleteThread } from "@/lib/ai/assistant/threads"
+import { THREAD_ID_RE, deleteThread, listThreadSummaries, type ThreadSummary } from "@/lib/ai/assistant/threads"
 import { EMAIL_SUBJECT_MAX } from "@/lib/ai/assistant/action-tools"
 import { decidePendingAction, type ConfirmResult } from "@/lib/ai/assistant/confirm"
 
@@ -23,7 +23,6 @@ export type AssistantActionResult = { ok: true } | { ok: false; error: string }
 const idSchema = z.string().min(1).max(64)
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
-const ASSISTANT_PATH = "/super-admin/assistente"
 const MEMORY_PATH = "/super-admin/assistente/memoria"
 
 async function run(work: (userId: string) => Promise<unknown>, paths: string[]): Promise<AssistantActionResult> {
@@ -41,11 +40,27 @@ async function run(work: (userId: string) => Promise<unknown>, paths: string[]):
     return { ok: true }
 }
 
-/** Apaga a conversa do próprio admin, com as mensagens, o resumo e as propostas dela. */
+/**
+ * Apaga a conversa do próprio admin, com as mensagens, o resumo e as propostas
+ * dela. Não revalida nada: numa server action, revalidatePath faz o Next
+ * renderizar de novo a página aberta, e no chat isso desmontava a conversa.
+ * A lista se atualiza no cliente.
+ */
 export async function deleteAssistantThread(threadId: string): Promise<AssistantActionResult> {
     return run(async (userId) => {
         if (!(await deleteThread(userId, idSchema.parse(threadId)))) throw new MemoryError("Conversa não encontrada.")
-    }, [ASSISTANT_PATH, MEMORY_PATH])
+    }, [])
+}
+
+/** Lista de conversas do admin, só como dado (sem renderizar a página de novo). */
+export async function listMyAssistantThreads(): Promise<{ ok: true; threads: ThreadSummary[] } | { ok: false }> {
+    const user = await requireAdmin()
+    try {
+        return { ok: true, threads: await listThreadSummaries(user.id) }
+    } catch (error) {
+        console.error("[assistente] falha ao listar conversas:", error instanceof Error ? error.message : error)
+        return { ok: false }
+    }
 }
 
 const createSchema = z.object({
@@ -116,7 +131,8 @@ export async function decideAssistantAction(input: z.infer<typeof decideSchema>)
     if (!parsed.success) return { ok: false, error: "Dados inválidos." }
     try {
         const resultado = await decidePendingAction({ admin: { id: admin.id, email: admin.email }, ...parsed.data })
-        if (resultado.ok) revalidatePath(MEMORY_PATH)
+        // Sem revalidatePath: numa server action ele faz o Next renderizar de
+        // novo a página aberta (o chat), e isso desmontava a conversa.
         return resultado
     } catch (error) {
         console.error("[assistente] falha ao decidir cartão:", error instanceof Error ? error.message : error)

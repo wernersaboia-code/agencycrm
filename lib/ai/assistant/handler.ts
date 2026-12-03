@@ -19,7 +19,7 @@ import { loadPromptMemories } from "./memory"
 import { buildMemoryTools } from "./memory-tools"
 import { checkAssistantRateLimit } from "./rate-limit"
 import { summarizeThreadIfDue } from "./summarize"
-import { THREAD_ID_RE, prepareThread, saveAssistantMessage, textOfMessage } from "./threads"
+import { THREAD_ID_RE, finalizeAssistantReply, prepareThread, saveAssistantMessage, textOfMessage } from "./threads"
 import { buildAdminAssistantTools } from "./tools"
 import { buildTrafficTools } from "./traffic-tools"
 import { buildAdminReadTools } from "./admin-read-tools"
@@ -29,7 +29,9 @@ export { hojeEmSaoPaulo }
 
 export const MAX_HISTORY = 20
 export const MAX_STEPS = 6
-export const MAX_OUTPUT_TOKENS = 1000
+// 1.000 cortava rascunho de post e e-mail no meio da entrada da ferramenta
+// (finishReason "length"): o cartão nunca chegava a existir.
+export const MAX_OUTPUT_TOKENS = 4000
 /** Tamanho máximo do corpo (caracteres): limita o custo por requisição. */
 export const MAX_BODY_CHARS = 100_000
 const ASSISTANT_ERROR = "Não foi possível gerar a resposta agora."
@@ -163,9 +165,13 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
             tools,
             originalMessages: uiMessages,
             generateMessageId,
-            onEnd: async ({ messages }) => {
-                const reply = messages.at(-1)
-                if (reply?.role !== "assistant" || reply.parts.length === 0) return
+            onEnd: async ({ messages, finishReason, outcome }) => {
+                const last = messages.at(-1)
+                if (last?.role !== "assistant" || last.parts.length === 0) return
+                const reply = finalizeAssistantReply(last, { finishReason, outcome })
+                if (finishReason === "length" || outcome.status !== "completed") {
+                    console.warn("[assistente] resposta incompleta:", { finishReason, outcome: outcome.status })
+                }
                 try {
                     await saveAssistantMessage(threadId, reply)
                 } catch (error) {

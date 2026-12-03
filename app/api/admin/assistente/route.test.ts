@@ -180,7 +180,7 @@ describe("POST /api/admin/assistente", () => {
             "searchStudies",
         ])
         expect(opcoes.messages).toHaveLength(MAX_HISTORY)
-        expect(opcoes.maxOutputTokens).toBe(1000)
+        expect(opcoes.maxOutputTokens).toBe(4000)
         expect(consumeStream).toHaveBeenCalled()
         const stream = toUIMessageStreamMock.mock.calls[0][0] as { originalMessages: unknown[] }
         expect(stream.originalMessages).toHaveLength(MAX_HISTORY + 6)
@@ -195,18 +195,46 @@ describe("POST /api/admin/assistente", () => {
     it("salva a resposta no fim e pede o resumo; não salva se a resposta vier vazia", async () => {
         await POST(pedido(CORPO_OK))
         const { onEnd } = toUIMessageStreamMock.mock.calls[0][0] as {
-            onEnd: (event: { messages: unknown[] }) => Promise<void>
+            onEnd: (event: { messages: unknown[]; outcome: { status: string } }) => Promise<void>
         }
         const resposta = { id: "msg_1", role: "assistant", parts: [{ type: "text", text: "R$ 1.500" }] }
+        const ok = { status: "completed" }
 
-        await onEnd({ messages: [CORPO_OK.message, resposta] })
+        await onEnd({ messages: [CORPO_OK.message, resposta], outcome: ok })
         expect(saveAssistantMessageMock).toHaveBeenCalledWith(THREAD, resposta)
         expect(summarizeMock).toHaveBeenCalledWith(THREAD, "u1")
 
         vi.clearAllMocks()
-        await onEnd({ messages: [CORPO_OK.message, { id: "msg_2", role: "assistant", parts: [] }] })
+        await onEnd({ messages: [CORPO_OK.message, { id: "msg_2", role: "assistant", parts: [] }], outcome: ok })
         expect(saveAssistantMessageMock).not.toHaveBeenCalled()
         expect(summarizeMock).not.toHaveBeenCalled()
+    })
+
+    it("não grava ferramenta pela metade e marca a resposta cortada pelo limite", async () => {
+        vi.spyOn(console, "warn").mockImplementation(() => {})
+        await POST(pedido(CORPO_OK))
+        const { onEnd } = toUIMessageStreamMock.mock.calls[0][0] as {
+            onEnd: (event: { messages: unknown[]; finishReason?: string; outcome: { status: string } }) => Promise<void>
+        }
+        const cortada = {
+            id: "msg_3",
+            role: "assistant",
+            parts: [
+                { type: "text", text: "Preparei o rascunho." },
+                { type: "tool-draftBlogPost", toolCallId: "c1", state: "input-streaming", input: { title: "Imp" } },
+            ],
+        }
+
+        await onEnd({ messages: [CORPO_OK.message, cortada], finishReason: "length", outcome: { status: "completed" } })
+
+        expect(saveAssistantMessageMock).toHaveBeenCalledWith(THREAD, {
+            id: "msg_3",
+            role: "assistant",
+            parts: [
+                { type: "text", text: "Preparei o rascunho." },
+                { type: "data-interrupted", data: { reason: "length" } },
+            ],
+        })
     })
 
     it("segue sem memória quando a leitura dela falha", async () => {

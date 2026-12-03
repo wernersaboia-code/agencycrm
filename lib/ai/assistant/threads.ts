@@ -21,6 +21,43 @@ export function threadTitle(message: Pick<UIMessage, "parts">): string {
     return text.length > TITLE_CHARS ? `${text.slice(0, TITLE_CHARS - 1)}…` : text
 }
 
+/** Parte de dado que marca resposta cortada; a tela mostra o aviso traduzido. */
+export const INTERRUPTED_PART = "data-interrupted"
+export type InterruptedReason = "length" | "aborted" | "failed"
+
+/**
+ * Limpa a resposta antes de gravar. Uma ferramenta que ficou em
+ * "input-streaming" ou "input-available" nunca vai terminar (a resposta
+ * acabou), e gravada assim ela some da tela e confunde o histórico. Sai, e
+ * entra um marcador de interrupção quando a resposta não terminou bem.
+ */
+export function finalizeAssistantReply(
+    message: UIMessage,
+    end: { finishReason?: string; outcome?: { status: string } }
+): UIMessage {
+    const parts = message.parts.filter((part) => {
+        if (!part.type.startsWith("tool-") && part.type !== "dynamic-tool") return true
+        const state = (part as { state?: string }).state
+        return state !== "input-streaming" && state !== "input-available"
+    })
+    const cortouFerramenta = parts.length !== message.parts.length
+    const motivo: InterruptedReason | null =
+        end.finishReason === "length"
+            ? "length"
+            : end.outcome?.status === "failed"
+              ? "failed"
+              : end.outcome && end.outcome.status !== "completed"
+                ? "aborted"
+                : cortouFerramenta
+                  ? "aborted"
+                  : null
+    if (!motivo) return { ...message, parts }
+    return {
+        ...message,
+        parts: [...parts, { type: INTERRUPTED_PART, data: { reason: motivo } } as unknown as UIMessage["parts"][number]],
+    }
+}
+
 function toUIMessage(row: { uiId: string; role: string; parts: Prisma.JsonValue }): UIMessage {
     return { id: row.uiId, role: row.role as UIMessage["role"], parts: row.parts as UIMessage["parts"] }
 }
@@ -90,6 +127,14 @@ export async function listThreads(userId: string) {
         take: THREAD_LIST_LIMIT,
         select: { id: true, title: true, updatedAt: true },
     })
+}
+
+export type ThreadSummary = { id: string; title: string; updatedAt: string }
+
+/** Lista no formato que o cliente recebe (datas em ISO). */
+export async function listThreadSummaries(userId: string): Promise<ThreadSummary[]> {
+    const threads = await listThreads(userId)
+    return threads.map((thread) => ({ id: thread.id, title: thread.title, updatedAt: thread.updatedAt.toISOString() }))
 }
 
 /** Mensagens de uma conversa do próprio admin; null se não for dele. */

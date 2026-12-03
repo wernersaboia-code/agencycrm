@@ -1728,7 +1728,10 @@
             "reminderDone": "Reminder completed",
             "memoryForgotten": "Removed from memory",
             "interrupted": "The reply was interrupted before it appeared here. It is still being generated and saved: reload the conversation.",
-            "reload": "Reload"
+            "reload": "Reload",
+            "interruptedLength": "The reply got too long and was cut off before it finished. Ask again, shorter or in parts.",
+            "interruptedAborted": "The reply was cut off before it finished. Ask again.",
+            "interruptedFailed": "The reply failed before it finished. Ask again."
         },
         "assistantMemory": {
             "metaTitle": "Assistant memory",

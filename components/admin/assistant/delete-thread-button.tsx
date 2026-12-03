@@ -1,16 +1,23 @@
 "use client"
 
 import { useTransition } from "react"
-import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { deleteAssistantThread } from "@/actions/admin/assistant"
 
-export function DeleteThreadButton({ threadId, title, current }: { threadId: string; title: string; current: boolean }) {
+/** Apaga a conversa e avisa a lista, que se atualiza sozinha (sem refresh da página). */
+export function DeleteThreadButton({
+    threadId,
+    title,
+    onDeleted,
+}: {
+    threadId: string
+    title: string
+    onDeleted: (threadId: string) => void
+}) {
     const t = useTranslations("admin.assistant")
-    const router = useRouter()
     const [pending, startTransition] = useTransition()
 
     function remove() {
@@ -21,8 +28,7 @@ export function DeleteThreadButton({ threadId, title, current }: { threadId: str
                 toast.error(result.error)
                 return
             }
-            if (current) router.push("/super-admin/assistente")
-            else router.refresh()
+            onDeleted(threadId)
         })
     }
 

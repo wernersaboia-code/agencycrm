@@ -8,7 +8,7 @@ const prismaMock = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
 
-import { THREAD_ID_RE, deleteThread, prepareThread, threadTitle } from "./threads"
+import { INTERRUPTED_PART, THREAD_ID_RE, deleteThread, finalizeAssistantReply, prepareThread, threadTitle } from "./threads"
 
 const mensagem = (id: string, texto: string, role: "user" | "assistant" = "user") => ({
     id,
@@ -99,5 +99,45 @@ describe("deleteThread", () => {
         prismaMock.assistantThread.deleteMany.mockResolvedValue({ count: 0 })
         expect(await deleteThread("u1", "conversa_1")).toBe(false)
         expect(prismaMock.assistantThread.deleteMany).toHaveBeenCalledWith({ where: { id: "conversa_1", userId: "u1" } })
+    })
+})
+
+describe("finalizeAssistantReply", () => {
+    const base = (parts: unknown[]) => ({ id: "msg-1", role: "assistant" as const, parts }) as never
+    const texto = { type: "text", text: "Aqui vai o rascunho" }
+    const ferramentaCortada = { type: "tool-draftBlogPost", toolCallId: "c1", state: "input-streaming", input: {} }
+    const ferramentaPronta = {
+        type: "tool-draftBlogPost",
+        toolCallId: "c2",
+        state: "output-available",
+        input: {},
+        output: { status: "pending" },
+    }
+
+    it("resposta completa passa igual", () => {
+        const reply = finalizeAssistantReply(base([texto, ferramentaPronta]), {
+            finishReason: "stop",
+            outcome: { status: "completed" },
+        })
+        expect(reply.parts).toEqual([texto, ferramentaPronta])
+    })
+
+    it("abortada: tira a ferramenta parada em input-streaming e marca como interrompida", () => {
+        const reply = finalizeAssistantReply(base([texto, ferramentaCortada]), { outcome: { status: "aborted" } })
+        expect(reply.parts).toEqual([texto, { type: INTERRUPTED_PART, data: { reason: "aborted" } }])
+    })
+
+    it("cortada por tamanho: motivo length", () => {
+        const reply = finalizeAssistantReply(base([texto, ferramentaCortada]), {
+            finishReason: "length",
+            outcome: { status: "completed" },
+        })
+        expect(reply.parts.at(-1)).toEqual({ type: INTERRUPTED_PART, data: { reason: "length" } })
+        expect(reply.parts.some((part) => (part as { state?: string }).state === "input-streaming")).toBe(false)
+    })
+
+    it("falha do modelo: motivo failed", () => {
+        const reply = finalizeAssistantReply(base([texto]), { outcome: { status: "failed" } })
+        expect(reply.parts.at(-1)).toEqual({ type: INTERRUPTED_PART, data: { reason: "failed" } })
     })
 })

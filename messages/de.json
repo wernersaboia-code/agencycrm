@@ -1728,7 +1728,10 @@
             "reminderDone": "Erinnerung erledigt",
             "memoryForgotten": "Aus dem Gedächtnis entfernt",
             "interrupted": "Die Antwort wurde unterbrochen, bevor sie hier erschien. Sie wird trotzdem erzeugt und gespeichert: Laden Sie die Unterhaltung neu.",
-            "reload": "Neu laden"
+            "reload": "Neu laden",
+            "interruptedLength": "Die Antwort wurde zu lang und vor dem Ende abgeschnitten. Bitte fragen Sie erneut, kürzer oder in Teilen.",
+            "interruptedAborted": "Die Antwort wurde vor dem Ende abgebrochen. Bitte fragen Sie erneut.",
+            "interruptedFailed": "Die Antwort ist vor dem Ende fehlgeschlagen. Bitte fragen Sie erneut."
         },
         "assistantMemory": {
             "metaTitle": "Gedächtnis des Assistenten",

@@ -1728,7 +1728,10 @@
             "reminderDone": "Lembrete concluído",
             "memoryForgotten": "Tirado da memória",
             "interrupted": "A resposta foi interrompida antes de aparecer aqui. Ela continua sendo gerada e salva: recarregue a conversa.",
-            "reload": "Recarregar"
+            "reload": "Recarregar",
+            "interruptedLength": "A resposta ficou longa demais e foi cortada antes de terminar. Peça de novo, mais curta ou em partes.",
+            "interruptedAborted": "A resposta foi cortada antes de terminar. Peça de novo.",
+            "interruptedFailed": "A resposta falhou antes de terminar. Peça de novo."
         },
         "assistantMemory": {
             "metaTitle": "Memória do assistente",

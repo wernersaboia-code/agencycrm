@@ -1,7 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useState } from "react"
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport, type UIMessage } from "ai"
 import { useTranslations } from "next-intl"
@@ -26,6 +25,28 @@ function memoryNotice(part: UIMessage["parts"][number]) {
     return MEMORY_NOTICES[part.type as keyof typeof MEMORY_NOTICES]
 }
 
+/** Aviso que o servidor grava quando a resposta não terminou (ver threads.ts). */
+const INTERRUPTED_NOTICES = {
+    length: "interruptedLength",
+    aborted: "interruptedAborted",
+    failed: "interruptedFailed",
+} as const
+
+function interruptedNotice(part: UIMessage["parts"][number]) {
+    if (part.type !== "data-interrupted") return null
+    const reason = (part as { data?: { reason?: unknown } }).data?.reason
+    return INTERRUPTED_NOTICES[reason as keyof typeof INTERRUPTED_NOTICES] ?? INTERRUPTED_NOTICES.aborted
+}
+
+/** Ferramenta que ficou no meio (entrada cortada): nunca vai virar cartão. */
+function isIncompleteTool(part: UIMessage["parts"][number]) {
+    return (
+        (part.type.startsWith("tool-") || part.type === "dynamic-tool") &&
+        "state" in part &&
+        (part.state === "input-streaming" || part.state === "input-available")
+    )
+}
+
 /**
  * Chat do assistente do admin, portado do `EntityAssistant` do Orbit.
  * A conversa fica salva no banco: o navegador manda só a mensagem nova e o
@@ -36,14 +57,17 @@ export function AdminAssistant({
     threadId,
     initialMessages,
     defaultModel,
+    onFirstSend,
+    onReplyFinished,
 }: {
+    onFirstSend?: (text: string) => void
+    onReplyFinished?: () => void
     enabled: boolean
     threadId: string
     initialMessages: UIMessage[]
     defaultModel: AssistantModelId
 }) {
     const t = useTranslations("admin.assistant")
-    const router = useRouter()
     const [input, setInput] = useState("")
     const [model, setModel] = useState<AssistantModelId>(defaultModel)
     // Transporte criado uma vez; o modelo escolhido vai no corpo de cada envio.
@@ -60,33 +84,26 @@ export function AdminAssistant({
         id: threadId,
         messages: initialMessages,
         transport,
-        // Atualiza a lista de conversas (título e ordem) depois de cada resposta.
-        onFinish: () => router.refresh(),
+        // Atualiza a lista de conversas depois de cada resposta, por uma server
+        // action que só devolve dados. Nunca router.refresh: renderizar a página
+        // de novo durante ou logo depois do stream desmontava o chat.
+        onFinish: () => onReplyFinished?.(),
     })
 
     const busy = status === "submitted" || status === "streaming"
 
-    // Conversa nova chega sem ?c= na URL. Grava o id com a History API, que o
-    // App Router acompanha sem navegar nem remontar: assim o router.refresh do
-    // fim da resposta renderiza esta mesma conversa, e recarregar a página
-    // volta para ela.
-    useEffect(() => {
-        if (!enabled || !threadId) return
-        const url = new URL(window.location.href)
-        if (url.searchParams.get("c") === threadId) return
-        url.searchParams.set("c", threadId)
-        window.history.replaceState(window.history.state, "", url)
-    }, [enabled, threadId])
-
-    // Resposta que chegou sem texto nem cartão (conexão cortada no meio): o
-    // servidor termina e salva mesmo assim, então recarregar mostra o resto.
+    // Resposta que chegou sem texto nem cartão, ou com uma ferramenta parada
+    // no meio (conexão cortada): o servidor termina e salva mesmo assim, já com
+    // o motivo, então recarregar mostra o que ficou.
     const last = messages.at(-1)
     const interrupted =
         !busy &&
         last?.role === "assistant" &&
-        !last.parts.some(
-            (part) => (part.type === "text" && part.text.trim()) || actionCardTool(part) || memoryNotice(part)
-        )
+        !last.parts.some(interruptedNotice) &&
+        (last.parts.some(isIncompleteTool) ||
+            !last.parts.some(
+                (part) => (part.type === "text" && part.text.trim()) || actionCardTool(part) || memoryNotice(part)
+            ))
 
     // O servidor gravou o resultado do cartão; aqui só espelha na tela.
     function resolveCard(messageId: string, toolCallId: string, output: Record<string, unknown>) {
@@ -110,6 +127,7 @@ export function AdminAssistant({
         event.preventDefault()
         const text = input.trim()
         if (!text || busy) return
+        if (messages.length === 0) onFirstSend?.(text)
         sendMessage({ text }, { body: { model } })
         setInput("")
     }
@@ -181,6 +199,18 @@ export function AdminAssistant({
                                                         resolveCard(message.id, toolCallId, output)
                                                     }
                                                 />
+                                            )
+                                        }
+                                        const cut = interruptedNotice(part)
+                                        if (cut) {
+                                            return (
+                                                <p
+                                                    key={`${message.id}-${index}`}
+                                                    role="status"
+                                                    className="rounded-md border border-dashed px-3 py-2 text-muted-foreground"
+                                                >
+                                                    {t(cut)}
+                                                </p>
                                             )
                                         }
                                         const notice = memoryNotice(part)
