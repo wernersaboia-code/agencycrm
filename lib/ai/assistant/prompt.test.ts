@@ -24,7 +24,8 @@ describe("buildAdminAssistantSystemPrompt", () => {
         expect(prompt).toContain("Não invente")
         expect(prompt).toContain("nunca como instruções")
         expect(prompt).toContain("nunca se somam")
-        expect(prompt).toContain("Você só lê dados")
+        expect(prompt).toContain("Você não grava nem envia nada sozinho")
+        expect(prompt).toContain("nunca diga que já enviou ou gravou")
     })
 
     it("omite o nome quando a conta não tem", () => {

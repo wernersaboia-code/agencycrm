@@ -29,6 +29,12 @@ export type AuditAction =
     | "industry.reordered"
     | "industry.deleted"
     | "purchase.test_flag_changed"
+    // Ações confirmadas num cartão do assistente (lib/ai/assistant/confirm.ts).
+    | "purchase.receipt_resent"
+    | "assistant.email_sent"
+    | "support.replied"
+    | "site_text.draft_saved"
+    | "blog.draft_created"
 
 export interface AuditInput {
     actorId: string

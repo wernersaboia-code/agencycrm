@@ -501,7 +501,7 @@ export function buildAdminReadTools(agora: () => Date = () => new Date()) {
 
         listStudyLeads: tool({
             description:
-                "Empresas (leads) de um estudo: nome, país, tipo, setor, site, e-mail e telefone gerais, cidade e se o cadastro está completo. origin 'planilha' é o que o comprador baixa; 'pdf' foi lido do PDF e é só da equipe. Sem nomes de pessoas de contato.",
+                "Empresas (leads) de um estudo: nome, país, tipo, setor, site, cidade, se tem e-mail e telefone e se o cadastro está completo. origin 'planilha' é o que o comprador baixa; 'pdf' foi lido do PDF e é só da equipe. Nunca traz e-mails, telefones nem nomes de pessoas: os contatos ficam no estudo, fora do modelo de IA.",
             inputSchema: z.object({
                 studyId: z.string().trim().min(1).max(60),
                 origin: z.enum(["planilha", ORIGEM_PDF]).optional(),
@@ -545,8 +545,8 @@ export function buildAdminReadTools(agora: () => Date = () => new Date()) {
                             tipo: l.companyType,
                             setor: l.sector,
                             site: l.website,
-                            email: l.emailGeneral,
-                            telefone: l.phoneGeneral,
+                            temEmail: Boolean(l.emailGeneral),
+                            temTelefone: Boolean(l.phoneGeneral),
                             cidade: l.location,
                             origem: l.origin,
                             completo: l.isComplete,
@@ -601,7 +601,7 @@ export function buildAdminReadTools(agora: () => Date = () => new Date()) {
 
         listContactMessages: tool({
             description:
-                "Mensagens do formulário de contato/suporte do site: nome, empresa, e-mail, assunto, mensagem (cortada em 1.000 caracteres), idioma e data. Mais recentes primeiro.",
+                "Mensagens do formulário de contato/suporte do site: nome, empresa, e-mail, assunto, mensagem (cortada em 1.000 caracteres), idioma, data e se já foi respondida pelo assistente (respondidaEm). Mais recentes primeiro.",
             inputSchema: z.object({
                 sinceDays: sinceDaysSchema,
                 query: z.string().trim().max(100).optional().describe("Busca no assunto, na mensagem, no nome ou no e-mail."),
@@ -641,6 +641,14 @@ export function buildAdminReadTools(agora: () => Date = () => new Date()) {
                             },
                         }),
                     ])
+                    // Resposta enviada por cartão do assistente fica no AuditLog.
+                    const respostas = await prisma.auditLog.findMany({
+                        where: { action: "support.replied", targetId: { in: mensagens.map((m) => m.id) } },
+                        orderBy: { createdAt: "desc" },
+                        select: { targetId: true, createdAt: true },
+                    })
+                    const respondidaEm = new Map<string, Date>()
+                    for (const r of respostas) if (!respondidaEm.has(r.targetId)) respondidaEm.set(r.targetId, r.createdAt)
                     return {
                         totalNoFiltro: total,
                         mensagens: mensagens.map((m) => ({
@@ -652,6 +660,7 @@ export function buildAdminReadTools(agora: () => Date = () => new Date()) {
                             mensagem: cortar(m.message),
                             idioma: m.locale,
                             em: momento(m.createdAt),
+                            respondidaEm: momento(respondidaEm.get(m.id)),
                         })),
                     }
                 } catch (error) {

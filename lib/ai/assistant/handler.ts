@@ -22,6 +22,7 @@ import { THREAD_ID_RE, prepareThread, saveAssistantMessage, textOfMessage } from
 import { buildAdminAssistantTools } from "./tools"
 import { buildTrafficTools } from "./traffic-tools"
 import { buildAdminReadTools } from "./admin-read-tools"
+import { buildActionTools } from "./action-tools"
 
 export { hojeEmSaoPaulo }
 
@@ -93,6 +94,7 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
         ...buildAdminAssistantTools(),
         ...buildTrafficTools(),
         ...buildAdminReadTools(),
+        ...buildActionTools(),
         ...buildMemoryTools({ userId: user.id }),
     }
     const threadId = parsed.data.id

@@ -25,6 +25,7 @@ vi.mock("@/lib/ai/assistant/memory", async (original) => ({
 vi.mock("@/lib/ai/assistant/summarize", () => ({ summarizeThreadIfDue: summarizeMock }))
 vi.mock("@/lib/ai/assistant/traffic-tools", () => ({ buildTrafficTools: () => ({}) }))
 vi.mock("@/lib/ai/assistant/admin-read-tools", () => ({ buildAdminReadTools: () => ({}) }))
+vi.mock("@/lib/ai/assistant/action-tools", () => ({ buildActionTools: () => ({}) }))
 vi.mock("@/lib/ai/model", async (original) => ({
     ...(await original<typeof import("@/lib/ai/model")>()),
     getChatModel: getChatModelMock,

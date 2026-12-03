@@ -1706,7 +1706,7 @@
         "assistant": {
             "metaTitle": "Assistant",
             "title": "Assistant",
-            "subtitle": "Ask about sales and the study catalog. It only reads data, saves your conversations and remembers what you ask it to.",
+            "subtitle": "Ask about sales, customers, studies, traffic and content. It prepares emails, receipts and drafts, but only sends or saves when you confirm on the card.",
             "cardTitle": "Assistant",
             "model": "Model",
             "unavailable": "Assistant unavailable.",
@@ -1781,6 +1781,49 @@
                 "assistant": "Suggested by the assistant",
                 "system": "Automatic record"
             }
+        },
+        "assistantActions": {
+            "titles": {
+                "prepareReceiptResend": "Resend purchase receipt",
+                "draftCustomerEmail": "Email to customer",
+                "draftSupportReply": "Reply to contact message",
+                "draftSiteText": "Site text draft",
+                "draftBlogPost": "Blog post draft",
+                "draftStudyChange": "Suggestion for the study"
+            },
+            "to": "To",
+            "subject": "Subject",
+            "body": "Text",
+            "originalMessage": "Original message",
+            "purchase": "Purchase",
+            "receiptNote": "Sends the confirmation email with the receipt and a new access link, valid for 24 hours.",
+            "siteKey": "Key",
+            "currentPublished": "Currently published",
+            "newDraft": "New draft",
+            "draftOnlySiteText": "Saved as a draft only. To publish, use the Content page.",
+            "postTitle": "Title",
+            "excerpt": "Excerpt",
+            "metaDescription": "Meta description",
+            "draftOnlyBlog": "Creates the post as a draft. Nothing is published.",
+            "draftOnlyStudy": "Nothing was saved. If you agree, apply it on the study page.",
+            "current": "Current",
+            "suggested": "Suggested",
+            "price": "Price",
+            "publication": "Publication",
+            "published": "Published",
+            "unpublished": "Unpublished",
+            "seoTitle": "SEO title",
+            "seoDescription": "SEO description",
+            "openStudy": "Open study",
+            "confirmSend": "Send",
+            "confirmSave": "Save draft",
+            "discard": "Discard",
+            "retry": "Try again",
+            "done": "Done.",
+            "doneToast": "Action completed.",
+            "discarded": "Discarded.",
+            "processing": "In progress…",
+            "open": "Open"
         }
     },
     "a11y": {

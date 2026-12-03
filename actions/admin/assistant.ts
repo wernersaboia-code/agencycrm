@@ -14,7 +14,9 @@ import {
     restoreMemory,
     updateMemory,
 } from "@/lib/ai/assistant/memory"
-import { deleteThread } from "@/lib/ai/assistant/threads"
+import { THREAD_ID_RE, deleteThread } from "@/lib/ai/assistant/threads"
+import { EMAIL_SUBJECT_MAX } from "@/lib/ai/assistant/action-tools"
+import { decidePendingAction, type ConfirmResult } from "@/lib/ai/assistant/confirm"
 
 export type AssistantActionResult = { ok: true } | { ok: false; error: string }
 
@@ -89,4 +91,35 @@ export async function changeAssistantMemory(
         const handler = STATUS_ACTIONS[z.enum(["approve", "archive", "restore", "complete", "delete"]).parse(action)]
         await handler(userId, idSchema.parse(id))
     }, [MEMORY_PATH, "/super-admin"])
+}
+
+const decideSchema = z.object({
+    threadId: z.string().regex(THREAD_ID_RE),
+    messageId: z.string().min(1).max(100),
+    toolCallId: z.string().min(1).max(200),
+    decision: z.enum(["confirm", "discard"]),
+    edits: z
+        .object({
+            subject: z.string().max(EMAIL_SUBJECT_MAX).optional(),
+            body: z.string().max(12_000).optional(),
+        })
+        .optional(),
+})
+
+/**
+ * Confirma ou descarta um cartão do assistente (e-mail, comprovante, rascunho
+ * de texto ou de post). Só aqui algo é enviado ou gravado; ver confirm.ts.
+ */
+export async function decideAssistantAction(input: z.infer<typeof decideSchema>): Promise<ConfirmResult> {
+    const admin = await requireAdmin()
+    const parsed = decideSchema.safeParse(input)
+    if (!parsed.success) return { ok: false, error: "Dados inválidos." }
+    try {
+        const resultado = await decidePendingAction({ admin: { id: admin.id, email: admin.email }, ...parsed.data })
+        if (resultado.ok) revalidatePath(MEMORY_PATH)
+        return resultado
+    } catch (error) {
+        console.error("[assistente] falha ao decidir cartão:", error instanceof Error ? error.message : error)
+        return { ok: false, error: "Não foi possível concluir agora." }
+    }
 }

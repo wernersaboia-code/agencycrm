@@ -201,10 +201,14 @@ describe("estudos e leads", () => {
         expect(JSON.stringify(resultado)).not.toContain("https://bucket")
     })
 
-    it("listStudyLeads não pede nomes de pessoas de contato", async () => {
-        prismaMock.marketplaceLead.count.mockResolvedValue(0)
-        prismaMock.marketplaceLead.findMany.mockResolvedValue([])
-        await tools.listStudyLeads.execute!({ studyId: "l1", origin: "pdf", limit: 10 }, opcoes)
+    it("listStudyLeads não manda contatos ao modelo: só se tem e-mail e telefone", async () => {
+        prismaMock.marketplaceLead.count.mockResolvedValue(1)
+        prismaMock.marketplaceLead.findMany.mockResolvedValue([
+            { companyName: "Kids GmbH", country: "AT", emailGeneral: "info@kids.at", phoneGeneral: "+43 1", origin: "pdf", isComplete: true },
+        ])
+        const resultado = await tools.listStudyLeads.execute!({ studyId: "l1", origin: "pdf", limit: 10 }, opcoes)
+        expect(JSON.stringify(resultado)).not.toMatch(/info@kids|\+43/)
+        expect(resultado).toMatchObject({ empresas: [{ empresa: "Kids GmbH", temEmail: true, temTelefone: true }] })
         const { select, where } = prismaMock.marketplaceLead.findMany.mock.calls[0][0]
         expect(where).toEqual({ listId: "l1", origin: "pdf" })
         expect(select.manager).toBeUndefined()
@@ -214,6 +218,7 @@ describe("estudos e leads", () => {
 
 describe("contato, amostra e auditoria", () => {
     it("listContactMessages corta a mensagem e não pede IP nem navegador", async () => {
+        prismaMock.auditLog.findMany.mockResolvedValue([{ targetId: "f1", createdAt: AGORA }])
         prismaMock.faqSubmission.count.mockResolvedValue(1)
         prismaMock.faqSubmission.findMany.mockResolvedValue([
             {
@@ -228,8 +233,9 @@ describe("contato, amostra e auditoria", () => {
             },
         ])
         const resultado = (await tools.listContactMessages.execute!({ limit: 10 }, opcoes)) as {
-            mensagens: Array<{ mensagem: string }>
+            mensagens: Array<{ mensagem: string; respondidaEm: string | null }>
         }
+        expect(resultado.mensagens[0].respondidaEm).toBe("2026-12-02 12:00 UTC")
         const { select } = prismaMock.faqSubmission.findMany.mock.calls[0][0]
         expect(select.ip).toBeUndefined()
         expect(select.userAgent).toBeUndefined()

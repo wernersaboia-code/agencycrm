@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { ASSISTANT_MODELS, type AssistantModelId } from "@/lib/ai/models"
+import { ActionCard, actionCardTool, type ActionPart } from "./action-card"
 
 /** Ferramentas de memória que deixam um aviso discreto na conversa. */
 const MEMORY_NOTICES = {
@@ -55,7 +56,7 @@ export function AdminAssistant({
                 }),
             })
     )
-    const { messages, status, error, sendMessage, regenerate } = useChat({
+    const { messages, setMessages, status, error, sendMessage, regenerate } = useChat({
         id: threadId,
         messages: initialMessages,
         transport,
@@ -64,6 +65,24 @@ export function AdminAssistant({
     })
 
     const busy = status === "submitted" || status === "streaming"
+
+    // O servidor gravou o resultado do cartão; aqui só espelha na tela.
+    function resolveCard(messageId: string, toolCallId: string, output: Record<string, unknown>) {
+        setMessages((atuais) =>
+            atuais.map((message) =>
+                message.id !== messageId
+                    ? message
+                    : {
+                          ...message,
+                          parts: message.parts.map((part) =>
+                              "toolCallId" in part && part.toolCallId === toolCallId
+                                  ? ({ ...part, output } as typeof part)
+                                  : part
+                          ),
+                      }
+            )
+        )
+    }
 
     function submit(event: React.FormEvent) {
         event.preventDefault()
@@ -123,6 +142,23 @@ export function AdminAssistant({
                                                 <p key={`${message.id}-${index}`} className="whitespace-pre-wrap">
                                                     {part.text}
                                                 </p>
+                                            )
+                                        }
+                                        const cardTool = actionCardTool(part)
+                                        if (cardTool) {
+                                            const actionPart = part as unknown as ActionPart
+                                            return (
+                                                <ActionCard
+                                                    key={`${message.id}-${actionPart.toolCallId}`}
+                                                    tool={cardTool}
+                                                    part={actionPart}
+                                                    threadId={threadId}
+                                                    messageId={message.id}
+                                                    disabled={busy}
+                                                    onResolved={(toolCallId, output) =>
+                                                        resolveCard(message.id, toolCallId, output)
+                                                    }
+                                                />
                                             )
                                         }
                                         const notice = memoryNotice(part)

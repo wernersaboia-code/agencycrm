@@ -1706,7 +1706,7 @@
         "assistant": {
             "metaTitle": "Assistente",
             "title": "Assistente",
-            "subtitle": "Pergunte sobre vendas e o catálogo de estudos. Ele só lê dados, guarda as conversas e lembra o que você pedir.",
+            "subtitle": "Pergunte sobre vendas, clientes, estudos, tráfego e conteúdo. Ele prepara e-mails, comprovantes e rascunhos, mas só envia ou grava quando você confirma no cartão.",
             "cardTitle": "Assistente",
             "model": "Modelo",
             "unavailable": "Assistente indisponível.",
@@ -1781,6 +1781,49 @@
                 "assistant": "Sugerido pelo assistente",
                 "system": "Registro automático"
             }
+        },
+        "assistantActions": {
+            "titles": {
+                "prepareReceiptResend": "Reenviar comprovante da compra",
+                "draftCustomerEmail": "E-mail ao cliente",
+                "draftSupportReply": "Resposta à mensagem de contato",
+                "draftSiteText": "Rascunho de texto do site",
+                "draftBlogPost": "Rascunho de post do blog",
+                "draftStudyChange": "Sugestão para o estudo"
+            },
+            "to": "Para",
+            "subject": "Assunto",
+            "body": "Texto",
+            "originalMessage": "Mensagem original",
+            "purchase": "Compra",
+            "receiptNote": "Vai o e-mail de confirmação com o comprovante e um link de acesso novo, válido por 24 horas.",
+            "siteKey": "Chave",
+            "currentPublished": "Publicado hoje",
+            "newDraft": "Novo rascunho",
+            "draftOnlySiteText": "Salva só como rascunho. Para publicar, use a tela Conteúdo.",
+            "postTitle": "Título",
+            "excerpt": "Resumo",
+            "metaDescription": "Meta description",
+            "draftOnlyBlog": "Cria o post como rascunho. Nada é publicado.",
+            "draftOnlyStudy": "Nada foi gravado. Se concordar, aplique na tela do estudo.",
+            "current": "Atual",
+            "suggested": "Sugerido",
+            "price": "Preço",
+            "publication": "Publicação",
+            "published": "Publicado",
+            "unpublished": "Despublicado",
+            "seoTitle": "Título de SEO",
+            "seoDescription": "Descrição de SEO",
+            "openStudy": "Abrir estudo",
+            "confirmSend": "Enviar",
+            "confirmSave": "Salvar rascunho",
+            "discard": "Descartar",
+            "retry": "Tentar de novo",
+            "done": "Feito.",
+            "doneToast": "Ação concluída.",
+            "discarded": "Descartado.",
+            "processing": "Em andamento…",
+            "open": "Abrir"
         }
     },
     "a11y": {

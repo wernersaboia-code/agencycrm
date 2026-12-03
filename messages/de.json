@@ -1706,7 +1706,7 @@
         "assistant": {
             "metaTitle": "Assistent",
             "title": "Assistent",
-            "subtitle": "Fragen Sie nach Verkäufen und dem Studienkatalog. Er liest nur Daten, speichert die Unterhaltungen und merkt sich, worum Sie ihn bitten.",
+            "subtitle": "Fragen Sie nach Verkäufen, Kunden, Studien, Traffic und Inhalten. Der Assistent bereitet E-Mails, Belege und Entwürfe vor, sendet oder speichert aber erst, wenn Sie auf der Karte bestätigen.",
             "cardTitle": "Assistent",
             "model": "Modell",
             "unavailable": "Assistent nicht verfügbar.",
@@ -1781,6 +1781,49 @@
                 "assistant": "Vom Assistenten vorgeschlagen",
                 "system": "Automatisches Protokoll"
             }
+        },
+        "assistantActions": {
+            "titles": {
+                "prepareReceiptResend": "Kaufbeleg erneut senden",
+                "draftCustomerEmail": "E-Mail an den Kunden",
+                "draftSupportReply": "Antwort auf die Kontaktnachricht",
+                "draftSiteText": "Entwurf für einen Seitentext",
+                "draftBlogPost": "Entwurf für einen Blogbeitrag",
+                "draftStudyChange": "Vorschlag für die Studie"
+            },
+            "to": "An",
+            "subject": "Betreff",
+            "body": "Text",
+            "originalMessage": "Ursprüngliche Nachricht",
+            "purchase": "Kauf",
+            "receiptNote": "Sendet die Bestätigungs-E-Mail mit dem Beleg und einem neuen Zugangslink, 24 Stunden gültig.",
+            "siteKey": "Schlüssel",
+            "currentPublished": "Derzeit veröffentlicht",
+            "newDraft": "Neuer Entwurf",
+            "draftOnlySiteText": "Wird nur als Entwurf gespeichert. Veröffentlichen Sie ihn auf der Seite Inhalte.",
+            "postTitle": "Titel",
+            "excerpt": "Kurzfassung",
+            "metaDescription": "Meta-Beschreibung",
+            "draftOnlyBlog": "Legt den Beitrag als Entwurf an. Nichts wird veröffentlicht.",
+            "draftOnlyStudy": "Es wurde nichts gespeichert. Wenn Sie zustimmen, übernehmen Sie es auf der Seite der Studie.",
+            "current": "Aktuell",
+            "suggested": "Vorschlag",
+            "price": "Preis",
+            "publication": "Veröffentlichung",
+            "published": "Veröffentlicht",
+            "unpublished": "Nicht veröffentlicht",
+            "seoTitle": "SEO-Titel",
+            "seoDescription": "SEO-Beschreibung",
+            "openStudy": "Studie öffnen",
+            "confirmSend": "Senden",
+            "confirmSave": "Entwurf speichern",
+            "discard": "Verwerfen",
+            "retry": "Erneut versuchen",
+            "done": "Erledigt.",
+            "doneToast": "Aktion abgeschlossen.",
+            "discarded": "Verworfen.",
+            "processing": "Wird ausgeführt…",
+            "open": "Öffnen"
         }
     },
     "a11y": {
