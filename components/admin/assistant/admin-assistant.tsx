@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport, type UIMessage } from "ai"
@@ -65,6 +65,28 @@ export function AdminAssistant({
     })
 
     const busy = status === "submitted" || status === "streaming"
+
+    // Conversa nova chega sem ?c= na URL. Grava o id com a History API, que o
+    // App Router acompanha sem navegar nem remontar: assim o router.refresh do
+    // fim da resposta renderiza esta mesma conversa, e recarregar a página
+    // volta para ela.
+    useEffect(() => {
+        if (!enabled || !threadId) return
+        const url = new URL(window.location.href)
+        if (url.searchParams.get("c") === threadId) return
+        url.searchParams.set("c", threadId)
+        window.history.replaceState(window.history.state, "", url)
+    }, [enabled, threadId])
+
+    // Resposta que chegou sem texto nem cartão (conexão cortada no meio): o
+    // servidor termina e salva mesmo assim, então recarregar mostra o resto.
+    const last = messages.at(-1)
+    const interrupted =
+        !busy &&
+        last?.role === "assistant" &&
+        !last.parts.some(
+            (part) => (part.type === "text" && part.text.trim()) || actionCardTool(part) || memoryNotice(part)
+        )
 
     // O servidor gravou o resultado do cartão; aqui só espelha na tela.
     function resolveCard(messageId: string, toolCallId: string, output: Record<string, unknown>) {
@@ -175,6 +197,14 @@ export function AdminAssistant({
                                 </div>
                             ))}
                             {busy && <p className="text-sm text-muted-foreground">{t("thinking")}</p>}
+                            {interrupted && (
+                                <div className="mr-8 flex items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 text-sm">
+                                    <p className="text-muted-foreground">{t("interrupted")}</p>
+                                    <Button type="button" size="sm" variant="outline" onClick={() => window.location.reload()}>
+                                        {t("reload")}
+                                    </Button>
+                                </div>
+                            )}
                         </div>
 
                         {error && (

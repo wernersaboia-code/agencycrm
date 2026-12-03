@@ -1726,7 +1726,9 @@
             "tabsLabel": "Bereiche des Assistenten",
             "memorySaved": "Im Gedächtnis gespeichert",
             "reminderDone": "Erinnerung erledigt",
-            "memoryForgotten": "Aus dem Gedächtnis entfernt"
+            "memoryForgotten": "Aus dem Gedächtnis entfernt",
+            "interrupted": "Die Antwort wurde unterbrochen, bevor sie hier erschien. Sie wird trotzdem erzeugt und gespeichert: Laden Sie die Unterhaltung neu.",
+            "reload": "Neu laden"
         },
         "assistantMemory": {
             "metaTitle": "Gedächtnis des Assistenten",

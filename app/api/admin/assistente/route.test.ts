@@ -3,7 +3,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const authMock = vi.hoisted(() => vi.fn())
 const rateLimitMock = vi.hoisted(() => vi.fn())
 const streamTextMock = vi.hoisted(() => vi.fn())
-const toUIMessageStreamMock = vi.hoisted(() => vi.fn<(options: unknown) => string>(() => "ui-stream"))
+/** Stream de UI falso: três pedaços, e marca quando alguém leu até o fim. */
+const uiStreamState = vi.hoisted(() => ({ lidoAteOFim: false, paraONavegador: null as ReadableStream | null }))
+const toUIMessageStreamMock = vi.hoisted(() =>
+    vi.fn<(options: unknown) => ReadableStream>(() => {
+        uiStreamState.lidoAteOFim = false
+        let enviados = 0
+        return new ReadableStream({
+            pull(controller) {
+                if (enviados === 3) {
+                    uiStreamState.lidoAteOFim = true
+                    controller.close()
+                    return
+                }
+                controller.enqueue(`pedaço ${enviados++}`)
+            },
+        })
+    })
+)
 const getChatModelMock = vi.hoisted(() => vi.fn(() => ({ modelo: "fake" })))
 const prepareThreadMock = vi.hoisted(() => vi.fn())
 const saveAssistantMessageMock = vi.hoisted(() => vi.fn())
@@ -34,7 +51,10 @@ vi.mock("ai", async (original) => ({
     ...(await original<typeof import("ai")>()),
     streamText: streamTextMock,
     toUIMessageStream: toUIMessageStreamMock,
-    createUIMessageStreamResponse: () => new Response("stream", { status: 200 }),
+    createUIMessageStreamResponse: ({ stream }: { stream: ReadableStream }) => {
+        uiStreamState.paraONavegador = stream
+        return new Response("stream", { status: 200 })
+    },
 }))
 
 import { POST } from "./route"
@@ -164,6 +184,12 @@ describe("POST /api/admin/assistente", () => {
         expect(consumeStream).toHaveBeenCalled()
         const stream = toUIMessageStreamMock.mock.calls[0][0] as { originalMessages: unknown[] }
         expect(stream.originalMessages).toHaveLength(MAX_HISTORY + 6)
+    })
+
+    it("lê a resposta até o fim no servidor mesmo se o navegador cortar", async () => {
+        await POST(pedido(CORPO_OK))
+        await uiStreamState.paraONavegador!.cancel("navegador fechou")
+        await vi.waitFor(() => expect(uiStreamState.lidoAteOFim).toBe(true))
     })
 
     it("salva a resposta no fim e pede o resumo; não salva se a resposta vier vazia", async () => {

@@ -1,4 +1,5 @@
 import {
+    consumeStream,
     convertToModelMessages,
     createIdGenerator,
     createUIMessageStreamResponse,
@@ -154,11 +155,10 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
         maxOutputTokens: MAX_OUTPUT_TOKENS,
     })
 
-    // Consome a resposta até o fim mesmo se o navegador fechar, para salvar.
+    // Consome a resposta até o fim mesmo se o navegador fechar.
     void result.consumeStream()
 
-    return createUIMessageStreamResponse({
-        stream: toUIMessageStream({
+    const uiStream = toUIMessageStream({
             stream: result.stream,
             tools,
             originalMessages: uiMessages,
@@ -178,6 +178,20 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
                 console.error("[assistente] falha na resposta:", error instanceof Error ? error.message : error)
                 return ASSISTANT_ERROR
             },
-        }),
     })
+
+    // O salvamento não pode depender da conexão do navegador. Sem isto, quando
+    // o navegador cortava (remontagem da tela, aba fechada), o onEnd gravava a
+    // resposta pela metade — "interrupted before it finished" — e o resto, que
+    // o modelo terminava sozinho, se perdia. Com o tee, um ramo vai ao
+    // navegador e o outro é lido aqui até o fim; cancelar o primeiro não para
+    // o segundo, e o onEnd vê a resposta inteira.
+    const [paraONavegador, paraSalvar] = uiStream.tee()
+    void consumeStream({
+        stream: paraSalvar,
+        onError: (error) =>
+            console.error("[assistente] falha ao consumir a resposta:", error instanceof Error ? error.message : error),
+    })
+
+    return createUIMessageStreamResponse({ stream: paraONavegador })
 }

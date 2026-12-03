@@ -1726,7 +1726,9 @@
             "tabsLabel": "Assistant sections",
             "memorySaved": "Saved to memory",
             "reminderDone": "Reminder completed",
-            "memoryForgotten": "Removed from memory"
+            "memoryForgotten": "Removed from memory",
+            "interrupted": "The reply was interrupted before it appeared here. It is still being generated and saved: reload the conversation.",
+            "reload": "Reload"
         },
         "assistantMemory": {
             "metaTitle": "Assistant memory",

@@ -1726,7 +1726,9 @@
             "tabsLabel": "Áreas do assistente",
             "memorySaved": "Guardado na memória",
             "reminderDone": "Lembrete concluído",
-            "memoryForgotten": "Tirado da memória"
+            "memoryForgotten": "Tirado da memória",
+            "interrupted": "A resposta foi interrompida antes de aparecer aqui. Ela continua sendo gerada e salva: recarregue a conversa.",
+            "reload": "Recarregar"
         },
         "assistantMemory": {
             "metaTitle": "Memória do assistente",
