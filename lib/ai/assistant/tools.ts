@@ -10,7 +10,9 @@ import { getCoberturaDoCatalogo } from "@/lib/admin/cobertura"
  *
  * O agencycrm não tem RLS: o Prisma lê tudo. Cada ferramenta é a única
  * barreira, então devolve só o que a pergunta precisa, com limite de linhas,
- * e nunca dados pessoais de compradores (e-mail, nome, CPF/CNPJ).
+ * e nunca dados pessoais de compradores (e-mail, nome, CPF/CNPJ). Nome e
+ * e-mail, quando a pergunta precisa, vêm das leituras do passo 3
+ * (admin-read-tools.ts), que seguem regras próprias.
  */
 
 export const ROW_LIMIT = 20

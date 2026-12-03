@@ -21,6 +21,7 @@ import { summarizeThreadIfDue } from "./summarize"
 import { THREAD_ID_RE, prepareThread, saveAssistantMessage, textOfMessage } from "./threads"
 import { buildAdminAssistantTools } from "./tools"
 import { buildTrafficTools } from "./traffic-tools"
+import { buildAdminReadTools } from "./admin-read-tools"
 
 export { hojeEmSaoPaulo }
 
@@ -91,6 +92,7 @@ export async function handleAdminAssistantRequest(request: Request): Promise<Res
     const tools = {
         ...buildAdminAssistantTools(),
         ...buildTrafficTools(),
+        ...buildAdminReadTools(),
         ...buildMemoryTools({ userId: user.id }),
     }
     const threadId = parsed.data.id
