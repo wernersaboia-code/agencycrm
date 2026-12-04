@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
+import { avisarComprasNaoConcluidas } from "@/lib/checkout/checkout-abandonado"
 import { reenviarEventosOrbit } from "@/lib/orbit/events"
 import { getOrbitEnv } from "@/lib/server-env"
 
@@ -7,7 +8,8 @@ export const dynamic = "force-dynamic"
 
 /**
  * Reenvio dos eventos para o Orbit que ficaram pendentes (Orbit fora do ar,
- * timeout). Chamada pelo cron da VPS a cada 5 minutos:
+ * timeout), e aviso das compras começadas e não concluídas
+ * (lib/checkout/checkout-abandonado.ts). Chamada pelo cron da VPS a cada 5 minutos:
  *   curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://www.easyprospect.com.br/api/orbit/reenviar
  */
 
@@ -26,8 +28,14 @@ async function handle(request: Request) {
     if (!getOrbitEnv().eventsEnabled) return NextResponse.json({ ok: true, desligado: true })
 
     try {
+        // Antes do reenvio, para os avisos novos já saírem nesta mesma rodada.
+        // Falha aqui não pode travar o reenvio dos demais eventos.
+        const avisos = await avisarComprasNaoConcluidas().catch((error) => {
+            console.error("[orbit] aviso de compra não concluída falhou:", error instanceof Error ? error.message : error)
+            return 0
+        })
         const contagem = await reenviarEventosOrbit()
-        return NextResponse.json({ ok: true, ...contagem })
+        return NextResponse.json({ ok: true, avisos, ...contagem })
     } catch (error) {
         console.error("[orbit] reenvio falhou:", error instanceof Error ? error.message : error)
         return NextResponse.json({ error: "internal" }, { status: 500 })

@@ -22,7 +22,7 @@ import { ORBIT_SIGNATURE_HEADER, orbitSignatureHeader } from "./signature"
  * contato nem download.
  */
 
-export type OrbitEventType = "signup" | "purchase" | "support_message" | "sample_download"
+export type OrbitEventType = "signup" | "purchase" | "support_message" | "sample_download" | "checkout_abandoned"
 
 export const MAX_TENTATIVAS = 12
 const ESPERA_MAXIMA_MIN = 6 * 60
@@ -59,16 +59,21 @@ function depoisDaResposta(tarefa: () => Promise<unknown>): void {
     }
 }
 
-/** Grava o evento na fila. Devolve o id, ou null se a integração está desligada ou falhou. */
+/**
+ * Grava o evento na fila. Devolve o id, ou null se a integração está desligada ou falhou.
+ * `id` fixo serve a eventos que não podem sair duas vezes para o mesmo fato
+ * (ver lib/checkout/checkout-abandonado.ts); sem ele, o banco gera um.
+ */
 export async function registrarEventoOrbit(
     type: OrbitEventType,
     data: Record<string, unknown>,
-    agora: Date = new Date()
+    agora: Date = new Date(),
+    id?: string
 ): Promise<string | null> {
     if (!getOrbitEnv().eventsEnabled) return null
     try {
         const linha = await prisma.orbitEvent.create({
-            data: { type, payload: { occurredAt: agora.toISOString(), data } as Prisma.InputJsonObject },
+            data: { id, type, payload: { occurredAt: agora.toISOString(), data } as Prisma.InputJsonObject },
             select: { id: true },
         })
         return linha.id

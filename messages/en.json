@@ -1626,6 +1626,8 @@
                 "sales": "{count, plural, one {# paid purchase since yesterday} other {# paid purchases since yesterday}}",
                 "salesTotal": "Total: {value}",
                 "failed": "{count, plural, one {# payment failed in the last {days} days} other {# payments failed in the last {days} days}}",
+                "abandoned": "{count, plural, one {# purchase started and not completed in the last {days} days} other {# purchases started and not completed in the last {days} days}}",
+                "abandonedNote": "Whoever tried to buy was sent to Orbit as a lead, with the attempt noted.",
                 "support": "{count, plural, one {# contact message from the last {days} days with no recorded reply} other {# contact messages from the last {days} days with no recorded reply}}",
                 "supportNote": "Only replies sent by the assistant count as answered; replies sent directly by email are not recorded.",
                 "searchDrop": "Google impressions dropped {percent}% last week",

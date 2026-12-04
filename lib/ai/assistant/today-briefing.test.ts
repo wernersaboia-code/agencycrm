@@ -10,11 +10,16 @@ const gscMock = vi.hoisted(() => vi.fn())
 const generateTextMock = vi.hoisted(() => vi.fn())
 const rateLimitMock = vi.hoisted(() => vi.fn())
 const aiConfiguredMock = vi.hoisted(() => vi.fn())
+const comprasMock = vi.hoisted(() => vi.fn())
 
 vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }))
 vi.mock("@/lib/analytics/google-search-console", () => ({ getGoogleSearchConsoleAnalytics: gscMock }))
 vi.mock("@/lib/ai/model", () => ({ getUtilityModel: () => "modelo", isAiConfigured: aiConfiguredMock }))
 vi.mock("./rate-limit", () => ({ checkAssistantRateLimit: rateLimitMock }))
+vi.mock("@/lib/checkout/checkout-abandonado", () => ({
+    ABANDONO_APOS_MS: 30 * 60 * 1000,
+    comprasNaoConcluidas: comprasMock,
+}))
 vi.mock("ai", async (original) => ({
     ...(await original<typeof import("ai")>()),
     generateText: generateTextMock,
@@ -56,6 +61,7 @@ function semSinais() {
     prismaMock.faqSubmission.findMany.mockResolvedValue([])
     prismaMock.auditLog.findMany.mockResolvedValue([])
     gscMock.mockResolvedValue({ status: "not_configured" })
+    comprasMock.mockResolvedValue([])
 }
 
 beforeEach(() => {
@@ -148,6 +154,33 @@ describe("collectTodaySignals", () => {
         const vendasCall = prismaMock.purchase.findMany.mock.calls.find((c) => c[0].where.status === "paid")
         expect(vendasCall?.[0].where.paidAt.gte.toISOString()).toBe("2026-12-02T03:00:00.000Z")
         expect(sinais[0].facts[0]).toContain("HoReCa Alemanha")
+    })
+
+    it("compra não concluída: pendentes de meia hora a 3 dias atrás, sem nome nem e-mail nos fatos", async () => {
+        comprasMock.mockResolvedValue([
+            {
+                id: "p1",
+                total: 49,
+                currency: "EUR",
+                provider: "stripe",
+                createdAt: new Date("2026-12-03T12:00:00Z"),
+                buyerEmail: "kai@beispiel.de",
+                buyerName: "Kai Beispiel",
+                user: { email: "kai@beispiel.de", name: "Kai Beispiel" },
+                items: [{ list: { name: "HoReCa Alemanha" } }],
+            },
+        ])
+        const [sinal] = await collectTodaySignals({ now: NOW, t, bcp47: "pt-BR" })
+        expect(sinal.kind).toBe("abandoned_checkout")
+        expect(sinal.severity).toBe(4)
+        expect(sinal.facts[0]).toContain("HoReCa Alemanha")
+        expect(sinal.facts.join(" ")).not.toContain("Kai")
+        expect(sinal.facts.join(" ")).not.toContain("beispiel")
+        expect(comprasMock).toHaveBeenCalledWith({
+            desde: new Date("2026-11-30T15:00:00.000Z"),
+            ate: new Date("2026-12-03T14:30:00.000Z"),
+            status: ["pending"],
+        })
     })
 
     it("suporte: só mensagens sem resposta registrada", async () => {

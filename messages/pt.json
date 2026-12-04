@@ -1626,6 +1626,8 @@
                 "sales": "{count, plural, one {# compra paga desde ontem} other {# compras pagas desde ontem}}",
                 "salesTotal": "Total: {value}",
                 "failed": "{count, plural, one {# pagamento falhou nos últimos {days} dias} other {# pagamentos falharam nos últimos {days} dias}}",
+                "abandoned": "{count, plural, one {# compra iniciada e não concluída nos últimos {days} dias} other {# compras iniciadas e não concluídas nos últimos {days} dias}}",
+                "abandonedNote": "Quem tentou comprar foi enviado ao Orbit como lead, com a tentativa anotada.",
                 "support": "{count, plural, one {# mensagem de contato dos últimos {days} dias sem resposta registrada} other {# mensagens de contato dos últimos {days} dias sem resposta registrada}}",
                 "supportNote": "Só aparecem como respondidas as respostas enviadas pelo assistente; as mandadas direto pelo e-mail não ficam registradas.",
                 "searchDrop": "Impressões no Google caíram {percent}% na última semana",

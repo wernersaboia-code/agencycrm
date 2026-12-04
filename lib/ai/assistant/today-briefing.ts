@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getGoogleSearchConsoleAnalytics } from "@/lib/analytics/google-search-console"
 import { getUtilityModel, isAiConfigured } from "@/lib/ai/model"
+import { ABANDONO_APOS_MS, comprasNaoConcluidas } from "@/lib/checkout/checkout-abandonado"
 import { checkAssistantRateLimit } from "./rate-limit"
 import { hojeEmSaoPaulo } from "./today"
 
@@ -37,7 +38,7 @@ export const FALLBACK_STALE_MS = 15 * 60 * 1000
 const SEARCH_DROP_RATIO = 0.7
 const SEARCH_MIN_IMPRESSIONS = 200
 
-export const TODAY_SIGNAL_KINDS = ["failed_payment", "support", "search_drop", "sales"] as const
+export const TODAY_SIGNAL_KINDS = ["failed_payment", "abandoned_checkout", "support", "search_drop", "sales"] as const
 export type TodaySignalKind = (typeof TODAY_SIGNAL_KINDS)[number]
 
 export type TodaySignal = {
@@ -191,6 +192,36 @@ async function failedPaymentsSignal(now: Date, t: Translate, bcp47: string): Pro
     }
 }
 
+/**
+ * Quem clicou em pagar e não terminou (compra pendente há mais de meia hora).
+ * As recusadas já têm o sinal acima. Nome e e-mail não entram nos fatos, que
+ * vão para a IA: a pessoa está no Orbit como lead e na tela de Vendas.
+ */
+async function abandonedCheckoutSignal(now: Date, t: Translate, bcp47: string): Promise<TodaySignal | null> {
+    const compras = await comprasNaoConcluidas({
+        desde: new Date(now.getTime() - RECENT_DAYS * DAY_MS),
+        ate: new Date(now.getTime() - ABANDONO_APOS_MS),
+        status: ["pending"],
+    })
+    if (compras.length === 0) return null
+    return {
+        id: "abandoned_checkout",
+        kind: "abandoned_checkout",
+        title: t("signals.abandoned", { count: compras.length, days: RECENT_DAYS }),
+        facts: [
+            ...compras
+                .slice(0, FACT_LIMIT)
+                .map(
+                    (compra) =>
+                        `${studyNames(compra.items)} — ${money(compra, bcp47)} (${compra.provider}, ${hojeEmSaoPaulo(compra.createdAt)})`
+                ),
+            t("signals.abandonedNote"),
+        ],
+        severity: 4,
+        url: "/super-admin/marketplace/purchases",
+    }
+}
+
 async function supportSignal(now: Date, t: Translate): Promise<TodaySignal | null> {
     const mensagens = await prisma.faqSubmission.findMany({
         where: { createdAt: { gte: new Date(now.getTime() - RECENT_DAYS * DAY_MS) } },
@@ -263,6 +294,7 @@ export async function collectTodaySignals(input: { now: Date; t: Translate; bcp4
     const { now, t, bcp47 } = input
     const fontes = await Promise.allSettled([
         failedPaymentsSignal(now, t, bcp47),
+        abandonedCheckoutSignal(now, t, bcp47),
         supportSignal(now, t),
         searchDropSignal(t, bcp47),
         salesSignal(now, t, bcp47),
