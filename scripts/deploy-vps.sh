@@ -23,6 +23,17 @@ if ! git diff --quiet HEAD -- . ':!deliverables' ':!scripts/padronizar-capas-est
     echo "aviso: há mudanças não commitadas; a imagem leva a árvore atual, não só $TAG"
 fi
 
+# Identificador do deploy para o Next (deploymentId). Cada deploy troca o
+# contêiner e apaga o JS do build anterior; uma aba aberta antes do deploy
+# misturava os dois builds e quebrava (Sentry, 04.12.2026: "useCart deve ser
+# usado dentro de CartProvider" com chunks que já davam 404). Com o
+# identificador, o Next percebe a troca e recarrega a página inteira. Árvore
+# suja ganha sufixo, para dois builds do mesmo commit não se passarem por um só.
+DEPLOYMENT_ID="$TAG"
+if ! git diff --quiet HEAD; then
+    DEPLOYMENT_ID="$TAG-$(date +%s)"
+fi
+
 echo "== build easyprospect-web:$TAG (linux/amd64)"
 # Teto de 40 min: em 30.11.2026 o motor do Docker caiu no meio do build e o
 # comando ficou esperando por 1h30 sem dar erro.
@@ -30,7 +41,7 @@ echo "== build easyprospect-web:$TAG (linux/amd64)"
 # Dockerfile e .github/workflows/deploy-vps.yml). Vazio, valem os padrões locais.
 # shellcheck disable=SC2086
 DOCKER_BUILDKIT=1 timeout 40m docker build --platform linux/amd64 \
-    --secret id=env,src="$ENV_FILE" ${DOCKER_BUILD_ARGS:-} \
+    --secret id=env,src="$ENV_FILE" --build-arg NEXT_DEPLOYMENT_ID="$DEPLOYMENT_ID" ${DOCKER_BUILD_ARGS:-} \
     -t "easyprospect-web:$TAG" -t easyprospect-web:latest .
 
 echo "== enviando imagem para $HOST"

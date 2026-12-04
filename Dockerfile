@@ -30,6 +30,11 @@ COPY . .
 ARG NEXT_BUILD_FLAGS=--webpack
 ARG NEXT_BUILD_CPUS=1
 ARG NODE_HEAP_MB=2560
+# Proteção contra versão misturada: com o identificador, uma aba aberta antes
+# do deploy recarrega a página em vez de juntar JS de dois builds (ver
+# scripts/deploy-vps.sh). Vazio, o Next se comporta como antes.
+ARG NEXT_DEPLOYMENT_ID=
+ENV NEXT_DEPLOYMENT_ID=${NEXT_DEPLOYMENT_ID}
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_OUTPUT_STANDALONE=1 \
     NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS} \
