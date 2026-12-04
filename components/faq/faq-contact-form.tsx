@@ -43,6 +43,16 @@ interface FaqContactFormProps {
 
 type Status = "idle" | "success" | "error" | "rate_limited"
 
+const VALORES_INICIAIS = {
+    name: "",
+    company: "",
+    email: "",
+    subject: "",
+    message: "",
+    consent: false,
+    website: "",
+}
+
 export function FaqContactForm({ locale, labels }: FaqContactFormProps) {
     const [status, setStatus] = useState<Status>("idle")
 
@@ -64,15 +74,7 @@ export function FaqContactForm({ locale, labels }: FaqContactFormProps) {
 
     const form = useForm<FormValues>({
         resolver: zodResolver(schema),
-        defaultValues: {
-            name: "",
-            company: "",
-            email: "",
-            subject: "",
-            message: "",
-            consent: false,
-            website: "",
-        },
+        defaultValues: VALORES_INICIAIS,
     })
 
     const { errors, isSubmitting } = form.formState
@@ -104,7 +106,11 @@ export function FaqContactForm({ locale, labels }: FaqContactFormProps) {
 
             if (result.success) {
                 setStatus("success")
-                form.reset()
+                // Com os valores explícitos o react-hook-form não dispara o
+                // reset nativo do <form>. Sem eles, a caixinha do Radix ouvia
+                // esse reset, chamava onCheckedChange(false) e o aviso de
+                // consentimento aparecia logo depois do envio bem-sucedido.
+                form.reset(VALORES_INICIAIS)
             } else if (result.error === "rate_limited") {
                 setStatus("rate_limited")
             } else {
