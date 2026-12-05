@@ -10,8 +10,9 @@ import { MARCA_EQUIPE, PAGINAS_DE_ENTRADA } from "@/lib/analytics/trafego-intern
  * navegador, num `data-before-send` do Umami: devolver `false` descarta a
  * visita antes do envio.
  *
- * `data-domains` restringe a contagem ao domínio de produção: o endereço de
- * teste da VPS (sslip.io) e o localhost não entram nos números.
+ * `data-domains` restringe a contagem ao domínio de produção: o localhost e
+ * qualquer outro endereço não entram nos números. Vale também para os eventos
+ * de funil (lib/analytics/eventos.ts), que passam pelo mesmo filtro.
  */
 export function UmamiAnalytics({ websiteId, somenteEntrada = false }: { websiteId: string; somenteEntrada?: boolean }) {
     const filtro = `window.epUmamiBeforeSend=function(t,p){try{if(localStorage.getItem(${JSON.stringify(MARCA_EQUIPE)})==="1")return false}catch(e){}${

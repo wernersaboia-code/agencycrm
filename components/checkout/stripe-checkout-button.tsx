@@ -9,6 +9,7 @@ import { CreditCard, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { getOptionalPublicStripePublishableKey } from "@/lib/env"
+import { registrarEvento } from "@/lib/analytics/eventos"
 
 interface StripeCheckoutButtonProps {
     items: Array<{ listId: string }>
@@ -38,6 +39,7 @@ export function StripeCheckoutButton({ items, currency }: StripeCheckoutButtonPr
 
     async function handleClick() {
         setIsLoading(true)
+        registrarEvento({ nome: "start-payment", dados: { provedor: "stripe", moeda: currency, itens: items.length } })
         try {
             const response = await fetch("/api/checkout/stripe/create-session", {
                 method: "POST",

@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { getOptionalPublicMercadoPagoPublicKey } from "@/lib/env"
 import { formatCurrency } from "@/lib/utils"
+import { registrarEvento } from "@/lib/analytics/eventos"
 
 interface MercadoPagoButtonProps {
     items: Array<{ listId: string }>
@@ -86,6 +87,7 @@ export function MercadoPagoButton({ items, currency }: MercadoPagoButtonProps) {
 
     async function handleClick() {
         setIsLoading(true)
+        registrarEvento({ nome: "start-payment", dados: { provedor: "mercadopago", moeda: currency, itens: items.length } })
         try {
             const response = await fetch("/api/checkout/mercadopago/create-preference", {
                 method: "POST",

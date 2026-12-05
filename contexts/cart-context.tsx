@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { useTranslations } from "next-intl"
 import { resolveCartPrices, type RepricedCart } from "@/actions/cart-prices"
 import { readCurrencyCookie } from "@/lib/currency/client"
+import { registrarEvento } from "@/lib/analytics/eventos"
 
 export interface CartItem {
     id: string
@@ -167,6 +168,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         // vale a pena quando algo de fato entrou — re-adicionar um item já
         // presente não muda a composição de moedas do carrinho.
         if (wasAdded) {
+            registrarEvento({ nome: "add-to-cart", dados: { estudo: item.slug, moeda: item.currency } })
             setIsOpen(true)
             void reconcileToActiveCurrency()
         }
