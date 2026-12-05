@@ -3,6 +3,7 @@ import "server-only"
 import { Pool } from "pg"
 import { unstable_cache } from "next/cache"
 import { agruparPorEstudo, paginasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
+import { REGEX_CHECKOUT, REGEX_FICHA } from "@/lib/analytics/funil"
 import type {
     VercelAnalyticsFilters,
     VercelAnalyticsRow,
@@ -309,6 +310,53 @@ const getCachedUmamiWebAnalytics = unstable_cache(
     ["umami-web-analytics-v1"],
     { revalidate: 60 }
 )
+
+export type UmamiFunil =
+    | { status: "ready"; studyViews: number; addToCart: number; checkout: number; startPayment: number }
+    | { status: "not_configured" | "error" }
+
+/**
+ * As quatro etapas do funil que vêm do Umami (ver lib/analytics/funil.ts), em
+ * visitantes distintos nos últimos `days` dias. Só o período vale aqui: os
+ * filtros de página, país etc. da tela não se aplicam ao funil.
+ */
+const getCachedUmamiFunil = unstable_cache(
+    async (days: number): Promise<UmamiFunil> => {
+        const url = process.env.UMAMI_DATABASE_URL
+        if (!url) return { status: "not_configured" }
+        const ate = new Date()
+        const desde = new Date(ate.getTime() - days * 24 * 60 * 60 * 1000)
+        try {
+            const { rows } = await getPool(url).query<Record<string, string>>(
+                `SELECT
+                    count(DISTINCT session_id) FILTER (WHERE event_type = 1 AND url_path ~ $3) AS fichas,
+                    count(DISTINCT session_id) FILTER (WHERE event_type = 2 AND url_path !~ $4) AS carrinho,
+                    count(DISTINCT session_id) FILTER (WHERE event_type = 1 AND url_path ~ $4) AS checkout,
+                    count(DISTINCT session_id) FILTER (WHERE event_type = 2 AND url_path ~ $4) AS pagamento
+                 FROM ep_website_event
+                 WHERE created_at >= $1 AND created_at < $2`,
+                [desde, ate, REGEX_FICHA, REGEX_CHECKOUT]
+            )
+            const linha = rows[0] ?? {}
+            return {
+                status: "ready",
+                studyViews: Number(linha.fichas ?? 0),
+                addToCart: Number(linha.carrinho ?? 0),
+                checkout: Number(linha.checkout ?? 0),
+                startPayment: Number(linha.pagamento ?? 0),
+            }
+        } catch (error) {
+            console.error("[umami-analytics] Falha ao consultar o funil:", error)
+            return { status: "error" }
+        }
+    },
+    ["umami-funil-v1"],
+    { revalidate: 60 }
+)
+
+export async function getUmamiFunil(days: number): Promise<UmamiFunil> {
+    return getCachedUmamiFunil(days)
+}
 
 export async function getUmamiWebAnalytics(filters: VercelAnalyticsFilters = { days: 30 }, janela?: UmamiWindow) {
     return janela ? getCachedUmamiWebAnalytics(filters, janela) : getCachedUmamiWebAnalytics(filters)

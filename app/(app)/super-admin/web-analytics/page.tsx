@@ -7,7 +7,10 @@ import { CountryAnalytics } from "@/components/admin/country-analytics"
 import { AnalyticsRanking, AnalyticsTabbedRanking } from "@/components/admin/analytics-ranking"
 import { getAdminLocale, getAdminTranslations } from "@/lib/i18n/admin-locale"
 import { getVercelWebAnalytics, type VercelAnalyticsFilters } from "@/lib/analytics/vercel-web-analytics"
-import { getUmamiWebAnalytics } from "@/lib/analytics/umami-web-analytics"
+import { getUmamiFunil, getUmamiWebAnalytics } from "@/lib/analytics/umami-web-analytics"
+import { montarFunil } from "@/lib/analytics/funil"
+import { FunilDeCompra } from "@/components/admin/funil-de-compra"
+import { htmlLangFor } from "@/lib/i18n/locales"
 import type { VisitasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
 import { prisma } from "@/lib/prisma"
 
@@ -44,7 +47,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
         referrer: selected(params.referrer),
         study: selected(params.study),
     }
-    const [data, locale, t, estudos] = await Promise.all([
+    const [data, locale, t, estudos, funil] = await Promise.all([
         usaUmami() ? getUmamiWebAnalytics(filters) : getVercelWebAnalytics(filters),
         getAdminLocale(),
         getAdminTranslations("admin.analytics"),
@@ -55,6 +58,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
             select: { slug: true, name: true },
             orderBy: { name: "asc" },
         }),
+        usaUmami() ? carregarFunil(days) : null,
     ])
     const nomeDoEstudo = new Map(estudos.map((estudo) => [estudo.slug, estudo.name]))
     const linhasDeEstudo = data.studies.map((estudo) => linhaDeEstudo(estudo, nomeDoEstudo))
@@ -103,6 +107,22 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
                         </>
                     )}
                     <p className="text-sm text-muted-foreground">{t("teamExcluded")}</p>
+                    {funil && (
+                        <FunilDeCompra
+                            titulo={t("funnelTitle")}
+                            etapas={funil}
+                            rotulos={{
+                                studyViews: t("funnelStudyViews"),
+                                addToCart: t("funnelAddToCart"),
+                                checkout: t("funnelCheckout"),
+                                startPayment: t("funnelStartPayment"),
+                                paid: t("funnelPaid"),
+                            }}
+                            daAnterior={(percent) => t("funnelFromPrevious", { percent })}
+                            notas={[t("funnelNote"), t("funnelSince")]}
+                            bcp47={htmlLangFor(locale)}
+                        />
+                    )}
                     <Card><CardHeader><CardTitle>{days === 1 ? t("trafficLast24Hours") : t("trafficEvolution")}</CardTitle></CardHeader><CardContent><VercelAnalyticsChart data={data.daily} /></CardContent></Card>
                     <AnalyticsRanking title={t("topStudies")} rows={linhasDeEstudo} total={linhasDeEstudo.reduce((soma, linha) => soma + linha.pageviews, 0)} base="pageviews" labels={{ ...rankingLabels(t, "topStudies", linhasDeEstudo.length), dialogDescription: t("topStudiesDesc") }} emptyLabel={t("noStudyVisits")} />
                     <div className="grid gap-6 xl:grid-cols-2"><AnalyticsRanking title={t("topPagesVercel")} rows={data.allPages} total={data.visitors} labels={rankingLabels(t, "topPagesVercel", data.allPages.length)} /><CountryAnalytics rows={data.allCountries} total={data.visitors} locale={locale} labels={{ title: t("countries"), viewAll: t("viewAllCountries", { count: data.allCountries.length }), dialogTitle: t("allCountries"), dialogDescription: t("allCountriesDesc") }} /></div>
@@ -111,6 +131,20 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
             )}
         </div>
     )
+}
+
+/**
+ * Funil de compra (lib/analytics/funil.ts): quatro etapas do Umami e as compras
+ * pagas do banco, no mesmo período. Sem o Umami respondendo, o cartão some.
+ */
+async function carregarFunil(days: number) {
+    const desde = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+    const [umami, pagas] = await Promise.all([
+        getUmamiFunil(days),
+        prisma.purchase.count({ where: { status: "paid", isTest: false, paidAt: { gte: desde } } }),
+    ])
+    if (umami.status !== "ready") return null
+    return montarFunil({ ...umami, paid: pagas })
 }
 
 function FilterSelect({ name, label, value, allLabel, options }: { name: string; label: string; value?: string; allLabel: string; options: { value: string; label: string }[] }) {
