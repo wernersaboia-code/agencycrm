@@ -1,6 +1,6 @@
 # Saída do Supabase: banco, login e arquivos na VPS
 
-Data: 2026-12-07. **Status: aguardando aprovação do Werner.**
+Data: 2026-12-07. **Status: aprovado pelo Werner em 07.12.2026.**
 
 ## Por que
 
