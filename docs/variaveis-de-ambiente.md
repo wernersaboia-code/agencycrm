@@ -3,11 +3,13 @@
 Lista das variáveis que o Easy Prospect usa, o que cada uma faz e onde obter o valor.
 
 **Este arquivo não contém valores.** Tudo que casa com `.env*` está no `.gitignore`
-(linha 34) e nunca deve ser versionado — **o repositório é público**. Credencial vive em
-dois lugares e só neles: no `.env.local` da sua máquina, e no painel da Vercel.
+(linha 34) e nunca deve ser versionado. Desde 2026-11-30 a produção roda na VPS e lê
+`.env.production.vps`, não o painel da Vercel: onde este arquivo disser "na Vercel", leia
+"em `.env.production.vps` e no segredo `ENV_PRODUCTION`". Ver
+[`infraestrutura.md`](infraestrutura.md).
 
-> **Variável nova só passa a valer no build seguinte.** Depois de cadastrar na Vercel,
-> force um **Redeploy** — salvar não basta.
+> **Variável nova só passa a valer no build seguinte.** Depois de atualizar o
+> segredo `ENV_PRODUCTION`, rode um novo deploy — salvar não basta.
 
 Para conferir o que está configurado em produção sem expor valor nenhum, use o painel
 **Super admin → Configurações**: ele lista cada variável com um status de "configurado"
@@ -108,10 +110,9 @@ são lidas por nada e podem ser removidas da Vercel.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública, vai no bundle do navegador |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secreta.** Ignora RLS — nunca exponha no cliente |
 
-Migrations são aplicadas **pelo deploy**: `vercel.json` tem
-`prisma generate && prisma migrate deploy && next build`. Nunca aplique migração por SQL
-cru — quebraria o registro em `_prisma_migrations` e o build seguinte falharia tentando
-recriar o que já existe.
+**O deploy da VPS não aplica migrations.** Aplique à mão antes do push e registre com
+`prisma migrate resolve --applied`; o passo a passo está em
+[`infraestrutura.md`](infraestrutura.md#deploy).
 
 ## E-mail
 
@@ -200,5 +201,6 @@ propósito, para não estourar a cota.
 
 1. **Rotacione primeiro**, no painel do provedor. Remover do git não invalida uma chave
    que já foi lida.
-2. Atualize no `.env.local` e na Vercel, e faça o redeploy.
+2. Atualize no `.env`/`.env.local`, no `.env.production.vps` e no segredo
+   `ENV_PRODUCTION`, e faça um novo deploy.
 3. Só então limpe o histórico, se ela chegou a ser commitada.
