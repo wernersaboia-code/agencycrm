@@ -2,18 +2,17 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import type { LeadList, Prisma } from "@prisma/client"
+import type { Prisma } from "@prisma/client"
 import { getActiveCurrency } from "@/lib/currency/server"
 import { pickPrice, resolveListPrices } from "@/lib/marketplace/list-prices"
 import { DEFAULT_CURRENCY } from "@/lib/currency"
-import { CAMPOS_SO_DO_ADMIN } from "@/lib/marketplace/campos-do-admin"
+import { CAMPOS_DO_CARTAO, type ListaDoCartao } from "@/lib/marketplace/campos-do-cartao"
+import { getContagemDosFiltros } from "@/lib/marketplace/contagem-filtros"
 import { lerOrdenacao, ordenaPorNome, ordenarPorNome } from "@/lib/marketplace/ordenacao-catalogo"
 import { getSetores } from "@/lib/marketplace/setores-servidor"
 import { mapaDeNomes } from "@/lib/marketplace/setores"
 import { excecoesDoIdioma, nomeDePais } from "@/lib/i18n/nome-de-pais"
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales"
-
-type ListaPublica = Omit<LeadList, keyof typeof CAMPOS_SO_DO_ADMIN>
 
 /**
  * O card recebe o preço JÁ resolvido: `price` e `currency` passam a significar
@@ -24,7 +23,7 @@ type ListaPublica = Omit<LeadList, keyof typeof CAMPOS_SO_DO_ADMIN>
  * preço resolvido só num dos dois lugares é pior que preço nenhum: a home
  * anunciaria um valor e a página da lista mostraria outro.
  */
-async function comPrecoDoVisitante(lists: ListaPublica[]) {
+async function comPrecoDoVisitante(lists: ListaDoCartao[]) {
     const currency = await getActiveCurrency()
     const prices = await resolveListPrices(prisma, lists.map((l) => l.id), currency)
 
@@ -54,7 +53,7 @@ export async function getFeaturedLists(limite = 4) {
         where: { isActive: true, isFeatured: true },
         orderBy: { updatedAt: "desc" },
         take: limite,
-        omit: CAMPOS_SO_DO_ADMIN,
+        select: CAMPOS_DO_CARTAO,
     })
 
     return comTodosOsPrecos(lists)
@@ -70,7 +69,7 @@ export async function getFeaturedLists(limite = 4) {
  * 30.11.2026. O HTML pré-renderizado sai em euro, que é o que qualquer
  * visitante sem cookie já via.
  */
-async function comTodosOsPrecos(lists: ListaPublica[]) {
+async function comTodosOsPrecos(lists: ListaDoCartao[]) {
     const rows = await prisma.leadListPrice.findMany({
         where: { listId: { in: lists.map((l) => l.id) } },
         select: { listId: true, currency: true, amount: true },
@@ -163,7 +162,7 @@ export async function getMarketplaceLists(params: GetListsParams = {}) {
                           : [{ isFeatured: "desc" }, { createdAt: "desc" }, { id: "asc" }],
                   skip,
                   take: limit,
-                  omit: CAMPOS_SO_DO_ADMIN,
+                  select: CAMPOS_DO_CARTAO,
               }),
               prisma.leadList.count({ where }),
           ])
@@ -191,7 +190,7 @@ async function paginaOrdenadaPorNome(
     locale: string,
     skip: number,
     limit: number
-): Promise<[ListaPublica[], number]> {
+): Promise<[ListaDoCartao[], number]> {
     const [todos, setores] = await Promise.all([
         prisma.leadList.findMany({
             where,
@@ -215,40 +214,14 @@ async function paginaOrdenadaPorNome(
     const idsDaPagina = ordenados.slice(skip, skip + limit).map((item) => item.id)
     const linhas = await prisma.leadList.findMany({
         where: { id: { in: idsDaPagina } },
-        omit: CAMPOS_SO_DO_ADMIN,
+        select: CAMPOS_DO_CARTAO,
     })
     const porId = new Map(linhas.map((linha) => [linha.id, linha]))
 
     return [idsDaPagina.flatMap((id) => porId.get(id) ?? []), todos.length]
 }
 
-// Action para obter contadores de filtros (sidebar)
+// Contadores da lateral do catálogo
 export async function getFilterCounts() {
-    const lists = await prisma.leadList.findMany({
-        where: { isActive: true },
-        select: {
-            countries: true,
-            industries: true,
-            language: true,
-        },
-    })
-
-    // Contar ocorrências de países
-    const countryCounts: Record<string, number> = {}
-    const industryCounts: Record<string, number> = {}
-    const languageCounts: Record<string, number> = {}
-
-    lists.forEach((list) => {
-        list.countries.forEach((country) => {
-            countryCounts[country] = (countryCounts[country] || 0) + 1
-        })
-        list.industries.forEach((industry) => {
-            industryCounts[industry] = (industryCounts[industry] || 0) + 1
-        })
-        if (list.language) {
-            languageCounts[list.language] = (languageCounts[list.language] || 0) + 1
-        }
-    })
-
-    return { countryCounts, industryCounts, languageCounts }
+    return getContagemDosFiltros()
 }

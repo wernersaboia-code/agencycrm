@@ -46,10 +46,7 @@ export interface MarketplaceListCardData {
      * catálogo, dinâmico, ainda manda o preço já resolvido no servidor.
      */
     precos?: { currency: string; amount: number }[]
-    isActive: boolean
     isFeatured: boolean
-    previewData: unknown
-    createdAt: Date
     updatedAt: Date
 }
 

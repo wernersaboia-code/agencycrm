@@ -13,6 +13,17 @@ export default function robots() {
                     "/api/",
                     "/my-purchases",
                     "/*/my-purchases",
+                    // Catálogo filtrado ou reordenado: são recortes que já
+                    // canonizam para /catalog, e os robôs percorriam as
+                    // combinações ~2.000 vezes por dia, cada uma lendo o banco
+                    // (cota de egress do Supabase, 12.2026). `?page=N` sem
+                    // filtro continua liberado: é por ele que o buscador chega
+                    // aos estudos da página 2 em diante.
+                    "/*catalog?*countries=",
+                    "/*catalog?*industries=",
+                    "/*catalog?*languages=",
+                    "/*catalog?*search=",
+                    "/*catalog?*sort=",
                 ],
             },
         ],

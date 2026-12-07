@@ -2,7 +2,8 @@
 
 /**
  * Colunas de `LeadList` que só o admin pode ver. Toda consulta que alimenta
- * página pública passa isto em `omit`.
+ * página pública passa isto em `omit`, ou usa uma lista fechada de colunas
+ * (`CAMPOS_DO_CARTAO`).
  *
  * Não basta não exibir: o catálogo e a vitrine da home entregam a lista INTEIRA
  * a componentes de cliente (`...list`), e tudo que entra nessa entrega fica

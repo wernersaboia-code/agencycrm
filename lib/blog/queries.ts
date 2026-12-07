@@ -2,7 +2,6 @@
 
 import { prisma } from "@/lib/prisma"
 import type { BlogLocale } from "./locales"
-import { minutosDeLeitura } from "./tempo-leitura"
 
 export function publishedWhere(now: Date = new Date()) {
     return { status: "PUBLISHED" as const, publishedAt: { lte: now } }
@@ -73,7 +72,11 @@ export async function getPublishedPostsForLocale(
             skip: (page - 1) * pageSize,
             take: pageSize,
             include: {
-                translations: { where: { locale } },
+                // Só o que o cartão mostra: `contentHtml` é o artigo inteiro.
+                translations: {
+                    where: { locale },
+                    select: { slug: true, title: true, subtitle: true, excerpt: true },
+                },
                 category: { include: { translations: { where: { locale } } } },
             },
         }),
@@ -168,13 +171,15 @@ export async function getRelatedPosts(
     })
 }
 
+// Sem `contentHtml`: três artigos inteiros por visita à home foram a maior fatia
+// do egress que estourou a cota do Supabase (12.2026).
 export async function getLatestPostsForTeaser(locale: BlogLocale, limit = 3) {
     const rows = await prisma.blogPost.findMany({
         where: { ...publishedWhere(), translations: { some: { locale } } },
         orderBy: { publishedAt: "desc" },
         take: limit,
         include: {
-            translations: { where: { locale } },
+            translations: { where: { locale }, select: { slug: true, title: true, excerpt: true } },
             category: { include: { translations: { where: { locale } } } },
         },
     })
@@ -185,9 +190,6 @@ export async function getLatestPostsForTeaser(locale: BlogLocale, limit = 3) {
         excerpt: p.translations[0]?.excerpt ?? "",
         coverImageUrl: p.coverImageUrl,
         categoryName: p.category?.translations[0]?.name ?? null,
-        // O cálculo mora aqui, e não no card: `contentHtml` é `@db.Text` e não
-        // pode atravessar a fronteira do componente só para virar um número.
-        minutosLeitura: minutosDeLeitura(p.translations[0]?.contentHtml ?? ""),
     }))
 }
 
