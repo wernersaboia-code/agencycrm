@@ -6,6 +6,12 @@ import createNextIntlPlugin from 'next-intl/plugin'
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
+// Imagens públicas do storage (capas do blog). O endereço acompanha a variável:
+// com o storage na VPS ele é o próprio domínio do site, não mais supabase.co.
+const storagePublico = process.env.NEXT_PUBLIC_SUPABASE_URL
+    ? [new URL('/storage/v1/object/public/**', process.env.NEXT_PUBLIC_SUPABASE_URL)]
+    : []
+
 const nextConfig: NextConfig = {
     // Build para contêiner (Dockerfile, VPS): o `standalone` copia só os
     // arquivos que o servidor usa, e a imagem fica com uma fração do
@@ -24,6 +30,7 @@ const nextConfig: NextConfig = {
     // Configuração para imagens externas
     images: {
         remotePatterns: [
+            ...storagePublico,
             {
                 protocol: 'https',
                 hostname: '**.supabase.co',

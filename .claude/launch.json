@@ -20,6 +20,12 @@
       "runtimeArgs": ["/c", "set PATH=C:\\Program Files\\nodejs;%PATH% && npx next start"],
       "port": 3020,
       "autoPort": true
+    },
+    {
+      "name": "site-dados-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["deploy/vps/dados/site-local.mjs", "C:/Users/werne/Backups/easyprospect-teste-local/dados.env"],
+      "port": 3000
     }
   ]
 }

@@ -15,6 +15,9 @@ services:
 
   mailpit:
     image: public.ecr.aws/supabase/mailpit:v1.30.2
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
     ports:
       - "127.0.0.1:8425:8025"
       - "127.0.0.1:8426:1025"
