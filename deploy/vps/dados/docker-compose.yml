@@ -85,6 +85,8 @@ services:
       GOTRUE_MAILER_AUTOCONFIRM: "false"
       # O texto do e-mail de cadastro promete 24 h (emails.signup.expires).
       GOTRUE_MAILER_OTP_EXP: 86400
+      # Com 24 h de validade, 6 dígitos (o padrão) dariam para adivinhar.
+      GOTRUE_MAILER_OTP_LENGTH: 10
       GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
@@ -95,7 +97,9 @@ services:
       GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
       # O Caddy sobrescreve este cabeçalho; o visitante não consegue forjá-lo.
       GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
-      GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
+      # Só a recuperação de senha sai por aqui, na mesma conta SMTP dos
+      # comprovantes: teto baixo, por hora.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 5
       GOTRUE_SMTP_HOST: ${SMTP_HOST:?}
       GOTRUE_SMTP_PORT: ${SMTP_PORT:?}
       GOTRUE_SMTP_USER: ${SMTP_USER:-}

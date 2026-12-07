@@ -80,11 +80,12 @@
 
 **Files:** Create `deploy/vps/dados/backup.sh`
 
+- [ ] Antes do dia 11, com o ok do Werner: push no `main`. Sem isso a opção `ensaio` não aparece no GitHub.
 - [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner. Medido em 07.12: 2.056 MB disponíveis e 18 GB livres (passa); repetir no dia, porque 822 MB já estão em swap.
 - [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados lá, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
-- [ ] De fora: `/auth/v1/health` 200 e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
+- [ ] De fora: `verificar.mjs` sem falha e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
 - [ ] De dentro do contêiner `easyprospect-web-1`: `https://www.easyprospect.com.br/auth/v1/health` responde 200 (o servidor do site chama o próprio domínio). O usuário `deploy` pode abrir túnel para 55432.
-- [ ] Ensaio completo da importação com o backup de 07.12 (no computador levou 40 s); anotar o tempo.
+- [ ] Ensaio completo da importação com o backup de 07.12 (no computador levou 40 s); anotar o tempo e olhar a memória do `storage` (limite de 256 MB, 187 em uso leve). O túnel usa outra porta local (`--porta 55433`): a 55432 é do banco de teste do computador. Se falhar no meio: `docker compose down -v`, `up -d --wait` e importar de novo.
 - [ ] Com os dados do ensaio no ar: Werner cria o segredo `ENV_PRODUCTION_NOVO` e roda o workflow "Deploy VPS" com `ensaio` marcado. Monta a imagem pelo túnel e não publica. Só depois zerar os dados (`docker compose down -v`).
 - [ ] `backup.sh`: `pg_dump` a cada 6 h (14 dias guardados), arquivos 1x por dia, cópia no R2 existente. Restaurar um deles num banco descartável.
 
@@ -93,9 +94,10 @@
 **Files:** Create `deploy/vps/dados/Caddyfile.manutencao`
 
 - [ ] **Barreira:** Tasks 1 a 5 concluídas e "pode trocar" do Werner no dia.
-- [ ] Manutenção no Caddy: `GET` de páginas públicas continua; qualquer outro método, `/api/*` (menos `/api/health`), `/super-admin*`, `/my-purchases*` e telas de login recebem 503 com `Retry-After`. Pausar os crons. Conferir que um POST no webhook da Stripe devolve 503.
-- [ ] Backup novo do Supabase, importação e conferência.
-- [ ] Werner atualiza `.env.production.vps` e o segredo `ENV_PRODUCTION`; push no `main`.
+- [ ] Guardar a volta, com nomes que um segundo deploy não apaga: na VPS, cópias `.env.production.supabase` e `docker-compose.supabase.yml`, e a imagem atual com a tag `easyprospect-volta:supabase` (o deploy só limpa `easyprospect-web`). Ensaiar no dia 11 o comando de volta e anotá-lo aqui.
+- [ ] Manutenção no Caddy, ensaiada no dia 11: `/auth/v1/*` e `/storage/v1/*` ficam livres (a importação, o build e o teste usam), e quem tiver o cookie secreto da manutenção passa por tudo. Para os demais, `GET` de páginas públicas continua; qualquer outro método, `/api/*` (menos `/api/health`), `/super-admin*`, `/my-purchases*` e telas de login recebem 503 com `Retry-After`. Pausar os crons. Conferir que um POST no webhook da Stripe devolve 503.
+- [ ] Backup novo do Supabase (`exportar.mjs`), importação e conferência.
+- [ ] Werner atualiza `.env.production.vps` e o segredo `ENV_PRODUCTION`; push no `main` com a ponta **sem** `[skip ci]`, senão nada publica.
 - [ ] Antes de reabrir: entrar, abrir o catálogo e baixar um PDF. Falhou e não se resolve em 30 min: voltar com imagem e variáveis anteriores.
 - [ ] Tirar a manutenção, religar os crons e conferir no painel da Stripe e do Mercado Pago os avisos reenviados.
 
@@ -105,4 +107,5 @@
 
 - [ ] Conferir memória, erros no Sentry e o backup da noite, inclusive a cópia fora da VPS.
 - [ ] Documentar: onde está cada coisa, como restaurar, como o ambiente local acessa o banco e como aplicar migration.
+- [ ] Deixar anotado como trocar a senha de um cliente com a service role: não há mais painel, e o site não tem `/reset-password`.
 - [ ] Não apagar o projeto do Supabase antes de janeiro.

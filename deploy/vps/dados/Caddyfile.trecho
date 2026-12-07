@@ -1,10 +1,21 @@
 # Entra no bloco de www.easyprospect.com.br, antes do proxy do site.
-# Só os caminhos que o site usa; o resto do storage-api (S3, upload
-# retomável, vetores) responde 404.
-handle_path /auth/v1/* {
+# Só passam os caminhos que o site usa. Cadastro, código por e-mail e reenvio
+# ficam fechados: o site cadastra pelo servidor, e abertos eles deixariam
+# qualquer um mandar e-mail pela nossa conta SMTP.
+@login path /auth/v1/token /auth/v1/user /auth/v1/logout /auth/v1/verify /auth/v1/recover /auth/v1/health /auth/v1/admin/*
+handle @login {
+	uri strip_prefix /auth/v1
 	reverse_proxy easyprospect-dados-auth-1:9999 {
 		header_up X-Real-IP {remote_host}
 	}
+}
+
+# Arquivo público agora sai do domínio do site: o navegador não pode executá-lo
+# como página. Só aqui; nos PDFs assinados o sandbox quebraria o leitor.
+@publicos path /storage/v1/object/public/*
+header @publicos {
+	X-Content-Type-Options nosniff
+	Content-Security-Policy "sandbox; default-src 'none'"
 }
 
 @arquivos path /storage/v1/object/* /storage/v1/bucket /storage/v1/bucket/* /storage/v1/status
@@ -13,6 +24,7 @@ handle @arquivos {
 	reverse_proxy easyprospect-dados-storage-1:5000
 }
 
-handle /storage/v1/* {
+@fechados path /auth/v1/* /storage/v1/*
+handle @fechados {
 	respond 404
 }
