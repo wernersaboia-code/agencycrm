@@ -80,7 +80,7 @@
 
 **Files:** Create `deploy/vps/dados/backup.sh`
 
-- [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner.
+- [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner. Medido em 07.12: 2.056 MB disponíveis e 18 GB livres (passa); repetir no dia, porque 822 MB já estão em swap.
 - [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados lá, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
 - [ ] De fora: `/auth/v1/health` 200 e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
 - [ ] Ensaio completo da importação com o backup de 07.12; anotar o tempo; zerar depois.
