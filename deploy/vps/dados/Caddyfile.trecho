@@ -1,0 +1,18 @@
+# Entra no bloco de www.easyprospect.com.br, antes do proxy do site.
+# Só os caminhos que o site usa; o resto do storage-api (S3, upload
+# retomável, vetores) responde 404.
+handle_path /auth/v1/* {
+	reverse_proxy easyprospect-dados-auth-1:9999 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+@arquivos path /storage/v1/object/* /storage/v1/bucket /storage/v1/bucket/* /storage/v1/status
+handle @arquivos {
+	uri strip_prefix /storage/v1
+	reverse_proxy easyprospect-dados-storage-1:5000
+}
+
+handle /storage/v1/* {
+	respond 404
+}

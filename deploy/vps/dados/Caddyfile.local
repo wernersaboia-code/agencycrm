@@ -1,0 +1,7 @@
+:8400 {
+	import Caddyfile.trecho
+
+	handle {
+		reverse_proxy host.docker.internal:3000
+	}
+}

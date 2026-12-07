@@ -1,0 +1,158 @@
+# Banco, login e arquivos da Easy Prospect na VPS (/home/deploy/easyprospect-dados).
+# Substitui o Supabase desde a troca de 12.12.2026 (docs/superpowers/specs/
+# 2026-12-07-saida-do-supabase-design.md).
+#
+# Compose separado do site: um deploy do site não reinicia o banco. O Caddy
+# central já está na rede `easyprospect_default` e entrega /auth/v1 e
+# /storage/v1 (Caddyfile.trecho). O banco fica fora dela: só o site, o login e
+# os arquivos o alcançam. A porta 55432 atende só a própria máquina (túnel SSH
+# do build, das migrations e do ambiente local).
+#
+# Segredos em `.env`, gerado por gerar-env.mjs.
+
+name: easyprospect-dados
+
+x-comum: &comum
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  db:
+    <<: *comum
+    image: postgres:17.12-alpine
+    # Memória pensada para o limite de 256 MB; a base inteira tem dezenas de MB.
+    command: >
+      postgres -c shared_buffers=64MB -c effective_cache_size=160MB
+      -c work_mem=4MB -c maintenance_work_mem=32MB -c max_connections=60
+    environment:
+      POSTGRES_DB: easyprospect
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?}
+      STORAGE_DB_PASSWORD: ${STORAGE_DB_PASSWORD:?}
+      # ICU en-US como era no Supabase: com a ordenação padrão do Alpine,
+      # acentos e maiúsculas mudariam a ordem do catálogo.
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=en-US --encoding=UTF8
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:55432:5432"
+    networks: [dados]
+    shm_size: 64m
+    mem_limit: 256m
+    cpus: 1
+    stop_grace_period: 60s
+    healthcheck:
+      # -h 127.0.0.1: durante o init.sql o Postgres só atende pelo socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "easyprospect"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  auth:
+    <<: *comum
+    image: supabase/gotrue:v2.199.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SITE_URL:?}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_DB_PASSWORD:?}@easyprospect-dados-db-1:5432/easyprospect
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 5
+      GOTRUE_SITE_URL: ${SITE_URL:?}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/auth/callback**,${SITE_URL}/auth/confirm**,${SITE_URL}/reset-password**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?}
+      GOTRUE_JWT_ISSUER: ${SITE_URL}/auth/v1
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      # Cadastro chamado direto na API continua exigindo o e-mail confirmado.
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      # O texto do e-mail de cadastro promete 24 h (emails.signup.expires).
+      GOTRUE_MAILER_OTP_EXP: 86400
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_PASSWORD_REQUIRED_CHARACTERS: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+      # O Caddy sobrescreve este cabeçalho; o visitante não consegue forjá-lo.
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:?}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:?}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM_EMAIL:?}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_FROM_NAME:-Easy Prospect}
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+    networks: [dados, site]
+    mem_limit: 96m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:9999/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  storage:
+    <<: *comum
+    image: supabase/storage-api:v1.98.7
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ANON_KEY: ${ANON_KEY:?}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?}
+      AUTH_JWT_SECRET: ${JWT_SECRET:?}
+      DATABASE_URL: postgres://supabase_storage_admin:${STORAGE_DB_PASSWORD:?}@easyprospect-dados-db-1:5432/easyprospect
+      DATABASE_MAX_CONNECTIONS: 10
+      STORAGE_PUBLIC_URL: ${SITE_URL}
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: easyprospect
+      TENANT_ID: easyprospect
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+      NODE_OPTIONS: --max-old-space-size=160
+    volumes:
+      - arquivos:/var/lib/storage
+    networks: [dados, site]
+    mem_limit: 256m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 40s
+
+volumes:
+  banco:
+  arquivos:
+
+networks:
+  dados:
+    name: easyprospect_dados
+  site:
+    external: true
+    name: easyprospect_default

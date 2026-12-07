@@ -1,0 +1,21 @@
+# Só para testar no computador: Caddy na frente (login, arquivos e site no
+# mesmo endereço, como em produção) e Mailpit recebendo os e-mails.
+#
+#   docker network create easyprospect_default
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml --env-file <env> up -d
+services:
+  caddy:
+    image: caddy:2-alpine
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.trecho:/etc/caddy/Caddyfile.trecho:ro
+    ports:
+      - "127.0.0.1:8400:8400"
+    networks: [site]
+
+  mailpit:
+    image: public.ecr.aws/supabase/mailpit:v1.30.2
+    ports:
+      - "127.0.0.1:8425:8025"
+      - "127.0.0.1:8426:1025"
+    networks: [site]
