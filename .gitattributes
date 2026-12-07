@@ -9,3 +9,6 @@ prisma/migrations/**/*.sql text eol=lf
 
 # Estudos publicados como PDF devem permanecer binários no Git.
 deliverables/market-studies/*.pdf binary
+
+# Vão para a VPS por scp a partir do Windows: SQL e Caddyfile sempre com LF.
+deploy/vps/** text eol=lf
