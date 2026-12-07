@@ -31,6 +31,7 @@ foi corrigida (dd9288e), mas o uso acumulado só zera em 21.12.
 
 - VPS com 2 vCPU e 3,7 GB de RAM, dividida. Estimativa: 350 MB a mais. **Se não houver
   ao menos 700 MB disponíveis, a instalação não começa** e este desenho é revisto.
+  Medido no computador em 07.12, com uso leve: banco 26 MB, login 37 MB, arquivos 187 MB.
 - A imagem do site é montada no GitHub Actions, e o build lê o banco.
 - `NEXT_PUBLIC_*` fica gravado no build: trocar de endereço exige deploy.
 

@@ -12,6 +12,7 @@
 # Segredos (Settings → Secrets and variables → Actions):
 #   VPS_SSH_KEY      chave privada de ~/.ssh/easyprospect_deploy_ci
 #   ENV_PRODUCTION   conteúdo de .env.production.vps (variáveis de produção)
+#   ENV_PRODUCTION_NOVO  só para o ensaio: variáveis que ainda vão entrar no ar
 #
 # Nada aqui imprime variáveis, e o GitHub mascara os segredos se algo tentar
 # imprimi-los.
@@ -22,6 +23,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ensaio:
+        description: Só montar a imagem com ENV_PRODUCTION_NOVO, sem publicar
+        type: boolean
+        default: false
 
 # Um deploy por vez; um push novo espera o anterior terminar.
 concurrency:
@@ -88,7 +94,7 @@ jobs:
 
       - name: Variáveis de produção
         env:
-          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+          ENV_PRODUCTION: ${{ inputs.ensaio && secrets.ENV_PRODUCTION_NOVO || !inputs.ensaio && secrets.ENV_PRODUCTION || '' }}
         run: |
           umask 077
           printf '%s\n' "$ENV_PRODUCTION" > .env.production.vps
@@ -102,6 +108,7 @@ jobs:
       # teto de heap), 2 workers e heap de 3 GB por processo.
       - name: Build e deploy
         env:
+          SO_BUILD: ${{ inputs.ensaio && '1' || '' }}
           DOCKER_BUILD_ARGS: --build-arg NEXT_BUILD_FLAGS=--webpack --build-arg NEXT_BUILD_CPUS=2 --build-arg NODE_HEAP_MB=3072
         run: bash scripts/deploy-vps.sh
 

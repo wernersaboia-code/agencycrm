@@ -27,8 +27,15 @@ services:
       # Banco do Umami, para o cartão de audiência do admin. O usuário
       # `easyprospect_ro` só lê duas views filtradas pelo site da Easy Prospect.
       - umami
+      # Banco próprio (deploy/vps/dados). O scripts/deploy-vps.sh libera
+      # as linhas marcadas com "dados" quando o env tem BUILD_DATABASE_URL; antes da troca de
+      # 12.12.2026 a rede ainda não existe na VPS.
+      #dados# - dados
 
 networks:
   umami:
     external: true
     name: umami_default
+  #dados# dados:
+  #dados#   external: true
+  #dados#   name: easyprospect_dados

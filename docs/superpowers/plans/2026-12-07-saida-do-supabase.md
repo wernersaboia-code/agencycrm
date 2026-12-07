@@ -83,7 +83,9 @@
 - [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner. Medido em 07.12: 2.056 MB disponíveis e 18 GB livres (passa); repetir no dia, porque 822 MB já estão em swap.
 - [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados lá, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
 - [ ] De fora: `/auth/v1/health` 200 e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
-- [ ] Ensaio completo da importação com o backup de 07.12; anotar o tempo; zerar depois.
+- [ ] De dentro do contêiner `easyprospect-web-1`: `https://www.easyprospect.com.br/auth/v1/health` responde 200 (o servidor do site chama o próprio domínio). O usuário `deploy` pode abrir túnel para 55432.
+- [ ] Ensaio completo da importação com o backup de 07.12 (no computador levou 40 s); anotar o tempo.
+- [ ] Com os dados do ensaio no ar: Werner cria o segredo `ENV_PRODUCTION_NOVO` e roda o workflow "Deploy VPS" com `ensaio` marcado. Monta a imagem pelo túnel e não publica. Só depois zerar os dados (`docker compose down -v`).
 - [ ] `backup.sh`: `pg_dump` a cada 6 h (14 dias guardados), arquivos 1x por dia, cópia no R2 existente. Restaurar um deles num banco descartável.
 
 ### Task 6: A troca (12.12, sábado, com o Werner presente)

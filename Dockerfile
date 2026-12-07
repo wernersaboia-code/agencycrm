@@ -11,7 +11,8 @@
 # As variáveis de produção entram no build como segredo do BuildKit, montado
 # como `.env.production` só durante o `next build`: o Next lê o arquivo
 # sozinho (NEXT_PUBLIC_* são embutidas no JS; DATABASE_URL serve ao
-# generateStaticParams). Nada disso fica gravado em camada da imagem.
+# generateStaticParams). O `standalone` copia esse arquivo para a saída; o `rm`
+# logo depois do build, na mesma camada, é o que o mantém fora da imagem.
 
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
@@ -40,7 +41,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_BUILD_CPUS=${NEXT_BUILD_CPUS} \
     NODE_OPTIONS=--max-old-space-size=${NODE_HEAP_MB}
 RUN --mount=type=secret,id=env,target=/app/.env.production \
-    npx prisma generate && npx next build ${NEXT_BUILD_FLAGS}
+    npx prisma generate && npx next build ${NEXT_BUILD_FLAGS} \
+    && rm -f .next/standalone/.env .next/standalone/.env.production
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
