@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getAuthenticatedUser } from "@/lib/auth"
+import { getPublicAppUrl } from "@/lib/env"
 import { createFreeSampleSignedUrl } from "@/lib/supabase/free-sample"
 import { gerarToken, calcularExpiracao } from "@/lib/free-sample/token"
 import { notificarOrbit } from "@/lib/orbit/events"
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
 
     const user = await getAuthenticatedUser()
     if (!user) {
-        const login = new URL("/sign-in", url.origin)
+        const login = new URL("/sign-in", getPublicAppUrl())
         login.searchParams.set("redirect", "/my-purchases")
         login.searchParams.set("lang", locale)
         return NextResponse.redirect(login)

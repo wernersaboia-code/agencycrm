@@ -10,9 +10,12 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { safeInternalPath } from "@/lib/auth/safe-redirect"
+import { getPublicAppUrl } from "@/lib/env"
 
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url)
+    const { searchParams } = new URL(request.url)
+    // Não o `origin` do request: no contêiner da VPS ele é 0.0.0.0:3000.
+    const origin = getPublicAppUrl()
     const tokenHash = searchParams.get("token_hash")
     const next = safeInternalPath(searchParams.get("next"))
 
