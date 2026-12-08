@@ -80,7 +80,7 @@
 
 **Files:** Create `deploy/vps/dados/backup.sh`
 
-- [ ] Antes do dia 11, com o ok do Werner: push no `main`. Sem isso a opção `ensaio` não aparece no GitHub.
+- [x] Antes do dia 11, com o ok do Werner (dado em 07.12): push no `main`. Sem isso a opção `ensaio` não aparece no GitHub.
 - [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner. Medido em 07.12: 2.056 MB disponíveis e 18 GB livres (passa); repetir no dia, porque 822 MB já estão em swap.
 - [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados lá, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
 - [ ] De fora: `verificar.mjs` sem falha e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
