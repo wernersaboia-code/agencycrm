@@ -64,7 +64,7 @@
 
 - [ ] Rodar o site local com as variáveis novas, pagamentos em modo de teste, `ORBIT_*` vazias e e-mail no Mailpit local, para nada sair para cliente.
 - [ ] Testar com contas de teste: entrar, sair, cadastrar e confirmar, recuperação de senha, catálogo com filtro, download de compra, amostra grátis, e no admin enviar, trocar e voltar um PDF.
-- [ ] O Werner entra com a conta dele, digitando a própria senha. Esperado: admin abre.
+- [x] O Werner entra com a conta dele, digitando a própria senha. Esperado: admin abre. (Feito em 07.12: painel com estudos e vendas.)
 - [ ] Comparar a recuperação de senha com o que já acontece hoje; defeito antigo é anotado, não corrigido aqui. Commit.
 
 ### Task 4: Build lendo o banco da VPS
