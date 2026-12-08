@@ -1,0 +1,17 @@
+# Pausa das vendas durante a troca. O caddy.sh põe este trecho no bloco do site.
+# Continuam: GET das páginas públicas, /api/health, /u (Umami), /auth/v1 e /storage/v1 (a
+# importação, o build e o teste usam). O resto recebe 503, inclusive os avisos de
+# pagamento, que a Stripe e o Mercado Pago reenviam.
+# Quem abre /manutencao-entrar/<segredo> ganha o cookie e usa o site inteiro.
+handle /manutencao-entrar/__SEGREDO__ {
+	header Set-Cookie "ep_manutencao=__SEGREDO__; Path=/; Max-Age=14400; Secure; HttpOnly; SameSite=Lax"
+	redir * / 302
+}
+
+@pausado `!header({'Cookie': '*ep_manutencao=__SEGREDO__*'}) && !path('/auth/v1/*', '/storage/v1/*', '/api/health', '/u/*') && (!method('GET', 'HEAD') || path('/api/*') || path_regexp('^(/[a-z]{2})?/(super-admin|my-purchases|checkout|sign-in|sign-up|forgot-password|auth|free-sample|blog-preview)(/|$)'))`
+handle @pausado {
+	header Retry-After 600
+	header Cache-Control no-store
+	header Content-Type "text/html; charset=utf-8"
+	respond "<!doctype html><meta name=viewport content='width=device-width'><title>Easy Prospect</title><body style='font:18px/1.5 system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem'><h1>Easy Prospect</h1><p>Estamos em manutenção. Login e compras voltam em breve.</p><p>We are under maintenance. Sign-in and checkout will be back shortly.</p><p>Wir führen gerade Wartungsarbeiten durch. Anmeldung und Kauf sind in Kürze wieder verfügbar.</p>" 503
+}

@@ -78,11 +78,11 @@
 
 ### Task 5: Instalação na VPS (11.12)
 
-**Files:** Create `deploy/vps/dados/backup.sh`
+**Files:** prontos e testados no computador em 08.12: `backup.sh`, `restaurar.sh`, `caddy.sh`, `Caddyfile.manutencao`, `volta.sh`, `env-do-site.mjs`. Comandos na ordem: `deploy/vps/dados/ROTEIRO.md`.
 
 - [x] Antes do dia 11, com o ok do Werner (dado em 07.12): push no `main`. Sem isso a opção `ensaio` não aparece no GitHub.
 - [ ] **Barreira:** `free -m` com ≥ 700 MB em `available` e ≥ 5 GB de disco. Senão, parar e rever com o Werner. Medido em 07.12: 2.056 MB disponíveis e 18 GB livres (passa); repetir no dia, porque 822 MB já estão em swap.
-- [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados lá, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
+- [ ] Instalar em `/home/deploy/easyprospect-dados`, segredos gerados no computador (a importação roda daqui) e enviados por scp, chmod 600. Guardar cópia do Caddyfile, incluir o trecho, validar e recarregar.
 - [ ] De fora: `verificar.mjs` sem falha e porta 55432 fechada. Storyverse, Foodie e Umami respondendo.
 - [ ] De dentro do contêiner `easyprospect-web-1`: `https://www.easyprospect.com.br/auth/v1/health` responde 200 (o servidor do site chama o próprio domínio). O usuário `deploy` pode abrir túnel para 55432.
 - [ ] Ensaio completo da importação com o backup de 07.12 (no computador levou 40 s); anotar o tempo e olhar a memória do `storage` (limite de 256 MB, 187 em uso leve). O túnel usa outra porta local (`--porta 55433`): a 55432 é do banco de teste do computador. Se falhar no meio: `docker compose down -v`, `up -d --wait` e importar de novo.
