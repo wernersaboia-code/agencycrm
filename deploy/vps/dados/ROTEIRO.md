@@ -1,4 +1,4 @@
-# Roteiro da instalação (11.12) e da troca (12.12)
+# Roteiro da instalação e da troca (12.12)
 
 Plano e motivos: `docs/superpowers/plans/2026-12-07-saida-do-supabase.md`.
 Segredos já gerados, fora do git, em `C:\Users\werne\Backups\easyprospect-vps`:
@@ -7,7 +7,11 @@ Foram gerados no computador, e não na VPS, porque a importação roda daqui e p
 
 `[PC]` = Git Bash na raiz do repositório. `[VPS]` = `ssh storyverse`.
 
-## 11.12: instalar e ensaiar (o site continua no Supabase)
+## Instalar e ensaiar (o site continua no Supabase)
+
+**Feito em 08.12:** passos 1 a 6 e 9. Verificação 18/18, importação em 8 min, backup local em 17 s e restauração
+conferida na VPS, com 1,6 a 1,7 GB de memória ainda disponíveis. **Faltam:** 7 (R2), 8 (ensaio do build) e 10. Os dados do
+ensaio seguem na VPS, porque o passo 8 precisa deles.
 
 1. [VPS] `free -m; df -h /`. Parar se `available` < 700 MB ou disco livre < 5 GB.
 2. [PC] Enviar:
