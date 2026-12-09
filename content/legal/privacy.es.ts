@@ -61,7 +61,7 @@ const privacyEs: LegalDocument = {
                     "Supabase — base de datos, autenticación y almacenamiento de archivos.",
                     "Mercado Pago — procesamiento de pagos.",
                     "Stripe — procesamiento de pagos.",
-                    "Servidor dedicado en Finlandia (Unión Europea) — alojamiento de la aplicación y medición agregada de uso, realizada con software instalado en el propio servidor, sin cookies.",
+                    "Hetzner — servidor en Finlandia (Unión Europea) para el alojamiento de la aplicación y la medición agregada de uso, realizada con software instalado en el propio servidor, sin cookies.",
                     "Zoho — buzón de la dirección de contacto y envío de los correos del sitio, como la confirmación de compra.",
                     "Sentry — registro de errores técnicos del sitio.",
                 ] },

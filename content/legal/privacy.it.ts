@@ -61,7 +61,7 @@ const privacyIt: LegalDocument = {
                     "Supabase — database, autenticazione e archiviazione dei file.",
                     "Mercado Pago — elaborazione dei pagamenti.",
                     "Stripe — elaborazione dei pagamenti.",
-                    "Server dedicato in Finlandia (Unione europea) — hosting dell'applicazione e misurazione aggregata dell'uso, svolta da un software installato sullo stesso server, senza cookie.",
+                    "Hetzner — server in Finlandia (Unione europea) per l'hosting dell'applicazione e la misurazione aggregata dell'uso, svolta da un software installato sullo stesso server, senza cookie.",
                     "Zoho — casella dell'indirizzo di contatto e invio delle e-mail del sito, come la conferma d'acquisto.",
                     "Sentry — registrazione degli errori tecnici del sito.",
                 ] },

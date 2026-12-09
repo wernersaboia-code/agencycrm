@@ -61,7 +61,7 @@ const privacyNl: LegalDocument = {
                     "Supabase — database, authenticatie en bestandsopslag.",
                     "Mercado Pago — betalingsverwerking.",
                     "Stripe — betalingsverwerking.",
-                    "Eigen server in Finland (Europese Unie) — hosting van de applicatie en geaggregeerde meting van gebruik, uitgevoerd door software op die server zelf, zonder cookies.",
+                    "Hetzner — server in Finland (Europese Unie) voor de hosting van de applicatie en de geaggregeerde meting van gebruik, uitgevoerd door software op die server zelf, zonder cookies.",
                     "Zoho — mailbox van het contactadres en verzending van de e-mails van de site, zoals de aankoopbevestiging.",
                     "Sentry — vastlegging van technische fouten op de site.",
                 ] },
