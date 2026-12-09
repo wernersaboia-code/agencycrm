@@ -29,6 +29,14 @@ const ORGANIZATION_NAME = "Easy Prospect"
  */
 export const DEFAULT_PRODUCT_IMAGE_URL = `${BASE_URL}/opengraph-image`
 
+/**
+ * Perfis oficiais da marca fora do site. Liga a entidade "Easy Prospect" aos
+ * perfis que a confirmam, para buscador e motor de resposta não a confundirem
+ * com homônimos. Só perfil que existe e é da empresa (confirmado pelo Werner);
+ * acrescentar aqui quando surgir outro.
+ */
+export const PERFIS_OFICIAIS = ["https://www.linkedin.com/company/easyprospectbr/"] as const
+
 export function buildOrganizationSchema(): Record<string, unknown> {
     return {
         "@context": "https://schema.org",
@@ -37,6 +45,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
         name: ORGANIZATION_NAME,
         url: BASE_URL,
         logo: `${BASE_URL}/logo-icon.png`,
+        sameAs: [...PERFIS_OFICIAIS],
     }
 }
 

@@ -26,6 +26,12 @@ describe("buildOrganizationSchema", () => {
         expect(schema.url).toBe(BASE_URL)
     })
 
+    it("liga a marca aos perfis oficiais por sameAs, só com URLs absolutas", () => {
+        const sameAs = buildOrganizationSchema().sameAs as string[]
+        expect(sameAs).toContain("https://www.linkedin.com/company/easyprospectbr/")
+        for (const url of sameAs) expect(url).toMatch(/^https:\/\//)
+    })
+
     it("usa logo absoluto", () => {
         const schema = buildOrganizationSchema()
         expect(String(schema.logo)).toContain(BASE_URL)
