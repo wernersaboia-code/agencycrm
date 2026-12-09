@@ -106,3 +106,52 @@ sugerido é este:
 - **Cruzar com o cartão "Visitas vindas de assistentes de IA":** se a citação
   aparece aqui, mas não chega visita, a IA cita sem linkar ou linka uma página
   que não convence a clicar.
+
+---
+
+## Rodada 1 — 09.12.2026 (linha de base)
+
+Rodada feita pelo Claude no navegador, sem login, só com as 7 perguntas ★.
+
+- **Assistentes que funcionaram sem conta:** ChatGPT (com busca) e Modo IA do
+  Google.
+- **Perplexity:** sem conta, responde uma pergunta e pede cadastro. Só a
+  pergunta 1 rodou.
+- **Copilot e Gemini:** exigem login, ficaram de fora. Nas próximas rodadas,
+  rode esses dois numa conta sua.
+
+| Nº | ChatGPT | Modo IA Google | Perplexity | Concorrentes citados |
+|---|---|---|---|---|
+| 1 | citou com link (home, catálogo) | citou com link (catálogo) | citou com link | ChatGPT misturou com easyprospect.io e EasyLeadz (marcas homônimas) |
+| 4 | não | não | — | RevenueBase, Food Importers List, Trademo, Talio, ProspectX, cannedfood.it, Europages, FoodCoDirectory |
+| 5 | não | não | — | WKO, wlw, Europages, ensun, IndustryStock, Merkandi |
+| 9 | não | não | — | FWD, Country Range; listas montadas pela própria IA |
+| 10 | não | não | — | listas montadas pela própria IA (Stroetmann, Debes, Kessler…) |
+| 16 | não | não | — | WKO GastroPanel, European Catering Distributors |
+| 19 | não | não | — | Volza, ImportGenius, Panjiva, D&B Hoovers, Apollo, wlw, Thomasnet, ImportYeti, Datamyne, Kuration AI |
+
+### Erros factuais no grupo A
+
+Todos vêm da **política de privacidade**, que ficou desatualizada:
+
+- O ChatGPT diz que o site tem "CRM functionality". O CRM interno saiu em
+  03.12.2026, mas `content/legal/privacy.*.ts` ainda descreve "dados que você
+  insere no CRM".
+- O ChatGPT lista a Vercel como hospedagem. A produção está na VPS desde
+  30.11.2026, mas a política ainda cita a Vercel.
+- ChatGPT e Perplexity citam o nome do operador e a cidade, que estão na política
+  de privacidade. Isso é a identificação do controlador exigida pela LGPD e pelo
+  GDPR, não é erro, mas é o que as IAs mais repetem sobre a marca.
+- O Perplexity descreve o site como "service of qualified sales partners for
+  international trade". A frase não bate com nenhum texto atual do site.
+
+### Leitura
+
+- **A marca é conhecida** quando o nome aparece na pergunta: os três assistentes
+  descrevem o produto mais ou menos certo, com preço por estudo e compra avulsa.
+- **Nas perguntas sem marca, a Easy Prospect não aparece em nenhuma.** Ainda
+  não pesa como fonte. Além dos diretórios, o concorrente que mais aparece é a
+  própria IA, que monta a lista de empresas na hora e oferece completar com
+  e-mail e telefone.
+- **Próximo conserto no site:** atualizar a política de privacidade (sem CRM,
+  hospedagem atual). É a página que as IAs leem para descrever a empresa.
