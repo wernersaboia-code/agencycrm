@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Eye, Globe2, Users } from "lucide-react"
+import { Bot, Eye, Globe2, Users } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { VercelAnalyticsChart } from "@/components/admin/vercel-analytics-chart"
@@ -7,7 +7,7 @@ import { CountryAnalytics } from "@/components/admin/country-analytics"
 import { AnalyticsRanking, AnalyticsTabbedRanking } from "@/components/admin/analytics-ranking"
 import { getAdminLocale, getAdminTranslations } from "@/lib/i18n/admin-locale"
 import { getVercelWebAnalytics, type VercelAnalyticsFilters } from "@/lib/analytics/vercel-web-analytics"
-import { getUmamiFunil, getUmamiWebAnalytics } from "@/lib/analytics/umami-web-analytics"
+import { getUmamiFunil, getUmamiOrigensDeIA, getUmamiWebAnalytics, type UmamiOrigensDeIA } from "@/lib/analytics/umami-web-analytics"
 import { montarFunil } from "@/lib/analytics/funil"
 import { FunilDeCompra } from "@/components/admin/funil-de-compra"
 import { htmlLangFor } from "@/lib/i18n/locales"
@@ -47,7 +47,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
         referrer: selected(params.referrer),
         study: selected(params.study),
     }
-    const [data, locale, t, estudos, funil] = await Promise.all([
+    const [data, locale, t, estudos, funil, origensDeIA] = await Promise.all([
         usaUmami() ? getUmamiWebAnalytics(filters) : getVercelWebAnalytics(filters),
         getAdminLocale(),
         getAdminTranslations("admin.analytics"),
@@ -59,6 +59,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
             orderBy: { name: "asc" },
         }),
         usaUmami() ? carregarFunil(days) : null,
+        usaUmami() ? getUmamiOrigensDeIA(days) : null,
     ])
     const nomeDoEstudo = new Map(estudos.map((estudo) => [estudo.slug, estudo.name]))
     const linhasDeEstudo = data.studies.map((estudo) => linhaDeEstudo(estudo, nomeDoEstudo))
@@ -123,6 +124,7 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
                             bcp47={htmlLangFor(locale)}
                         />
                     )}
+                    {origensDeIA?.status === "ready" && <OrigensDeIA dados={origensDeIA} t={t} />}
                     <Card><CardHeader><CardTitle>{days === 1 ? t("trafficLast24Hours") : t("trafficEvolution")}</CardTitle></CardHeader><CardContent><VercelAnalyticsChart data={data.daily} /></CardContent></Card>
                     <AnalyticsRanking title={t("topStudies")} rows={linhasDeEstudo} total={linhasDeEstudo.reduce((soma, linha) => soma + linha.pageviews, 0)} base="pageviews" labels={{ ...rankingLabels(t, "topStudies", linhasDeEstudo.length), dialogDescription: t("topStudiesDesc") }} emptyLabel={t("noStudyVisits")} />
                     <div className="grid gap-6 xl:grid-cols-2"><AnalyticsRanking title={t("topPagesVercel")} rows={data.allPages} total={data.visitors} labels={rankingLabels(t, "topPagesVercel", data.allPages.length)} /><CountryAnalytics rows={data.allCountries} total={data.visitors} locale={locale} labels={{ title: t("countries"), viewAll: t("viewAllCountries", { count: data.allCountries.length }), dialogTitle: t("allCountries"), dialogDescription: t("allCountriesDesc") }} /></div>
@@ -145,6 +147,36 @@ async function carregarFunil(days: number) {
     ])
     if (umami.status !== "ready") return null
     return montarFunil({ ...umami, paid: pagas })
+}
+
+/**
+ * Visitas que chegaram por link de ChatGPT, Perplexity, Gemini e afins
+ * (lib/analytics/origens-ia.ts). Com Umami fora do ar o cartão some, como o
+ * funil.
+ */
+function OrigensDeIA({ dados, t }: { dados: Extract<UmamiOrigensDeIA, { status: "ready" }>; t: Awaited<ReturnType<typeof getAdminTranslations>> }) {
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-2"><Bot className="h-5 w-5 text-admin" />{t("aiTitle")}</CardTitle>
+                <div className="flex gap-6 text-right">
+                    <div><p className="text-xs text-muted-foreground">{t("aiVisitors")}</p><p className="text-2xl font-bold tabular-nums">{dados.visitors.toLocaleString()}</p></div>
+                    <div><p className="text-xs text-muted-foreground">{t("aiEntries")}</p><p className="text-2xl font-bold tabular-nums">{dados.entries.toLocaleString()}</p></div>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {dados.visitors === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t("aiEmpty")}</p>
+                ) : (
+                    <div className="grid gap-6 xl:grid-cols-2">
+                        <AnalyticsRanking title={t("aiByAssistant")} rows={dados.porAssistente} total={dados.visitors} labels={rankingLabels(t, "aiByAssistant", dados.porAssistente.length)} />
+                        <AnalyticsRanking title={t("aiLandingPages")} rows={dados.paginas} total={dados.visitors} labels={rankingLabels(t, "aiLandingPages", dados.paginas.length)} />
+                    </div>
+                )}
+                <p className="text-sm text-muted-foreground">{t("aiNote")}</p>
+            </CardContent>
+        </Card>
+    )
 }
 
 function FilterSelect({ name, label, value, allLabel, options }: { name: string; label: string; value?: string; allLabel: string; options: { value: string; label: string }[] }) {

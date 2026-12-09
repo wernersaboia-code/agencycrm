@@ -4,6 +4,7 @@ import { Pool } from "pg"
 import { unstable_cache } from "next/cache"
 import { agruparPorEstudo, paginasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
 import { REGEX_CHECKOUT, REGEX_FICHA } from "@/lib/analytics/funil"
+import { DOMINIOS_DE_IA, agruparPorAssistente } from "@/lib/analytics/origens-ia"
 import type {
     VercelAnalyticsFilters,
     VercelAnalyticsRow,
@@ -353,6 +354,80 @@ const getCachedUmamiFunil = unstable_cache(
     ["umami-funil-v1"],
     { revalidate: 60 }
 )
+
+export type UmamiOrigensDeIA =
+    | {
+          status: "ready"
+          /** Sessões distintas que chegaram de algum assistente. */
+          visitors: number
+          /** Páginas abertas a partir do assistente (cada clique num link é uma entrada). */
+          entries: number
+          porAssistente: VercelAnalyticsRow[]
+          paginas: VercelAnalyticsRow[]
+      }
+    | { status: "not_configured" | "error" }
+
+/**
+ * Visitas vindas de assistentes de IA nos últimos `days` dias (lista de
+ * domínios em lib/analytics/origens-ia.ts). O Umami grava o referrer em cada
+ * evento, e a navegação interna leva o próprio domínio como origem: filtrar
+ * pelo domínio do assistente pega só a página de entrada, não o resto da
+ * visita — daí "entradas" e não "visualizações". Como no funil, só o período
+ * vale; os outros filtros da tela não se aplicam.
+ */
+const getCachedUmamiOrigensDeIA = unstable_cache(
+    async (days: number): Promise<UmamiOrigensDeIA> => {
+        const url = process.env.UMAMI_DATABASE_URL
+        if (!url) return { status: "not_configured" }
+        const ate = new Date()
+        const desde = new Date(ate.getTime() - days * 24 * 60 * 60 * 1000)
+        // String.raw mantém o `\.` (ponto literal) até o SQL; num template
+        // comum ele viraria `.`, "qualquer caractere".
+        const dominio = String.raw`regexp_replace(lower(referrer_domain), '^www\.', '')`
+        const where = `event_type = 1 AND created_at >= $1 AND created_at < $2 AND ${dominio} = ANY($3)`
+        const valores = [desde, ate, DOMINIOS_DE_IA]
+        try {
+            const db = getPool(url)
+            const [total, porDominio, paginas] = await Promise.all([
+                db.query<{ pageviews: string; visitors: string }>(
+                    `SELECT count(*) AS pageviews, count(DISTINCT session_id) AS visitors FROM ep_website_event WHERE ${where}`,
+                    valores
+                ),
+                db.query<Linha>(
+                    `SELECT ${dominio} AS label, count(*) AS pageviews, count(DISTINCT session_id) AS visitors
+                     FROM ep_website_event WHERE ${where} GROUP BY 1`,
+                    valores
+                ),
+                db.query<Linha>(
+                    `SELECT url_path AS label, count(*) AS pageviews, count(DISTINCT session_id) AS visitors
+                     FROM ep_website_event WHERE ${where} GROUP BY 1 ORDER BY 3 DESC, 2 DESC LIMIT 50`,
+                    valores
+                ),
+            ])
+            const numerica = (linha: Linha): VercelAnalyticsRow => ({
+                label: linha.label?.trim() || ROTULO_VAZIO.path,
+                pageviews: Number(linha.pageviews),
+                visitors: Number(linha.visitors),
+            })
+            return {
+                status: "ready",
+                visitors: Number(total.rows[0]?.visitors ?? 0),
+                entries: Number(total.rows[0]?.pageviews ?? 0),
+                porAssistente: agruparPorAssistente(porDominio.rows.map(numerica)),
+                paginas: paginas.rows.map(numerica),
+            }
+        } catch (error) {
+            console.error("[umami-analytics] Falha ao consultar origens de IA:", error)
+            return { status: "error" }
+        }
+    },
+    ["umami-origens-ia-v1"],
+    { revalidate: 60 }
+)
+
+export async function getUmamiOrigensDeIA(days: number): Promise<UmamiOrigensDeIA> {
+    return getCachedUmamiOrigensDeIA(days)
+}
 
 export async function getUmamiFunil(days: number): Promise<UmamiFunil> {
     return getCachedUmamiFunil(days)
