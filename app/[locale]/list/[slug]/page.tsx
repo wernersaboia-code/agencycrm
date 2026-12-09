@@ -12,7 +12,7 @@ import { getListLanguage } from "@/lib/constants/list-languages"
 import type { Locale } from "@/lib/i18n/locales"
 import { FlagIcon } from "@/components/ui/flag-icon"
 import { JsonLd } from "@/components/seo/json-ld"
-import { buildProductSchema, buildBreadcrumbSchema, buildListBreadcrumbTrail } from "@/lib/seo/schema"
+import { buildProductSchema, buildBreadcrumbSchema, buildListBreadcrumbTrail, buildListPageSchema } from "@/lib/seo/schema"
 import { alternatesFor } from "@/lib/i18n/alternates"
 import { ROBOTS_NAO_ENCONTRADO } from "@/lib/seo/indexability"
 import { htmlDaIntroducao } from "@/lib/marketplace/resumo-formatado"
@@ -188,6 +188,14 @@ export default async function ListPage({ params }: ListPageProps) {
                     // Sem capa cadastrada o schema usa a imagem padrão da marca
                     // (ver DEFAULT_PRODUCT_IMAGE_URL em lib/seo/schema.ts).
                     imageUrl: list.coverImageUrl,
+                })}
+            />
+            <JsonLd
+                data={buildListPageSchema({
+                    name: list.name,
+                    slug: list.slug,
+                    locale,
+                    dataReviewedAt: list.dataReviewedAt,
                 })}
             />
             <JsonLd

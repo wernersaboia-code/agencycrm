@@ -4,6 +4,7 @@ import {
     buildWebSiteSchema,
     buildFaqSchema,
     buildProductSchema,
+    buildListPageSchema,
     buildBreadcrumbSchema,
     buildListBreadcrumbTrail,
     buildBlogPostingSchema,
@@ -341,5 +342,30 @@ describe("serializeJsonLd", () => {
         const serialized = serializeJsonLd(data)
 
         expect(JSON.parse(serialized)).toEqual(data)
+    })
+})
+
+describe("buildListPageSchema", () => {
+    const base = { name: "Estudo", slug: "estudo-x", locale: "de" }
+
+    it("aponta para o Product da mesma URL e leva a data de revisão como lastReviewed", () => {
+        const page = buildListPageSchema({ ...base, dataReviewedAt: new Date("2026-11-20T15:00:00Z") })
+        const product = buildProductSchema({ ...base, description: null, offers: [], isActive: true })
+
+        expect(page["@type"]).toBe("ItemPage")
+        expect(page.url).toBe(`${BASE_URL}/de/list/estudo-x`)
+        expect(page.mainEntity).toEqual({ "@id": product["@id"] })
+        expect(page.isPartOf).toEqual({ "@id": `${BASE_URL}#website` })
+        expect(page.lastReviewed).toBe("2026-11-20")
+    })
+
+    it("aceita a data serializada como string", () => {
+        expect(buildListPageSchema({ ...base, dataReviewedAt: "2026-10-01T00:00:00.000Z" }).lastReviewed).toBe("2026-10-01")
+    })
+
+    it("sem revisão registrada não emite data (nada de frescor inventado)", () => {
+        const page = buildListPageSchema({ ...base, dataReviewedAt: null })
+        expect(page).not.toHaveProperty("lastReviewed")
+        expect(page).not.toHaveProperty("dateModified")
     })
 })

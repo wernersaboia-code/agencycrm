@@ -103,6 +103,7 @@ export function buildProductSchema(input: ProductSchemaInput): Record<string, un
     return {
         "@context": "https://schema.org",
         "@type": "Product",
+        "@id": `${url}#product`,
         name: input.name,
         ...(input.description ? { description: input.description } : {}),
         url,
@@ -123,6 +124,45 @@ export function buildProductSchema(input: ProductSchemaInput): Record<string, un
             url,
             seller: { "@id": ORGANIZATION_ID },
         })),
+    }
+}
+
+export interface ListPageSchemaInput {
+    name: string
+    slug: string
+    locale: string
+    /** `LeadList.dataReviewedAt`: quando os dados foram conferidos de fato. */
+    dataReviewedAt: Date | string | null
+}
+
+/**
+ * A página do estudo como `ItemPage`, apontando para o Product pelo `@id`.
+ *
+ * Existe para carregar `lastReviewed` — "data em que o conteúdo da página foi
+ * conferido pela última vez quanto a exatidão" no schema.org, que é o que
+ * `dataReviewedAt` significa. `Product` não tem campo de data, e
+ * `dateModified` diria outra coisa (qualquer edição da ficha). Motor de
+ * resposta prefere fonte datada; a data é a mesma que a ficha mostra.
+ *
+ * Sem revisão registrada o campo some, pelo mesmo motivo da ficha: cair em
+ * updatedAt seria inventar frescor.
+ */
+export function buildListPageSchema(input: ListPageSchemaInput): Record<string, unknown> {
+    const url = `${BASE_URL}${getPathname({ href: `/list/${input.slug}`, locale: input.locale as Locale })}`
+    const revisado = input.dataReviewedAt ? new Date(input.dataReviewedAt) : null
+
+    return {
+        "@context": "https://schema.org",
+        "@type": "ItemPage",
+        "@id": url,
+        url,
+        name: input.name,
+        inLanguage: input.locale,
+        isPartOf: { "@id": `${BASE_URL}#website` },
+        mainEntity: { "@id": `${url}#product` },
+        ...(revisado && !Number.isNaN(revisado.getTime())
+            ? { lastReviewed: revisado.toISOString().slice(0, 10) }
+            : {}),
     }
 }
 

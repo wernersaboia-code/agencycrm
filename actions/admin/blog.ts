@@ -2,6 +2,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { avisarIndexNow, urlsDoPost } from "@/lib/seo/indexnow"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/auth"
 import { sanitizeTranslations } from "@/lib/blog/sanitize-translations"
@@ -162,6 +163,7 @@ export async function createPost(input: unknown): Promise<CreatePostResult> {
         },
     })
     revalidateBlog()
+    if (data.status === "PUBLISHED") avisarIndexNow(urlsDoPost(translations))
     return { success: true, id: post.id }
 }
 
@@ -179,6 +181,13 @@ export async function updatePost(id: string, input: unknown): Promise<UpdatePost
         return { success: false, error: "notPublishable" }
     }
 
+    // Slugs de antes: tradução renomeada ou removida deixa um endereço antigo
+    // que também precisa ser reavisado ao IndexNow.
+    const traducoesAnteriores = await prisma.blogPostTranslation.findMany({
+        where: { postId: id },
+        select: { locale: true, slug: true },
+    })
+
     await prisma.$transaction([
         prisma.blogPostTranslation.deleteMany({ where: { postId: id } }),
         prisma.blogPost.update({
@@ -193,11 +202,17 @@ export async function updatePost(id: string, input: unknown): Promise<UpdatePost
         }),
     ])
     revalidateBlog()
+    avisarIndexNow([...urlsDoPost(translations), ...urlsDoPost(traducoesAnteriores)])
     return { success: true }
 }
 
 export async function deletePost(id: string) {
     await requireAdmin()
+    const traducoes = await prisma.blogPostTranslation.findMany({
+        where: { postId: id },
+        select: { locale: true, slug: true },
+    })
     await prisma.blogPost.delete({ where: { id } })
     revalidateBlog()
+    avisarIndexNow(urlsDoPost(traducoes))
 }

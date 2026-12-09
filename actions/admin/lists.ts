@@ -2,6 +2,7 @@
 "use server"
 
 import { revalidatePath, updateTag } from "next/cache"
+import { avisarIndexNow, urlsDoEstudo } from "@/lib/seo/indexnow"
 import { LEADS_DO_COMPRADOR } from "@/lib/marketplace/origem-lead"
 import { prisma } from "@/lib/prisma"
 import { requireAdmin } from "@/lib/auth"
@@ -280,6 +281,10 @@ async function atualizarLista(id: string, data: CreateListData): Promise<Seriali
         }
     }
 
+    // Slug de antes da edição: se mudou, o endereço antigo também precisa ser
+    // reavisado ao IndexNow (agora responde 404).
+    const anterior = await prisma.leadList.findUnique({ where: { id }, select: { slug: true } })
+
     const list = await prisma.leadList.update({
         where: { id },
         data: {
@@ -311,6 +316,12 @@ async function atualizarLista(id: string, data: CreateListData): Promise<Seriali
     await writeListPrices(prisma, list.id, validated.prices)
 
     revalidateListPaths(list.slug)
+    // Ativa ou inativa, a ficha mudou: publicada entra no índice, tirada do ar
+    // passa a dar 404 e o buscador fica sabendo sem esperar o robô voltar.
+    avisarIndexNow([
+        ...urlsDoEstudo(list.slug),
+        ...(anterior && anterior.slug !== list.slug ? urlsDoEstudo(anterior.slug) : []),
+    ])
 
     // `list` foi lido antes da escrita dos preços: sem este ajuste o retorno
     // traria o preço anterior à edição.
@@ -356,6 +367,7 @@ export async function deleteList(id: string): Promise<{ success: true } | { succ
         })
 
         revalidateListPaths(list.slug)
+        avisarIndexNow(urlsDoEstudo(list.slug))
 
         return { success: true }
     } catch (error) {
@@ -392,6 +404,8 @@ export async function markListReviewed(listId: string): Promise<string> {
     })
 
     revalidateListPaths(list.slug)
+    // A data de revisão aparece na ficha e no schema (lastReviewed).
+    avisarIndexNow(urlsDoEstudo(list.slug))
 
     return reviewedAt.toISOString()
 }
