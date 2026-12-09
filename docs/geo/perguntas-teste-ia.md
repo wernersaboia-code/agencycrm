@@ -117,18 +117,20 @@ Rodada feita pelo Claude no navegador, sem login, só com as 7 perguntas ★.
   Google.
 - **Perplexity:** sem conta, responde uma pergunta e pede cadastro. Só a
   pergunta 1 rodou.
-- **Copilot e Gemini:** exigem login, ficaram de fora. Nas próximas rodadas,
-  rode esses dois numa conta sua.
+- **Gemini:** funciona sem conta e rodou as 7 no mesmo dia. Na pergunta 1, não
+  repetiu os erros da política de privacidade.
+- **Copilot:** exige login, ficou de fora. Nas próximas rodadas, rode numa conta
+  sua.
 
-| Nº | ChatGPT | Modo IA Google | Perplexity | Concorrentes citados |
-|---|---|---|---|---|
-| 1 | citou com link (home, catálogo) | citou com link (catálogo) | citou com link | ChatGPT misturou com easyprospect.io e EasyLeadz (marcas homônimas) |
-| 4 | não | não | — | RevenueBase, Food Importers List, Trademo, Talio, ProspectX, cannedfood.it, Europages, FoodCoDirectory |
-| 5 | não | não | — | WKO, wlw, Europages, ensun, IndustryStock, Merkandi |
-| 9 | não | não | — | FWD, Country Range; listas montadas pela própria IA |
-| 10 | não | não | — | listas montadas pela própria IA (Stroetmann, Debes, Kessler…) |
-| 16 | não | não | — | WKO GastroPanel, European Catering Distributors |
-| 19 | não | não | — | Volza, ImportGenius, Panjiva, D&B Hoovers, Apollo, wlw, Thomasnet, ImportYeti, Datamyne, Kuration AI |
+| Nº | ChatGPT | Modo IA Google | Perplexity | Gemini | Concorrentes citados |
+|---|---|---|---|---|---|
+| 1 | citou com link (home, catálogo) | citou com link (catálogo) | citou com link | citou com link | ChatGPT misturou com easyprospect.io e EasyLeadz (marcas homônimas) |
+| 4 | não | não | — | não | RevenueBase, Food Importers List, Trademo, Talio, ProspectX, cannedfood.it, Europages, FoodCoDirectory |
+| 5 | não | não | — | não | WKO, wlw, Europages, ensun, IndustryStock, Merkandi |
+| 9 | não | não | — | não | FWD, Country Range; listas montadas pela própria IA |
+| 10 | não | não | — | não | listas montadas pela própria IA (Stroetmann, Debes, Kessler…) |
+| 16 | não | não | — | não | WKO GastroPanel, European Catering Distributors |
+| 19 | não | não | — | não | Volza, ImportGenius, Panjiva, D&B Hoovers, Apollo, wlw, Thomasnet, ImportYeti, Datamyne, Kuration AI |
 
 ### Erros factuais no grupo A
 
@@ -142,6 +144,11 @@ Todos vêm da **política de privacidade**, que ficou desatualizada:
 - ChatGPT e Perplexity citam o nome do operador e a cidade, que estão na política
   de privacidade. Isso é a identificação do controlador exigida pela LGPD e pelo
   GDPR, não é erro, mas é o que as IAs mais repetem sobre a marca.
+- O Gemini dá preço em reais, "de R$ 120 a R$ 420". Não conferido: pode ser o
+  preço convertido que o site mostra a visitantes do Brasil. Ele também
+  separa a marca do easyprospect.app, o que está certo.
+- O Gemini repete que a pesquisa usa "AI tools" com revisão manual. Isso está no
+  `/about` de propósito, não é erro.
 - O Perplexity descreve o site como "service of qualified sales partners for
   international trade". A frase não bate com nenhum texto atual do site.
 
