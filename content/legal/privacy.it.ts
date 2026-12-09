@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyIt: LegalDocument = {
     title: "Informativa sulla privacy",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyIt: LegalDocument = {
                     "Dati di pagamento: identificativi della transazione presso il fornitore di pagamento. Non riceviamo né conserviamo numeri di carta.",
                     "Dati di utilizzo del sito: pagine visitate, paese, tipo di dispositivo e browser, conteggiati in forma aggregata e senza cookie. La misurazione non identifica chi visita.",
                     "Studio gratuito: l'indirizzo e-mail indicato nel modulo, con la registrazione del tuo consenso, oppure, quando il download avviene dall'account, la registrazione di quel download.",
-                    "Dati inseriti da te nel CRM: contatti, aziende e registrazioni di attività che importi o crei.",
                     "Dati di contatto professionale di terzi: le aziende e le persone di contatto che compongono gli studi del catalogo. Vedi la sezione dedicata più avanti.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyIt: LegalDocument = {
                     "Far funzionare il catalogo, il checkout e la consegna degli studi acquistati.",
                     "Dare accesso permanente ai tuoi acquisti nell'area I miei acquisti.",
                     "Inviare notifiche transazionali relative al tuo account e ai tuoi acquisti.",
-                    "Far funzionare il CRM per i dati che inserisci o importi tu stesso.",
                 ] },
                 { kind: "paragrafo", texto: "Non vendiamo dati personali degli utenti e non usiamo i dati del tuo account per addestrare modelli." },
             ],
@@ -63,7 +61,7 @@ const privacyIt: LegalDocument = {
                     "Supabase — database, autenticazione e archiviazione dei file.",
                     "Mercado Pago — elaborazione dei pagamenti.",
                     "Stripe — elaborazione dei pagamenti.",
-                    "Vercel — hosting dell'applicazione e misurazione aggregata dell'uso e delle prestazioni, senza cookie.",
+                    "Server dedicato in Finlandia (Unione europea) — hosting dell'applicazione e misurazione aggregata dell'uso, svolta da un software installato sullo stesso server, senza cookie.",
                     "Zoho — casella dell'indirizzo di contatto e invio delle e-mail del sito, come la conferma d'acquisto.",
                     "Sentry — registrazione degli errori tecnici del sito.",
                 ] },

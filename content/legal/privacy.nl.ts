@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyNl: LegalDocument = {
     title: "Privacyverklaring",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyNl: LegalDocument = {
                     "Betaalgegevens: transactiekenmerken bij de betaaldienstverlener. Wij ontvangen en bewaren geen kaartnummers.",
                     "Gebruiksgegevens van de site: bezochte pagina's, land, type apparaat en browser, geaggregeerd en zonder cookies geteld. De meting identificeert bezoekers niet.",
                     "Gratis studie: het e-mailadres dat u in het formulier invult, met de registratie van uw toestemming, of, wanneer u via uw account downloadt, de registratie van die download.",
-                    "Gegevens die u in het CRM invoert: contacten, bedrijven en activiteitenregistraties die u importeert of aanmaakt.",
                     "Zakelijke contactgegevens van derden: de bedrijven en contactpersonen waaruit de studies in de catalogus bestaan. Zie de aparte sectie hieronder.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyNl: LegalDocument = {
                     "De catalogus, de afrekenpagina en de levering van de gekochte onderzoeken laten werken.",
                     "Permanente toegang geven tot uw aankopen in het gedeelte Mijn aankopen.",
                     "Transactionele meldingen sturen over uw account en uw aankopen.",
-                    "Het CRM laten werken voor de gegevens die u zelf invoert of importeert.",
                 ] },
                 { kind: "paragrafo", texto: "Wij verkopen geen persoonsgegevens van gebruikers en gebruiken uw accountgegevens niet om modellen te trainen." },
             ],
@@ -63,7 +61,7 @@ const privacyNl: LegalDocument = {
                     "Supabase — database, authenticatie en bestandsopslag.",
                     "Mercado Pago — betalingsverwerking.",
                     "Stripe — betalingsverwerking.",
-                    "Vercel — hosting van de applicatie en geaggregeerde meting van gebruik en prestaties, zonder cookies.",
+                    "Eigen server in Finland (Europese Unie) — hosting van de applicatie en geaggregeerde meting van gebruik, uitgevoerd door software op die server zelf, zonder cookies.",
                     "Zoho — mailbox van het contactadres en verzending van de e-mails van de site, zoals de aankoopbevestiging.",
                     "Sentry — vastlegging van technische fouten op de site.",
                 ] },

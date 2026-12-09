@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const termsEn: LegalDocument = {
     title: "Terms of Use",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "aceitacao",
@@ -45,7 +45,6 @@ const termsEn: LegalDocument = {
             heading: "5. Intellectual property",
             blocks: [
                 { kind: "paragrafo", texto: "The studies you purchase are intended for use by your company. Reselling, redistributing or publishing them is not permitted." },
-                { kind: "paragrafo", texto: "The data you import or record in the CRM remains your responsibility. We claim no ownership over it, except as needed to operate the service." },
             ],
         },
         {

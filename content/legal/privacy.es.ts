@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyEs: LegalDocument = {
     title: "Política de Privacidad",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyEs: LegalDocument = {
                     "Datos de pago: identificadores de la transacción en el proveedor de pago. No recibimos ni almacenamos números de tarjeta.",
                     "Datos de uso del sitio: páginas visitadas, país, tipo de dispositivo y navegador, contabilizados de forma agregada y sin cookies. La medición no identifica a quien visita.",
                     "Estudio gratuito: el correo electrónico indicado en el formulario, con el registro de su consentimiento, o, cuando la descarga se hace desde la cuenta, el registro de esa descarga.",
-                    "Datos introducidos por usted en el CRM: contactos, empresas y registros de actividad que importa o crea.",
                     "Datos de contacto profesional de terceros: las empresas y personas de contacto que componen los estudios del catálogo. Véase la sección específica más abajo.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyEs: LegalDocument = {
                     "Operar el catálogo, el pago y la entrega de los estudios adquiridos.",
                     "Dar acceso permanente a sus compras en el área Mis compras.",
                     "Enviar notificaciones transaccionales relacionadas con su cuenta y sus compras.",
-                    "Operar el CRM para los datos que usted mismo crea o importa.",
                 ] },
                 { kind: "paragrafo", texto: "No vendemos datos personales de usuarios y no usamos sus datos de cuenta para entrenar modelos." },
             ],
@@ -63,7 +61,7 @@ const privacyEs: LegalDocument = {
                     "Supabase — base de datos, autenticación y almacenamiento de archivos.",
                     "Mercado Pago — procesamiento de pagos.",
                     "Stripe — procesamiento de pagos.",
-                    "Vercel — alojamiento de la aplicación y medición agregada de uso y de rendimiento, sin cookies.",
+                    "Servidor dedicado en Finlandia (Unión Europea) — alojamiento de la aplicación y medición agregada de uso, realizada con software instalado en el propio servidor, sin cookies.",
                     "Zoho — buzón de la dirección de contacto y envío de los correos del sitio, como la confirmación de compra.",
                     "Sentry — registro de errores técnicos del sitio.",
                 ] },

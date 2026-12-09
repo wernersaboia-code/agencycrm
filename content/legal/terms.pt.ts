@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const termsPt: LegalDocument = {
     title: "Termos de Uso",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "aceitacao",
@@ -45,7 +45,6 @@ const termsPt: LegalDocument = {
             heading: "5. Propriedade intelectual",
             blocks: [
                 { kind: "paragrafo", texto: "Os estudos adquiridos destinam-se ao uso da sua empresa. Não é permitido revendê-los, redistribuí-los ou publicá-los." },
-                { kind: "paragrafo", texto: "Os dados que você importa ou cadastra no CRM permanecem sob sua responsabilidade. Não reivindicamos propriedade sobre eles, exceto no necessário para operar o serviço." },
             ],
         },
         {

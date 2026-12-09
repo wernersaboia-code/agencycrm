@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyFr: LegalDocument = {
     title: "Politique de confidentialité",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyFr: LegalDocument = {
                     "Données de paiement : identifiants de la transaction chez le prestataire de paiement. Nous ne recevons ni ne conservons de numéros de carte.",
                     "Données d'utilisation du site : pages consultées, pays, type d'appareil et navigateur, comptabilisés de manière agrégée et sans cookies. La mesure n'identifie pas les visiteurs.",
                     "Étude gratuite : l'adresse e-mail indiquée dans le formulaire, avec la preuve de votre consentement, ou, lorsque le téléchargement se fait depuis votre compte, l'enregistrement de ce téléchargement.",
-                    "Données que vous saisissez dans le CRM : contacts, entreprises et enregistrements d'activité que vous importez ou créez.",
                     "Données de contact professionnel de tiers : les entreprises et les personnes de contact qui composent les études du catalogue. Voir la section dédiée ci-dessous.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyFr: LegalDocument = {
                     "Faire fonctionner le catalogue, le paiement et la livraison des études acquises.",
                     "Donner un accès permanent à vos achats dans l'espace Mes achats.",
                     "Envoyer les notifications transactionnelles liées à votre compte et à vos achats.",
-                    "Faire fonctionner le CRM pour les données que vous créez ou importez vous-même.",
                 ] },
                 { kind: "paragrafo", texto: "Nous ne vendons pas de données personnelles d'utilisateurs et nous n'utilisons pas vos données de compte pour entraîner des modèles." },
             ],
@@ -63,7 +61,7 @@ const privacyFr: LegalDocument = {
                     "Supabase — base de données, authentification et stockage de fichiers.",
                     "Mercado Pago — traitement des paiements.",
                     "Stripe — traitement des paiements.",
-                    "Vercel — hébergement de l'application et mesure agrégée de l'utilisation et de la performance, sans cookies.",
+                    "Serveur dédié en Finlande (Union européenne) — hébergement de l'application et mesure agrégée de l'utilisation, assurée par un logiciel installé sur ce serveur, sans cookies.",
                     "Zoho — boîte de l'adresse de contact et envoi des e-mails du site, comme la confirmation d'achat.",
                     "Sentry — enregistrement des erreurs techniques du site.",
                 ] },

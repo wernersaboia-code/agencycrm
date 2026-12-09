@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyEn: LegalDocument = {
     title: "Privacy Policy",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyEn: LegalDocument = {
                     "Payment data: transaction identifiers at the payment provider. We neither receive nor store card numbers.",
                     "Site usage data: pages visited, country, device type and browser, counted in aggregate and without cookies. The measurement does not identify who visits.",
                     "Free study: the email address entered in the form, with a record of your consent, or, when the download is made from your account, a record of that download.",
-                    "Data you enter in the CRM: contacts, companies and activity records that you import or create.",
                     "Third-party professional contact data: the companies and contact people that make up the catalogue studies. See the dedicated section below.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyEn: LegalDocument = {
                     "Operating the catalogue, the checkout and the delivery of the studies bought.",
                     "Giving permanent access to your purchases in the My purchases area.",
                     "Sending transactional notifications related to your account and your purchases.",
-                    "Operating the CRM for the data you enter or import yourself.",
                 ] },
                 { kind: "paragrafo", texto: "We do not sell users' personal data and we do not use your account data to train models." },
             ],
@@ -63,7 +61,7 @@ const privacyEn: LegalDocument = {
                     "Supabase — database, authentication and file storage.",
                     "Mercado Pago — payment processing.",
                     "Stripe — payment processing.",
-                    "Vercel — application hosting and aggregate usage and performance measurement, without cookies.",
+                    "Dedicated server in Finland (European Union) — application hosting and aggregate usage measurement, run by software installed on that server, without cookies.",
                     "Zoho — mailbox for the contact address and sending of the site's emails, such as the purchase confirmation.",
                     "Sentry — logging of technical errors on the site.",
                 ] },

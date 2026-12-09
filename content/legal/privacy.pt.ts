@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyPt: LegalDocument = {
     title: "Política de Privacidade",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "responsavel",
@@ -23,7 +23,6 @@ const privacyPt: LegalDocument = {
                     "Dados de pagamento: identificadores da transação no provedor de pagamento. Não recebemos nem armazenamos números de cartão.",
                     "Dados de uso do site: páginas acessadas, país, tipo de dispositivo e navegador, contados de forma agregada e sem cookies. A medição não identifica quem visita.",
                     "Estudo gratuito: o e-mail informado no formulário, com o registro do seu consentimento, ou, quando o download é feito pela conta, o registro desse download.",
-                    "Dados inseridos por você no CRM: contatos, empresas e registros de atividade que você importa ou cadastra.",
                     "Dados de contato profissional de terceiros: as empresas e pessoas de contato que compõem os estudos do catálogo. Ver a seção específica abaixo.",
                 ] },
             ],
@@ -49,7 +48,6 @@ const privacyPt: LegalDocument = {
                     "Operar o catálogo, o checkout e a entrega dos estudos adquiridos.",
                     "Dar acesso permanente às suas compras na área Minhas compras.",
                     "Enviar notificações transacionais relacionadas à sua conta e às suas compras.",
-                    "Operar o CRM para os dados que você mesmo cadastra ou importa.",
                 ] },
                 { kind: "paragrafo", texto: "Não vendemos dados pessoais de usuários e não usamos os seus dados de conta para treinar modelos." },
             ],
@@ -63,7 +61,7 @@ const privacyPt: LegalDocument = {
                     "Supabase — banco de dados, autenticação e armazenamento de arquivos.",
                     "Mercado Pago — processamento de pagamentos.",
                     "Stripe — processamento de pagamentos.",
-                    "Vercel — hospedagem da aplicação e medição agregada de uso e de desempenho, sem cookies.",
+                    "Servidor dedicado na Finlândia (União Europeia) — hospedagem da aplicação e medição agregada de uso, feita por software instalado no próprio servidor, sem cookies.",
                     "Zoho — caixa do endereço de contato e envio dos e-mails do site, como a confirmação de compra.",
                     "Sentry — registro de erros técnicos do site.",
                 ] },

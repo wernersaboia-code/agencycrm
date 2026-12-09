@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const termsIt: LegalDocument = {
     title: "Condizioni d'uso",
-    lastUpdated: "2026-10-13",
+    lastUpdated: "2026-12-09",
     sections: [
         {
             id: "aceitacao",
@@ -45,7 +45,6 @@ const termsIt: LegalDocument = {
             heading: "5. Proprietà intellettuale",
             blocks: [
                 { kind: "paragrafo", texto: "Gli studi acquistati sono destinati all'uso della tua azienda. Non è consentito rivenderli, ridistribuirli o pubblicarli." },
-                { kind: "paragrafo", texto: "I dati che importi o inserisci nel CRM restano sotto la tua responsabilità. Non ne rivendichiamo la proprietà, salvo per quanto necessario a far funzionare il servizio." },
             ],
         },
         {
