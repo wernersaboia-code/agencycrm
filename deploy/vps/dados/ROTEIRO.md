@@ -10,8 +10,8 @@ Foram gerados no computador, e não na VPS, porque a importação roda daqui e p
 ## Instalar e ensaiar (o site continua no Supabase)
 
 **Feito em 08.12:** passos 1 a 6 e 9. Verificação 18/18, importação em 8 min, backup local em 17 s e restauração
-conferida na VPS, com 1,6 a 1,7 GB de memória ainda disponíveis. **Ensaio do build (8)** passou em 08.12 e de novo em 10.12 sobre 38c476b (run 48607359242). **Faltam:** 7 (R2: bucket, token e endpoint no `r2-rclone.conf`) e 10. Os dados do
-ensaio seguem na VPS, porque o passo 8 precisa deles.
+conferida na VPS, com 1,6 a 1,7 GB de memória ainda disponíveis. **Ensaio do build (8)** passou em 08.12 e de novo em 10.12 sobre 38c476b (run 48607359242).
+**Feito em 10.12:** 7 (R2: `backup.sh completo` em 20 s, 3 arquivos cifrados no bucket, banco baixado e decifrado no PC com sha256 igual ao da VPS) e 10 (banco zerado, `backups/` vazia, verificação 18/18). **Instalação concluída; falta só a troca.** No R2 fica a cópia cifrada do ensaio em `2026/12/10/`.
 
 1. [VPS] `free -m; df -h /`. Parar se `available` < 700 MB ou disco livre < 5 GB.
 2. [PC] Enviar:
