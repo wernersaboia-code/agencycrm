@@ -38,6 +38,11 @@ conferida na VPS, com 1,6 a 1,7 GB de memória ainda disponíveis. **Ensaio do b
 
 **12.12, 17h25 UTC:** "pode trocar" dado. Passos 1 a 4 feitos: volta guardada (d0bbf5d), manutenção ligada,
 exportação em 6 min (325 arquivos), importação em 8 min conferida, `ENV_PRODUCTION` recadastrado.
+**TROCA CONCLUÍDA às 18h57 UTC** (1h32 de manutenção): deploy 04c9477 (run 49005699155); conferidos login do Werner,
+"Minhas compras", download de PDF e comprovante pelo `/storage` novo, admin e checkout até a tela da Stripe live.
+Hash dos 222 metaTitle/metaDescription igual nos dois bancos. Crons religados, os do `backup.sh` instalados, backup
+completo no R2 em 18 s. Nenhum evento da Stripe na janela; nenhum pedido do Mercado Pago.
+Volta guardada na VPS (`easyprospect-volta:supabase`, `*.supabase`) e no PC (`$N/site-supabase.env`).
 
 1. [VPS] `bash volta.sh guardar`. Comentar os crons do site no `crontab -e`.
 2. [VPS] `bash caddy.sh manutencao`. POST em `/api/checkout/stripe/webhook` → 503.
