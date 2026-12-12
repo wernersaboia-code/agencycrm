@@ -80,7 +80,6 @@ export default async function AppRootLayout({
             suppressHydrationWarning
         >
         <head>
-            <link rel="preconnect" href="https://api.supabase.co" />
             <link rel="preconnect" href="https://flagcdn.com" />
             <link rel="preconnect" href="https://api.paypal.com" />
         </head>
