@@ -117,7 +117,6 @@ export default async function MarketplaceLayout({
         <html lang={htmlLangFor(locale as Locale)} dir={dirForLocale(locale as Locale)} suppressHydrationWarning>
         <head>
             <link rel="preconnect" href="https://flagcdn.com" />
-            <link rel="preconnect" href="https://api.paypal.com" />
         </head>
         <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
         <JsonLd data={buildOrganizationSchema()} />
