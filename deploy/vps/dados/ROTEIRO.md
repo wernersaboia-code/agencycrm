@@ -36,6 +36,9 @@ conferida na VPS, com 1,6 a 1,7 GB de memória ainda disponíveis. **Ensaio do b
 
 ## 12.12: a troca (só com o "pode trocar" do Werner)
 
+**12.12, 17h25 UTC:** "pode trocar" dado. Passos 1 a 4 feitos: volta guardada (d0bbf5d), manutenção ligada,
+exportação em 6 min (325 arquivos), importação em 8 min conferida, `ENV_PRODUCTION` recadastrado.
+
 1. [VPS] `bash volta.sh guardar`. Comentar os crons do site no `crontab -e`.
 2. [VPS] `bash caddy.sh manutencao`. POST em `/api/checkout/stripe/webhook` → 503.
 3. [PC] `node deploy/vps/dados/exportar.mjs --env .env.production.vps --destino C:/Users/werne/Backups/easyprospect-2026-12-12`
