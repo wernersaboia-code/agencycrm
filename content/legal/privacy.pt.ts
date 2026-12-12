@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyPt: LegalDocument = {
     title: "Política de Privacidade",
-    lastUpdated: "2026-12-09",
+    lastUpdated: "2026-12-12",
     sections: [
         {
             id: "responsavel",
@@ -18,7 +18,7 @@ const privacyPt: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Tratamos as informações necessárias para operar o serviço:" },
                 { kind: "lista", itens: [
-                    "Dados de conta: nome, e-mail e avatar, fornecidos por você no cadastro e gerenciados pelo Supabase Auth.",
+                    "Dados de conta: nome, e-mail e avatar, fornecidos por você no cadastro e guardados no nosso próprio sistema de autenticação.",
                     "Dados de compra: itens adquiridos, valor, moeda e histórico de download.",
                     "Dados de pagamento: identificadores da transação no provedor de pagamento. Não recebemos nem armazenamos números de cartão.",
                     "Dados de uso do site: páginas acessadas, país, tipo de dispositivo e navegador, contados de forma agregada e sem cookies. A medição não identifica quem visita.",
@@ -58,10 +58,10 @@ const privacyPt: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Utilizamos prestadores de serviço para operações específicas, cada um com acesso apenas ao necessário:" },
                 { kind: "lista", itens: [
-                    "Supabase — banco de dados, autenticação e armazenamento de arquivos.",
                     "Mercado Pago — processamento de pagamentos.",
                     "Stripe — processamento de pagamentos.",
-                    "Hetzner — servidor na Finlândia (União Europeia) para hospedagem da aplicação e medição agregada de uso, feita por software instalado no próprio servidor, sem cookies.",
+                    "Hetzner — servidor na Finlândia (União Europeia) para hospedagem da aplicação, do banco de dados, da autenticação e dos arquivos, e para medição agregada de uso, feita por software instalado no próprio servidor, sem cookies.",
+                    "Cloudflare — armazenamento das cópias de segurança, cifradas antes do envio, de modo que a Cloudflare não tem acesso ao conteúdo.",
                     "Zoho — caixa do endereço de contato e envio dos e-mails do site, como a confirmação de compra.",
                     "Sentry — registro de erros técnicos do site.",
                 ] },
@@ -71,8 +71,8 @@ const privacyPt: LegalDocument = {
             id: "transferencias",
             heading: "6. Transferências internacionais",
             blocks: [
-                { kind: "paragrafo", texto: "O banco de dados está hospedado no Brasil. Os demais prestadores listados acima operam infraestrutura em vários países, incluindo Estados Unidos e União Europeia." },
-                { kind: "paragrafo", texto: "Se você está na União Europeia, isso significa que seus dados podem ser tratados fora do Espaço Econômico Europeu. O Brasil não possui, nesta data, decisão de adequação da Comissão Europeia." },
+                { kind: "paragrafo", texto: "O banco de dados, a autenticação e os arquivos ficam no servidor da Hetzner na Finlândia, dentro da União Europeia. Os demais prestadores listados acima operam infraestrutura em vários países, incluindo Estados Unidos e União Europeia." },
+                { kind: "paragrafo", texto: "Se você está na União Europeia, isso significa que parte dos seus dados pode ser tratada por esses prestadores fora do Espaço Econômico Europeu." },
             ],
         },
         {

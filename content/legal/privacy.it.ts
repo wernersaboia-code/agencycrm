@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyIt: LegalDocument = {
     title: "Informativa sulla privacy",
-    lastUpdated: "2026-12-09",
+    lastUpdated: "2026-12-12",
     sections: [
         {
             id: "responsavel",
@@ -18,7 +18,7 @@ const privacyIt: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Trattiamo le informazioni necessarie per far funzionare il servizio:" },
                 { kind: "lista", itens: [
-                    "Dati dell'account: nome, e-mail e avatar, forniti da te in fase di registrazione e gestiti da Supabase Auth.",
+                    "Dati dell'account: nome, e-mail e avatar, forniti da te in fase di registrazione e conservati nel nostro sistema di autenticazione.",
                     "Dati di acquisto: articoli acquistati, importo, valuta e cronologia dei download.",
                     "Dati di pagamento: identificativi della transazione presso il fornitore di pagamento. Non riceviamo né conserviamo numeri di carta.",
                     "Dati di utilizzo del sito: pagine visitate, paese, tipo di dispositivo e browser, conteggiati in forma aggregata e senza cookie. La misurazione non identifica chi visita.",
@@ -58,10 +58,10 @@ const privacyIt: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Ci avvaliamo di fornitori per operazioni specifiche, ciascuno con accesso solo a quanto necessario:" },
                 { kind: "lista", itens: [
-                    "Supabase — database, autenticazione e archiviazione dei file.",
                     "Mercado Pago — elaborazione dei pagamenti.",
                     "Stripe — elaborazione dei pagamenti.",
-                    "Hetzner — server in Finlandia (Unione europea) per l'hosting dell'applicazione e la misurazione aggregata dell'uso, svolta da un software installato sullo stesso server, senza cookie.",
+                    "Hetzner — server in Finlandia (Unione europea) per l'hosting dell'applicazione, del database, dell'autenticazione e dei file, e per la misurazione aggregata dell'uso, svolta da un software installato sullo stesso server, senza cookie.",
+                    "Cloudflare — archiviazione delle copie di backup, cifrate prima dell'invio, in modo che Cloudflare non abbia accesso al loro contenuto.",
                     "Zoho — casella dell'indirizzo di contatto e invio delle e-mail del sito, come la conferma d'acquisto.",
                     "Sentry — registrazione degli errori tecnici del sito.",
                 ] },
@@ -71,8 +71,8 @@ const privacyIt: LegalDocument = {
             id: "transferencias",
             heading: "6. Trasferimenti internazionali",
             blocks: [
-                { kind: "paragrafo", texto: "Il database è ospitato in Brasile. Gli altri fornitori elencati sopra gestiscono infrastrutture in vari paesi, tra cui Stati Uniti e Unione Europea." },
-                { kind: "paragrafo", texto: "Se ti trovi nell'Unione Europea, questo significa che i tuoi dati possono essere trattati fuori dallo Spazio economico europeo. Alla data odierna il Brasile non è oggetto di una decisione di adeguatezza della Commissione europea." },
+                { kind: "paragrafo", texto: "Il database, l'autenticazione e i file si trovano sul server di Hetzner in Finlandia, all'interno dell'Unione Europea. Gli altri fornitori elencati sopra gestiscono infrastrutture in vari paesi, tra cui Stati Uniti e Unione Europea." },
+                { kind: "paragrafo", texto: "Se ti trovi nell'Unione Europea, questo significa che una parte dei tuoi dati può essere trattata da questi fornitori fuori dallo Spazio economico europeo." },
             ],
         },
         {

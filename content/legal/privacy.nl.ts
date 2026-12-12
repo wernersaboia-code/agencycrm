@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyNl: LegalDocument = {
     title: "Privacyverklaring",
-    lastUpdated: "2026-12-09",
+    lastUpdated: "2026-12-12",
     sections: [
         {
             id: "responsavel",
@@ -18,7 +18,7 @@ const privacyNl: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Wij verwerken de informatie die nodig is om de dienst te laten werken:" },
                 { kind: "lista", itens: [
-                    "Accountgegevens: naam, e-mailadres en avatar, door u opgegeven bij de registratie en beheerd door Supabase Auth.",
+                    "Accountgegevens: naam, e-mailadres en avatar, door u opgegeven bij de registratie en opgeslagen in ons eigen authenticatiesysteem.",
                     "Aankoopgegevens: gekochte items, bedrag, valuta en downloadgeschiedenis.",
                     "Betaalgegevens: transactiekenmerken bij de betaaldienstverlener. Wij ontvangen en bewaren geen kaartnummers.",
                     "Gebruiksgegevens van de site: bezochte pagina's, land, type apparaat en browser, geaggregeerd en zonder cookies geteld. De meting identificeert bezoekers niet.",
@@ -58,10 +58,10 @@ const privacyNl: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "Wij schakelen dienstverleners in voor specifieke taken, elk met toegang tot alleen wat nodig is:" },
                 { kind: "lista", itens: [
-                    "Supabase — database, authenticatie en bestandsopslag.",
                     "Mercado Pago — betalingsverwerking.",
                     "Stripe — betalingsverwerking.",
-                    "Hetzner — server in Finland (Europese Unie) voor de hosting van de applicatie en de geaggregeerde meting van gebruik, uitgevoerd door software op die server zelf, zonder cookies.",
+                    "Hetzner — server in Finland (Europese Unie) voor de hosting van de applicatie, de database, de authenticatie en de bestanden, en voor de geaggregeerde meting van gebruik, uitgevoerd door software op die server zelf, zonder cookies.",
+                    "Cloudflare — opslag van back-ups, die vóór verzending worden versleuteld, zodat Cloudflare geen toegang heeft tot de inhoud.",
                     "Zoho — mailbox van het contactadres en verzending van de e-mails van de site, zoals de aankoopbevestiging.",
                     "Sentry — vastlegging van technische fouten op de site.",
                 ] },
@@ -71,8 +71,8 @@ const privacyNl: LegalDocument = {
             id: "transferencias",
             heading: "6. Internationale doorgiften",
             blocks: [
-                { kind: "paragrafo", texto: "De database wordt gehost in Brazilië. De overige hierboven genoemde dienstverleners gebruiken infrastructuur in verschillende landen, waaronder de Verenigde Staten en de Europese Unie." },
-                { kind: "paragrafo", texto: "Bevindt u zich in de Europese Unie, dan betekent dit dat uw gegevens buiten de Europese Economische Ruimte kunnen worden verwerkt. Voor Brazilië bestaat op dit moment geen adequaatheidsbesluit van de Europese Commissie." },
+                { kind: "paragrafo", texto: "De database, de authenticatie en de bestanden staan op de server van Hetzner in Finland, binnen de Europese Unie. De overige hierboven genoemde dienstverleners gebruiken infrastructuur in verschillende landen, waaronder de Verenigde Staten en de Europese Unie." },
+                { kind: "paragrafo", texto: "Bevindt u zich in de Europese Unie, dan betekent dit dat een deel van uw gegevens door die dienstverleners buiten de Europese Economische Ruimte kan worden verwerkt." },
             ],
         },
         {

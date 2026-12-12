@@ -2,7 +2,7 @@ import type { LegalDocument } from "./types"
 
 const privacyEn: LegalDocument = {
     title: "Privacy Policy",
-    lastUpdated: "2026-12-09",
+    lastUpdated: "2026-12-12",
     sections: [
         {
             id: "responsavel",
@@ -18,7 +18,7 @@ const privacyEn: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "We process the information needed to operate the service:" },
                 { kind: "lista", itens: [
-                    "Account data: name, email and avatar, provided by you at sign-up and managed by Supabase Auth.",
+                    "Account data: name, email and avatar, provided by you at sign-up and stored in our own authentication system.",
                     "Purchase data: items bought, amount, currency and download history.",
                     "Payment data: transaction identifiers at the payment provider. We neither receive nor store card numbers.",
                     "Site usage data: pages visited, country, device type and browser, counted in aggregate and without cookies. The measurement does not identify who visits.",
@@ -58,10 +58,10 @@ const privacyEn: LegalDocument = {
             blocks: [
                 { kind: "paragrafo", texto: "We use service providers for specific operations, each with access only to what is necessary:" },
                 { kind: "lista", itens: [
-                    "Supabase — database, authentication and file storage.",
                     "Mercado Pago — payment processing.",
                     "Stripe — payment processing.",
-                    "Hetzner — server in Finland (European Union) for application hosting and aggregate usage measurement, run by software installed on that server, without cookies.",
+                    "Hetzner — server in Finland (European Union) for hosting the application, database, authentication and files, and for aggregate usage measurement, run by software installed on that server, without cookies.",
+                    "Cloudflare — storage of backup copies, encrypted before upload, so Cloudflare has no access to their content.",
                     "Zoho — mailbox for the contact address and sending of the site's emails, such as the purchase confirmation.",
                     "Sentry — logging of technical errors on the site.",
                 ] },
@@ -71,8 +71,8 @@ const privacyEn: LegalDocument = {
             id: "transferencias",
             heading: "6. International transfers",
             blocks: [
-                { kind: "paragrafo", texto: "The database is hosted in Brazil. The other providers listed above run infrastructure in several countries, including the United States and the European Union." },
-                { kind: "paragrafo", texto: "If you are in the European Union, this means your data may be processed outside the European Economic Area. As of this date, Brazil is not covered by an adequacy decision of the European Commission." },
+                { kind: "paragrafo", texto: "The database, authentication and files are on Hetzner's server in Finland, within the European Union. The other providers listed above run infrastructure in several countries, including the United States and the European Union." },
+                { kind: "paragrafo", texto: "If you are in the European Union, this means some of your data may be processed by those providers outside the European Economic Area." },
             ],
         },
         {
