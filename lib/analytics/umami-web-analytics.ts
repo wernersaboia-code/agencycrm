@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache"
 import { agruparPorEstudo, paginasDoEstudo } from "@/lib/analytics/visitas-por-estudo"
 import { REGEX_CHECKOUT, REGEX_FICHA } from "@/lib/analytics/funil"
 import { DOMINIOS_DE_IA, agruparPorAssistente } from "@/lib/analytics/origens-ia"
+import { DOMINIOS_PROPRIOS, condicaoDeTrafego, type TipoDeTrafego } from "@/lib/analytics/trafego-robo"
 import type {
     VercelAnalyticsFilters,
     VercelAnalyticsRow,
@@ -30,9 +31,6 @@ import type {
  */
 
 const FUSO = "America/Fortaleza"
-
-/** Domínios do próprio site: navegação interna não é origem de tráfego. */
-const DOMINIOS_PROPRIOS = ["www.easyprospect.com.br", "easyprospect.com.br"]
 
 let pool: Pool | null = null
 
@@ -111,10 +109,12 @@ function valorGravado(dimensao: Dimensao, rotulo: string): string | null {
 class Consulta {
     readonly condicoes: string[] = []
     readonly valores: unknown[] = []
+    private readonly desde: string
 
     constructor(desde: Date, ate: Date) {
         this.condicoes.push("e.event_type = 1")
-        this.condicoes.push(`e.created_at >= ${this.param(desde)}`)
+        this.desde = this.param(desde)
+        this.condicoes.push(`e.created_at >= ${this.desde}`)
         this.condicoes.push(`e.created_at < ${this.param(ate)}`)
     }
 
@@ -128,6 +128,13 @@ class Consulta {
         const coluna = dimensao === "referrer" ? this.origem() : COLUNAS[dimensao]
         const valor = valorGravado(dimensao, rotulo)
         this.condicoes.push(valor === null ? `(${coluna} IS NULL OR ${coluna} = '')` : `${coluna} = ${this.param(valor)}`)
+        return this
+    }
+
+    /** Pessoas, prováveis robôs ou tudo (lib/analytics/trafego-robo.ts). */
+    trafego(tipo: TipoDeTrafego | undefined) {
+        const condicao = condicaoDeTrafego("e.session_id", tipo, this.desde)
+        if (condicao) this.condicoes.push(condicao)
         return this
     }
 
@@ -221,9 +228,10 @@ const getCachedUmamiWebAnalytics = unstable_cache(
                 .igual("device", filters.device)
                 .igual("browser", filters.browser)
                 .igual("referrer", filters.referrer)
+                .trafego(filters.traffic)
             return filters.study ? q.paginas(paginasDoEstudo(filters.study)) : q
         }
-        const semFiltro = () => new Consulta(desde, ate)
+        const semFiltro = () => new Consulta(desde, ate).trafego(filters.traffic)
         const temFiltro = Boolean(filters.path || filters.country || filters.device || filters.browser || filters.referrer || filters.study)
 
         try {
@@ -308,7 +316,7 @@ const getCachedUmamiWebAnalytics = unstable_cache(
             return vazio("error", filters.days)
         }
     },
-    ["umami-web-analytics-v1"],
+    ["umami-web-analytics-v2"],
     { revalidate: 60 }
 )
 
@@ -322,7 +330,7 @@ export type UmamiFunil =
  * filtros de página, país etc. da tela não se aplicam ao funil.
  */
 const getCachedUmamiFunil = unstable_cache(
-    async (days: number): Promise<UmamiFunil> => {
+    async (days: number, traffic?: TipoDeTrafego): Promise<UmamiFunil> => {
         const url = process.env.UMAMI_DATABASE_URL
         if (!url) return { status: "not_configured" }
         const ate = new Date()
@@ -335,7 +343,8 @@ const getCachedUmamiFunil = unstable_cache(
                     count(DISTINCT session_id) FILTER (WHERE event_type = 1 AND url_path ~ $4) AS checkout,
                     count(DISTINCT session_id) FILTER (WHERE event_type = 2 AND url_path ~ $4) AS pagamento
                  FROM ep_website_event
-                 WHERE created_at >= $1 AND created_at < $2`,
+                 WHERE created_at >= $1 AND created_at < $2
+                 ${traffic ? `AND ${condicaoDeTrafego("session_id", traffic, "$1")}` : ""}`,
                 [desde, ate, REGEX_FICHA, REGEX_CHECKOUT]
             )
             const linha = rows[0] ?? {}
@@ -351,7 +360,7 @@ const getCachedUmamiFunil = unstable_cache(
             return { status: "error" }
         }
     },
-    ["umami-funil-v1"],
+    ["umami-funil-v2"],
     { revalidate: 60 }
 )
 
@@ -429,8 +438,41 @@ export async function getUmamiOrigensDeIA(days: number): Promise<UmamiOrigensDeI
     return getCachedUmamiOrigensDeIA(days)
 }
 
-export async function getUmamiFunil(days: number): Promise<UmamiFunil> {
-    return getCachedUmamiFunil(days)
+export async function getUmamiFunil(days: number, traffic?: TipoDeTrafego): Promise<UmamiFunil> {
+    return traffic ? getCachedUmamiFunil(days, traffic) : getCachedUmamiFunil(days)
+}
+
+export type UmamiDivisaoDeTrafego = { status: "ready"; people: number; bots: number } | { status: "not_configured" | "error" }
+
+/** Visitantes do período separados em pessoas e prováveis robôs (só o período vale). */
+const getCachedUmamiDivisao = unstable_cache(
+    async (days: number): Promise<UmamiDivisaoDeTrafego> => {
+        const url = process.env.UMAMI_DATABASE_URL
+        if (!url) return { status: "not_configured" }
+        const ate = new Date()
+        const desde = new Date(ate.getTime() - days * 24 * 60 * 60 * 1000)
+        try {
+            const { rows } = await getPool(url).query<{ total: string; bots: string }>(
+                `SELECT count(DISTINCT session_id) AS total,
+                        count(DISTINCT session_id) FILTER (WHERE ${condicaoDeTrafego("session_id", "bots", "$1")}) AS bots
+                 FROM ep_website_event
+                 WHERE event_type = 1 AND created_at >= $1 AND created_at < $2`,
+                [desde, ate]
+            )
+            const total = Number(rows[0]?.total ?? 0)
+            const bots = Number(rows[0]?.bots ?? 0)
+            return { status: "ready", people: total - bots, bots }
+        } catch (error) {
+            console.error("[umami-analytics] Falha ao separar pessoas e robôs:", error)
+            return { status: "error" }
+        }
+    },
+    ["umami-divisao-trafego-v1"],
+    { revalidate: 60 }
+)
+
+export async function getUmamiDivisaoDeTrafego(days: number): Promise<UmamiDivisaoDeTrafego> {
+    return getCachedUmamiDivisao(days)
 }
 
 export async function getUmamiWebAnalytics(filters: VercelAnalyticsFilters = { days: 30 }, janela?: UmamiWindow) {

@@ -7,7 +7,8 @@ import { CountryAnalytics } from "@/components/admin/country-analytics"
 import { AnalyticsRanking, AnalyticsTabbedRanking } from "@/components/admin/analytics-ranking"
 import { getAdminLocale, getAdminTranslations } from "@/lib/i18n/admin-locale"
 import { getVercelWebAnalytics, type VercelAnalyticsFilters } from "@/lib/analytics/vercel-web-analytics"
-import { getUmamiFunil, getUmamiOrigensDeIA, getUmamiWebAnalytics, type UmamiOrigensDeIA } from "@/lib/analytics/umami-web-analytics"
+import { getUmamiDivisaoDeTrafego, getUmamiFunil, getUmamiOrigensDeIA, getUmamiWebAnalytics, type UmamiOrigensDeIA } from "@/lib/analytics/umami-web-analytics"
+import { tipoDeTrafegoDaTela } from "@/lib/analytics/trafego-robo"
 import { montarFunil } from "@/lib/analytics/funil"
 import { FunilDeCompra } from "@/components/admin/funil-de-compra"
 import { htmlLangFor } from "@/lib/i18n/locales"
@@ -46,8 +47,10 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
         browser: selected(params.browser, 80),
         referrer: selected(params.referrer),
         study: selected(params.study),
+        // Só o Umami separa robôs; sem parâmetro, a tela mostra pessoas.
+        traffic: usaUmami() ? tipoDeTrafegoDaTela(params.traffic) : undefined,
     }
-    const [data, locale, t, estudos, funil, origensDeIA] = await Promise.all([
+    const [data, locale, t, estudos, funil, origensDeIA, divisao] = await Promise.all([
         usaUmami() ? getUmamiWebAnalytics(filters) : getVercelWebAnalytics(filters),
         getAdminLocale(),
         getAdminTranslations("admin.analytics"),
@@ -58,8 +61,9 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
             select: { slug: true, name: true },
             orderBy: { name: "asc" },
         }),
-        usaUmami() ? carregarFunil(days) : null,
+        usaUmami() ? carregarFunil(days, filters.traffic) : null,
         usaUmami() ? getUmamiOrigensDeIA(days) : null,
+        usaUmami() ? getUmamiDivisaoDeTrafego(days) : null,
     ])
     const nomeDoEstudo = new Map(estudos.map((estudo) => [estudo.slug, estudo.name]))
     const linhasDeEstudo = data.studies.map((estudo) => linhaDeEstudo(estudo, nomeDoEstudo))
@@ -75,6 +79,9 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
                 <CardHeader><CardTitle className="text-base">{t("filters")}</CardTitle></CardHeader>
                 <CardContent>
                     <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                        {umami && (
+                            <label className="space-y-1 text-sm font-medium"><span>{t("traffic")}</span><select name="traffic" defaultValue={filters.traffic ?? "all"} className="h-10 w-full rounded-md border bg-background px-3 text-sm"><option value="people">{t("trafficPeople")}</option><option value="bots">{t("trafficBots")}</option><option value="all">{t("trafficAll")}</option></select></label>
+                        )}
                         <FilterSelect name="days" label={t("period")} value={String(days)} allLabel={t("all")} options={[{ value: "1", label: t("last24Hours") }, ...[7, 30, 90].map((count) => ({ value: String(count), label: t("days", { count }) }))]} />
                         <FilterSelect name="study" label={t("study")} value={filters.study} allLabel={t("all")} options={estudos.map((estudo) => ({ value: estudo.slug, label: estudo.name }))} />
                         <FilterSelect name="path" label={t("page")} value={filters.path} allLabel={t("all")} options={data.filterOptions.pages.map((value) => ({ value, label: value }))} />
@@ -108,6 +115,9 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
                         </>
                     )}
                     <p className="text-sm text-muted-foreground">{t("teamExcluded")}</p>
+                    {divisao?.status === "ready" && (
+                        <p className="text-sm text-muted-foreground">{t("trafficSplit", { people: divisao.people, bots: divisao.bots })} {t("trafficRule")}</p>
+                    )}
                     {funil && (
                         <FunilDeCompra
                             titulo={t("funnelTitle")}
@@ -139,10 +149,10 @@ export default async function WebAnalyticsPage({ searchParams }: { searchParams:
  * Funil de compra (lib/analytics/funil.ts): quatro etapas do Umami e as compras
  * pagas do banco, no mesmo período. Sem o Umami respondendo, o cartão some.
  */
-async function carregarFunil(days: number) {
+async function carregarFunil(days: number, traffic?: "people" | "bots") {
     const desde = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
     const [umami, pagas] = await Promise.all([
-        getUmamiFunil(days),
+        getUmamiFunil(days, traffic),
         prisma.purchase.count({ where: { status: "paid", isTest: false, paidAt: { gte: desde } } }),
     ])
     if (umami.status !== "ready") return null

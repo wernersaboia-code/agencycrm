@@ -55,6 +55,8 @@ export type VercelAnalyticsFilters = {
     referrer?: string
     /** Slug do estudo: soma as páginas dele em todos os idiomas. */
     study?: string
+    /** Só no Umami: pessoas ou prováveis robôs (lib/analytics/trafego-robo.ts); ausente = tudo. */
+    traffic?: "people" | "bots"
 }
 
 type ApiRow = Record<string, unknown> & {
