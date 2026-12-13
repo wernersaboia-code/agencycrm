@@ -89,3 +89,21 @@ export function origemDoMetadata(meta: Record<string, unknown> | null | undefine
     })
     return { origem, utm }
 }
+
+/**
+ * O mesmo endereco com a utm da visita acrescentada. E assim que a origem
+ * atravessa do funil (layout com idioma) para /sign-in e /sign-up, que tem
+ * outro root layout: pela URL, nunca por cookie ou storage. Utm que o
+ * endereco ja traz e respeitada.
+ */
+export function comUtm(href: string, utm: UtmDoCadastro | null): string {
+    if (!utm) return href
+    const [semHash, hash] = href.split("#", 2)
+    const [caminho, query = ""] = semHash.split("?", 2)
+    const params = new URLSearchParams(query)
+    if (params.has("utm_source") || params.has("utm_medium") || params.has("utm_campaign")) return href
+    if (utm.source) params.set("utm_source", utm.source)
+    if (utm.medium) params.set("utm_medium", utm.medium)
+    if (utm.campaign) params.set("utm_campaign", utm.campaign)
+    return `${caminho}?${params.toString()}${hash !== undefined ? `#${hash}` : ""}`
+}

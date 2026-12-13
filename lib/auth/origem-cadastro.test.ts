@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { limparUtm, metadataDeOrigem, origemDoMetadata, utmDaUrl } from "./origem-cadastro"
+import { comUtm, limparUtm, metadataDeOrigem, origemDoMetadata, utmDaUrl } from "./origem-cadastro"
 
 describe("utmDaUrl", () => {
     it("le as tres utm da query string", () => {
@@ -50,5 +50,28 @@ describe("metadata de ida e volta", () => {
 
     it("origem fora da lista e descartada", () => {
         expect(origemDoMetadata({ origem_declarada: "tiktok" }).origem).toBeNull()
+    })
+})
+
+describe("comUtm", () => {
+    const utm = { source: "linkedin", medium: "post", campaign: null }
+
+    it("acrescenta a utm mantendo a query que ja existe", () => {
+        expect(comUtm("/sign-in?redirect=/checkout&lang=de", utm)).toBe(
+            "/sign-in?redirect=%2Fcheckout&lang=de&utm_source=linkedin&utm_medium=post"
+        )
+        expect(comUtm("/sign-up", utm)).toBe("/sign-up?utm_source=linkedin&utm_medium=post")
+    })
+
+    it("sem utm, o endereco fica igual", () => {
+        expect(comUtm("/sign-up?lang=de", null)).toBe("/sign-up?lang=de")
+    })
+
+    it("nao sobrescreve utm que o endereco ja traz", () => {
+        expect(comUtm("/sign-up?utm_source=grupos", utm)).toBe("/sign-up?utm_source=grupos")
+    })
+
+    it("preserva a ancora", () => {
+        expect(comUtm("/sign-up?lang=pt#form", utm)).toBe("/sign-up?lang=pt&utm_source=linkedin&utm_medium=post#form")
     })
 })

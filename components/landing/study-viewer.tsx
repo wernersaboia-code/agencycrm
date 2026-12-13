@@ -6,6 +6,7 @@ import { ExternalLink, FileText } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
+import { useHrefComUtm } from "@/components/analytics/utm-da-visita"
 import {
     Dialog,
     DialogContent,
@@ -51,6 +52,7 @@ export function StudyViewer({
 }) {
     const t = useTranslations("landing.freeSample")
     const pdfUrl = "/api/free-sample/pdf"
+    const signUpHrefComUtm = useHrefComUtm(signUpHref)
     const reduce = useReducedMotion()
     const [index, setIndex] = useState(0)
     const [paused, setPaused] = useState(false)
@@ -149,7 +151,7 @@ export function StudyViewer({
                         <p className="mt-4 text-sm text-muted-foreground">
                             {signUpText}{" "}
                             <a
-                                href={signUpHref}
+                                href={signUpHrefComUtm}
                                 className="font-medium text-brand-accent-strong underline underline-offset-4 hover:no-underline"
                             >
                                 {signUpCta}

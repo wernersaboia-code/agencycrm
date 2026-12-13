@@ -21,6 +21,7 @@ import { MarketplaceFooter } from "@/components/marketplace/marketplace-footer"
 import { SyncLocaleCookie } from "@/components/marketplace/sync-locale-cookie"
 import { CartProvider } from "@/contexts/cart-context"
 import { CartDrawer } from "@/components/marketplace/cart-drawer"
+import { UtmDaVisitaProvider } from "@/components/analytics/utm-da-visita"
 
 export async function generateMetadata({
     params,
@@ -130,6 +131,7 @@ export default async function MarketplaceLayout({
         <Providers>
             <NextIntlClientProvider locale={locale} messages={semTextosDoAdmin(messages)}>
                 <CartProvider>
+                    <UtmDaVisitaProvider>
                     <div className="min-h-screen flex flex-col">
                         <Suspense fallback={<div className="h-16 bg-background border-b" />}>
                             <MarketplaceHeader />
@@ -146,6 +148,7 @@ export default async function MarketplaceLayout({
                         {/* Cart Drawer - Global */}
                         <CartDrawer />
                     </div>
+                    </UtmDaVisitaProvider>
                 </CartProvider>
             </NextIntlClientProvider>
         </Providers>

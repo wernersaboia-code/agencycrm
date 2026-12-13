@@ -13,6 +13,7 @@ import { CurrencySwitcher } from "@/components/marketplace/currency-switcher"
 import { LocaleSwitcher } from "@/components/marketplace/locale-switcher"
 import { ThemeToggle } from "@/components/marketplace/theme-toggle"
 import { useAuth } from "@/hooks/useAuth"
+import { useHrefComUtm } from "@/components/analytics/utm-da-visita"
 import { useState } from "react"
 import {
     Sheet,
@@ -34,6 +35,8 @@ export function MarketplaceHeader() {
     const router = useRouter()
     const t = useTranslations("nav")
     const locale = useLocale()
+    // Leva a utm da visita ate o login, e dali ao cadastro (ver utm-da-visita).
+    const loginHref = useHrefComUtm(`/sign-in?lang=${locale}`)
 
     // O id da âncora ainda não tem tradução para todos os locales; a rota em
     // si (que carrega o prefixo de idioma) vem do wrapper de navegação.
@@ -151,7 +154,7 @@ export function MarketplaceHeader() {
                                 </DropdownMenu>
                             ) : (
                                 <Button variant="outline" size="sm" asChild>
-                                    <Link href={`/sign-in?lang=${locale}`} aria-label={t("login")}>
+                                    <Link href={loginHref} aria-label={t("login")}>
                                         <User className="h-4 w-4" />
                                         <span className="hidden sm:inline">{t("login")}</span>
                                     </Link>
@@ -221,7 +224,7 @@ export function MarketplaceHeader() {
                                     <>
                                         <hr />
                                         <SheetClose asChild>
-                                            <Link href="/sign-in" className="text-lg font-medium">
+                                            <Link href={loginHref} className="text-lg font-medium">
                                                 {t("login")}
                                             </Link>
                                         </SheetClose>

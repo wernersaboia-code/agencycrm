@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/card"
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales"
 import { PASSWORD_MIN_LENGTH, validarSenha, type PasswordProblem } from "@/lib/auth/password-policy"
-import { ORIGENS_DECLARADAS, utmDaUrl, type OrigemDeclarada } from "@/lib/auth/origem-cadastro"
+import { ORIGENS_DECLARADAS, comUtm, utmDaUrl, type OrigemDeclarada } from "@/lib/auth/origem-cadastro"
+import { useBuscaDaPagina } from "@/components/analytics/utm-da-visita"
 
 // A variante "CRM" saiu daqui: o CRM foi desabilitado para uso externo, e a
 // tela de login ja tinha fechado essa porta (area `crm` com visivel: false).
@@ -52,7 +53,10 @@ export function SignUpForm({
 
     // Preserva o idioma ao pular entre sign-up e sign-in.
     const langSuffix = locale !== DEFAULT_LOCALE ? `?lang=${locale}` : ""
-    const signInHref = `/sign-in${langSuffix}`
+    // A utm desta tela: vai no cadastro e no link de volta ao login, para
+    // quem alterna entre os dois nao perder a origem.
+    const utmDaTela = utmDaUrl(useBuscaDaPagina())
+    const signInHref = comUtm(`/sign-in${langSuffix}`, utmDaTela)
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault()
@@ -79,9 +83,8 @@ export function SignUpForm({
                     password,
                     locale,
                     origem: origem || undefined,
-                    // Lida da URL agora, sem guardar nada no navegador: so
-                    // existe quando o link da campanha traz direto ao cadastro.
-                    utm: utmDaUrl(window.location.search) ?? undefined,
+                    // Da URL, sem guardar nada no navegador (ver utm-da-visita).
+                    utm: utmDaTela ?? undefined,
                 }),
             })
 

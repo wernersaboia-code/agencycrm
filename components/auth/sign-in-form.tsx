@@ -1,5 +1,6 @@
 "use client"
 
+import { comUtm, utmDaUrl } from "@/lib/auth/origem-cadastro"
 import { useEffect, useMemo, useState } from "react"
 import type { ComponentType, FormEvent } from "react"
 import Link from "next/link"
@@ -44,6 +45,7 @@ const accessAreas: AccessArea[] = [
 export function SignInForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
+    const utmDaTela = utmDaUrl(searchParams.toString())
     const t = useTranslations("auth")
     const locale = useLocale() as Locale
     const [isLoading, setIsLoading] = useState(false)
@@ -63,10 +65,11 @@ export function SignInForm() {
     const cardHref = (redirect: string) => {
         const params = new URLSearchParams({ redirect })
         if (locale !== DEFAULT_LOCALE) params.set("lang", locale)
-        return `/sign-in?${params.toString()}`
+        return comUtm(`/sign-in?${params.toString()}`, utmDaTela)
     }
 
-    const signUpHref = locale !== DEFAULT_LOCALE ? `/sign-up?lang=${locale}` : "/sign-up"
+    // A utm que veio do funil na URL segue para o cadastro (ver utm-da-visita).
+    const signUpHref = comUtm(locale !== DEFAULT_LOCALE ? `/sign-up?lang=${locale}` : "/sign-up", utmDaTela)
 
     const erro = searchParams.get("erro")
     useEffect(() => {

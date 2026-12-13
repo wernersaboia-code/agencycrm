@@ -1,9 +1,8 @@
-// eslint-disable-next-line no-restricted-imports -- único uso restante é /sign-in, fora do segmento de locale
-import Link from "next/link"
 import Image from "next/image"
 import { getTranslations } from "next-intl/server"
 import { Link as LocaleLink } from "@/lib/i18n/navigation"
 import type { Locale } from "@/lib/i18n/locales"
+import { LinkComUtm } from "@/components/analytics/utm-da-visita"
 
 export async function MarketplaceFooter({ locale = "pt" }: { locale?: Locale }) {
     const t = await getTranslations({ locale, namespace: "footer" })
@@ -42,7 +41,7 @@ export async function MarketplaceFooter({ locale = "pt" }: { locale?: Locale }) 
                         <h4 className="mb-4 font-semibold">{t("accountTitle")}</h4>
                         <ul className="space-y-2 text-sm text-muted-foreground">
                             <li><LocaleLink href="/my-purchases" className="hover:text-foreground">{t("myPurchases")}</LocaleLink></li>
-                            <li><Link href={`/sign-in?lang=${locale}`} className="hover:text-foreground">{t("login")}</Link></li>
+                            <li><LinkComUtm href={`/sign-in?lang=${locale}`} className="hover:text-foreground">{t("login")}</LinkComUtm></li>
                         </ul>
                     </div>
 

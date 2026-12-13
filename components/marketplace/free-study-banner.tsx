@@ -7,6 +7,7 @@ import { Gift } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { useHrefComUtm } from "@/components/analytics/utm-da-visita"
 import { Link as LocaleLink } from "@/lib/i18n/navigation"
 
 /**
@@ -33,6 +34,7 @@ export function FreeStudyBanner({
 }) {
     const t = useTranslations("freeStudy")
     const locale = useLocale()
+    const signUpHref = useHrefComUtm(`/sign-up?lang=${locale}`)
     const { isAuthenticated, isLoading } = useAuth()
 
     if (isLoading) return null
@@ -63,7 +65,7 @@ export function FreeStudyBanner({
                 ) : (
                     // /sign-up fica fora do segmento de idioma: link puro, com o
                     // idioma no parâmetro para a tela abrir na língua certa.
-                    <NextLink href={`/sign-up?lang=${locale}`}>{t("bannerCta")}</NextLink>
+                    <NextLink href={signUpHref}>{t("bannerCta")}</NextLink>
                 )}
             </Button>
         </div>
