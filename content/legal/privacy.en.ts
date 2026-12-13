@@ -19,6 +19,7 @@ const privacyEn: LegalDocument = {
                 { kind: "paragrafo", texto: "We process the information needed to operate the service:" },
                 { kind: "lista", itens: [
                     "Account data: name, email and avatar, provided by you at sign-up and stored in our own authentication system.",
+                    "Sign-up origin, if you provide it: how you heard about Easy Prospect, answered optionally at sign-up, and the campaign identifier in the link that brought you to the sign-up page. None of this is stored in your browser.",
                     "Purchase data: items bought, amount, currency and download history.",
                     "Payment data: transaction identifiers at the payment provider. We neither receive nor store card numbers.",
                     "Site usage data: pages visited, country, device type and browser, counted in aggregate and without cookies. The measurement does not identify who visits.",
@@ -37,6 +38,7 @@ const privacyEn: LegalDocument = {
                     "Keeping sales records for the periods required: compliance with a legal obligation.",
                     "Measuring site usage in aggregate and logging technical errors to fix them: legitimate interest in keeping the site working and understanding how it is used.",
                     "Sending the free study requested through the form: consent, given by ticking the box in the form. When the download is made from your account: performance of the contract.",
+                    "Knowing which channels bring people to us (sign-up origin): legitimate interest in assessing which promotion channels work. The answer on how you heard about us is optional.",
                 ] },
             ],
         },

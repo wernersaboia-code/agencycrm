@@ -19,6 +19,7 @@ const privacyEs: LegalDocument = {
                 { kind: "paragrafo", texto: "Tratamos la información necesaria para operar el servicio:" },
                 { kind: "lista", itens: [
                     "Datos de cuenta: nombre, correo electrónico y avatar, facilitados por usted en el registro y almacenados en nuestro propio sistema de autenticación.",
+                    "Origen del registro, si lo indica: cómo conoció Easy Prospect, respondido de forma opcional en el registro, y el identificador de campaña presente en el enlace por el que llegó a la página de registro. Nada de esto se guarda en su navegador.",
                     "Datos de compra: artículos adquiridos, importe, moneda e historial de descargas.",
                     "Datos de pago: identificadores de la transacción en el proveedor de pago. No recibimos ni almacenamos números de tarjeta.",
                     "Datos de uso del sitio: páginas visitadas, país, tipo de dispositivo y navegador, contabilizados de forma agregada y sin cookies. La medición no identifica a quien visita.",
@@ -37,6 +38,7 @@ const privacyEs: LegalDocument = {
                     "Conservar registros de venta durante los plazos exigidos: cumplimiento de una obligación legal.",
                     "Medir el uso del sitio de forma agregada y registrar errores técnicos para corregirlos: interés legítimo en mantener el sitio en funcionamiento y entender cómo se usa.",
                     "Enviar el estudio gratuito solicitado mediante el formulario: consentimiento, otorgado al marcar la casilla del formulario. Cuando la descarga se hace desde la cuenta: ejecución del contrato.",
+                    "Saber por qué canales llegan las personas hasta nosotros (origen del registro): interés legítimo en evaluar qué canales de difusión funcionan. La respuesta sobre cómo nos conoció es opcional.",
                 ] },
             ],
         },

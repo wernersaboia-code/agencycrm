@@ -45,6 +45,27 @@ describe("registrarUsuario", () => {
         )
     })
 
+    it("guarda a origem do cadastro no metadata quando ela vem", async () => {
+        const deps = criarDeps()
+
+        await registrarUsuario(deps, {
+            ...ENTRADA,
+            origem: { origem: "linkedin", utm: { source: "linkedin", medium: "post", campaign: null } },
+        })
+
+        expect(deps.criarUsuario).toHaveBeenCalledWith(
+            expect.objectContaining({
+                metadata: expect.objectContaining({
+                    origem_declarada: "linkedin",
+                    utm_source: "linkedin",
+                    utm_medium: "post",
+                }),
+            })
+        )
+        const [{ metadata }] = (deps.criarUsuario as ReturnType<typeof vi.fn>).mock.calls[0]
+        expect(metadata).not.toHaveProperty("utm_campaign")
+    })
+
     it("monta o link de confirmacao apontando para /auth/confirm", async () => {
         const deps = criarDeps()
 

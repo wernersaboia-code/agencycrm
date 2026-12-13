@@ -66,7 +66,17 @@
             "step2Mkt": "2. Você entra direto nas suas compras pelo link.",
             "step3": "3. Nos próximos acessos, use este e-mail e a senha que acabou de criar.",
             "ctaMkt": "Explorar Catálogo",
-            "spamHint": "Não recebeu o email? Verifique a pasta de spam"
+            "spamHint": "Não recebeu o email? Verifique a pasta de spam",
+            "originLabel": "Como você conheceu o Easy Prospect? (opcional)",
+            "originPlaceholder": "Selecione, se quiser",
+            "origins": {
+                "linkedin": "LinkedIn",
+                "grupo": "Grupo ou comunidade online",
+                "google": "Busca no Google ou em outro buscador",
+                "indicacao": "Indicação de alguém",
+                "camara": "Câmara de comércio ou associação",
+                "outro": "Outro"
+            }
         }
     },
     "nav": {

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import type { UserRole, UserStatus } from '@prisma/client'
 import { localeFromUserLanguage } from '@/lib/i18n/user-locale'
 import { notificarOrbit } from '@/lib/orbit/events'
+import { origemDoMetadata } from '@/lib/auth/origem-cadastro'
 
 /**
  * O usuário local nasce no primeiro acesso, e "ler depois criar" tem uma
@@ -30,13 +31,19 @@ function isUniqueViolation(error: unknown): boolean {
  */
 async function notificarCadastro(
     user: { id: string; email: string; name: string | null },
-    locale: unknown
+    metadata: Record<string, unknown> | undefined
 ): Promise<void> {
+    const locale = metadata?.locale
+    const { origem, utm } = origemDoMetadata(metadata)
     await notificarOrbit("signup", {
         userId: user.id,
         email: user.email,
         name: user.name,
         locale: typeof locale === "string" ? locale.slice(0, 10) : null,
+        // Como a pessoa chegou: resposta do cadastro e utm da URL. O Orbit
+        // anota no lead; versao antiga do Orbit ignora os campos.
+        origin: origem,
+        utm,
     })
 }
 
@@ -100,7 +107,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
 
             try {
                 user = await prisma.user.create({ data, select })
-                await notificarCadastro(user, supabaseUser.user_metadata?.locale)
+                await notificarCadastro(user, supabaseUser.user_metadata)
             } catch (error) {
                 if (!isUniqueViolation(error)) throw error
                 user = await prisma.user.findUnique({ where: { id: supabaseUser.id }, select })
@@ -157,7 +164,7 @@ export async function getAuthenticatedDbUser(): Promise<AuthenticatedDbUser | nu
 
         try {
             user = await prisma.user.create({ data, select })
-            await notificarCadastro(user, supabaseUser.user_metadata?.locale)
+            await notificarCadastro(user, supabaseUser.user_metadata)
         } catch (error) {
             // Era esta a linha sem proteção: o P2002 subia até derrubar o
             // render com "Erro crítico" no primeiro acesso do cliente novo.

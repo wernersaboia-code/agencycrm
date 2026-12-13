@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card"
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales"
 import { PASSWORD_MIN_LENGTH, validarSenha, type PasswordProblem } from "@/lib/auth/password-policy"
+import { ORIGENS_DECLARADAS, utmDaUrl, type OrigemDeclarada } from "@/lib/auth/origem-cadastro"
 
 // A variante "CRM" saiu daqui: o CRM foi desabilitado para uso externo, e a
 // tela de login ja tinha fechado essa porta (area `crm` com visivel: false).
@@ -45,6 +46,7 @@ export function SignUpForm({
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [origem, setOrigem] = useState<OrigemDeclarada | "">("")
     const [erroDeSenha, setErroDeSenha] = useState<PasswordProblem | null>(null)
     const [isSuccess, setIsSuccess] = useState(false)
 
@@ -71,7 +73,16 @@ export function SignUpForm({
             const resposta = await fetch("/api/auth/sign-up", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, email, password, locale }),
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password,
+                    locale,
+                    origem: origem || undefined,
+                    // Lida da URL agora, sem guardar nada no navegador: so
+                    // existe quando o link da campanha traz direto ao cadastro.
+                    utm: utmDaUrl(window.location.search) ?? undefined,
+                }),
             })
 
             if (!resposta.ok) {
@@ -210,6 +221,24 @@ export function SignUpForm({
                                 {t(MENSAGEM_DE_SENHA[erroDeSenha])}
                             </p>
                         )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="origem">{t("signUp.originLabel")}</Label>
+                        <select
+                            id="origem"
+                            value={origem}
+                            onChange={(e) => setOrigem(e.target.value as OrigemDeclarada | "")}
+                            disabled={isLoading}
+                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <option value="">{t("signUp.originPlaceholder")}</option>
+                            {ORIGENS_DECLARADAS.map((valor) => (
+                                <option key={valor} value={valor}>
+                                    {t(`signUp.origins.${valor}`)}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
                     <div className="bg-gradient-to-r from-[#4a2c5a]/5 to-[#2ec4b6]/5 rounded-lg p-4 border border-[#2ec4b6]/20">

@@ -18,6 +18,7 @@ import { checkPersistentRateLimit, getClientIp } from "@/lib/rate-limit"
 import { getPublicAppUrl } from "@/lib/env"
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales"
 import { registrarUsuario, type CriarUsuarioResult } from "@/lib/auth/sign-up"
+import { ORIGENS_DECLARADAS, limparUtm } from "@/lib/auth/origem-cadastro"
 
 const corpoSchema = z.object({
     name: z.string().trim().min(1).max(120),
@@ -27,6 +28,17 @@ const corpoSchema = z.object({
     // porque hash de senha gigante e trabalho de CPU de graca para quem ataca.
     password: z.string().min(1).max(200),
     locale: z.string().optional(),
+    // Opcionais: "como nos conheceu?" e a utm da URL do cadastro. Valor fora
+    // da lista ou utm estranha nao barram o cadastro; so nao sao guardados.
+    origem: z.enum(ORIGENS_DECLARADAS).optional().catch(undefined),
+    utm: z
+        .object({
+            source: z.unknown().optional(),
+            medium: z.unknown().optional(),
+            campaign: z.unknown().optional(),
+        })
+        .optional()
+        .catch(undefined),
 })
 
 function localeDoCorpo(valor: string | undefined): Locale {
@@ -113,6 +125,16 @@ export async function POST(request: NextRequest) {
                 email: corpo.data.email,
                 password: corpo.data.password,
                 locale: localeDoCorpo(corpo.data.locale),
+                origem: {
+                    origem: corpo.data.origem ?? null,
+                    utm: corpo.data.utm
+                        ? {
+                              source: limparUtm(corpo.data.utm.source),
+                              medium: limparUtm(corpo.data.utm.medium),
+                              campaign: limparUtm(corpo.data.utm.campaign),
+                          }
+                        : null,
+                },
             }
         )
 

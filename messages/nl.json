@@ -66,7 +66,17 @@
             "step2Mkt": "2. Via de link komt u direct bij uw aankopen.",
             "step3": "3. Gebruik bij volgende keren dit e-mailadres en het wachtwoord dat u zojuist heeft aangemaakt.",
             "ctaMkt": "Catalogus verkennen",
-            "spamHint": "Geen e-mail ontvangen? Controleer uw spammap"
+            "spamHint": "Geen e-mail ontvangen? Controleer uw spammap",
+            "originLabel": "Hoe heeft u Easy Prospect leren kennen? (optioneel)",
+            "originPlaceholder": "Kies, als u wilt",
+            "origins": {
+                "linkedin": "LinkedIn",
+                "grupo": "Online groep of community",
+                "google": "Google of een andere zoekmachine",
+                "indicacao": "Aanbeveling van iemand",
+                "camara": "Kamer van koophandel of brancheorganisatie",
+                "outro": "Anders"
+            }
         }
     },
     "nav": {

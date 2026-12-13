@@ -19,6 +19,7 @@ const privacyNl: LegalDocument = {
                 { kind: "paragrafo", texto: "Wij verwerken de informatie die nodig is om de dienst te laten werken:" },
                 { kind: "lista", itens: [
                     "Accountgegevens: naam, e-mailadres en avatar, door u opgegeven bij de registratie en opgeslagen in ons eigen authenticatiesysteem.",
+                    "Herkomst van de registratie, als u die opgeeft: hoe u Easy Prospect heeft leren kennen, optioneel beantwoord bij de registratie, en de campagnecode in de link waarmee u op de registratiepagina kwam. Niets hiervan wordt in uw browser opgeslagen.",
                     "Aankoopgegevens: gekochte items, bedrag, valuta en downloadgeschiedenis.",
                     "Betaalgegevens: transactiekenmerken bij de betaaldienstverlener. Wij ontvangen en bewaren geen kaartnummers.",
                     "Gebruiksgegevens van de site: bezochte pagina's, land, type apparaat en browser, geaggregeerd en zonder cookies geteld. De meting identificeert bezoekers niet.",
@@ -37,6 +38,7 @@ const privacyNl: LegalDocument = {
                     "Verkoopgegevens bewaren gedurende de vereiste termijnen: nakoming van een wettelijke verplichting.",
                     "Het gebruik van de site geaggregeerd meten en technische fouten vastleggen om ze op te lossen: gerechtvaardigd belang om de site werkend te houden en te begrijpen hoe die wordt gebruikt.",
                     "De via het formulier aangevraagde gratis studie toesturen: toestemming, die u geeft door het vakje in het formulier aan te vinken. Wanneer u via uw account downloadt: uitvoering van de overeenkomst.",
+                    "Weten via welke kanalen mensen bij ons komen (herkomst van de registratie): gerechtvaardigd belang bij het beoordelen welke promotiekanalen werken. Het antwoord op hoe u ons heeft leren kennen is optioneel.",
                 ] },
             ],
         },

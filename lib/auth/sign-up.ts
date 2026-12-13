@@ -13,6 +13,7 @@ import type { Locale } from "@/lib/i18n/locales"
 import { validarSenha, type PasswordProblem } from "./password-policy"
 import { generateSignupConfirmationEmail } from "@/lib/email/templates/signup-confirmation"
 import { generateAccountExistsEmail } from "@/lib/email/templates/account-exists"
+import { metadataDeOrigem, type OrigemDoCadastro } from "./origem-cadastro"
 
 /** Para onde a pessoa vai depois de confirmar. O CRM nao e destino de cadastro externo. */
 const DESTINO_APOS_CONFIRMAR = "/my-purchases"
@@ -22,6 +23,8 @@ export type SignUpInput = {
     email: string
     password: string
     locale: Locale
+    /** Como a pessoa chegou; vai no metadata e dali para o lead no Orbit. */
+    origem?: OrigemDoCadastro
 }
 
 export type CriarUsuarioResult =
@@ -81,6 +84,7 @@ export async function registrarUsuario(
                 // A variante CRM saiu da tela; todo cadastro externo e do
                 // marketplace.
                 source: "marketplace",
+                ...(input.origem ? metadataDeOrigem(input.origem) : {}),
             },
         })
     } catch (error) {

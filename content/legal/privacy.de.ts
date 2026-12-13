@@ -19,6 +19,7 @@ const privacyDe: LegalDocument = {
                 { kind: "paragrafo", texto: "Wir verarbeiten die Informationen, die für den Betrieb des Dienstes erforderlich sind:" },
                 { kind: "lista", itens: [
                     "Kontodaten: Name, E-Mail-Adresse und Avatar, die Sie bei der Registrierung angeben und die in unserem eigenen Authentifizierungssystem gespeichert werden.",
+                    "Herkunft der Registrierung, sofern Sie sie angeben: wie Sie auf Easy Prospect aufmerksam geworden sind, freiwillig bei der Registrierung beantwortet, sowie die Kampagnenkennung im Link, über den Sie auf die Registrierungsseite gelangt sind. Nichts davon wird in Ihrem Browser gespeichert.",
                     "Kaufdaten: erworbene Artikel, Betrag, Währung und Download-Verlauf.",
                     "Zahlungsdaten: Transaktionskennungen beim Zahlungsdienstleister. Wir erhalten und speichern keine Kartennummern.",
                     "Nutzungsdaten der Website: aufgerufene Seiten, Land, Gerätetyp und Browser, aggregiert und ohne Cookies gezählt. Die Messung identifiziert die Besucher nicht.",
@@ -37,6 +38,7 @@ const privacyDe: LegalDocument = {
                     "Verkaufsunterlagen für die vorgeschriebenen Fristen aufbewahren: Erfüllung einer rechtlichen Verpflichtung.",
                     "Die Nutzung der Website aggregiert messen und technische Fehler protokollieren, um sie zu beheben: berechtigtes Interesse daran, die Website funktionsfähig zu halten und zu verstehen, wie sie genutzt wird.",
                     "Die über das Formular angeforderte kostenlose Studie zusenden: Einwilligung, die Sie durch Ankreuzen des Kästchens im Formular erteilen. Wenn der Download über Ihr Konto erfolgt: Vertragserfüllung.",
+                    "Erfahren, über welche Kanäle Menschen zu uns finden (Herkunft der Registrierung): berechtigtes Interesse an der Bewertung, welche Werbekanäle funktionieren. Die Angabe, wie Sie auf uns aufmerksam geworden sind, ist freiwillig.",
                 ] },
             ],
         },
