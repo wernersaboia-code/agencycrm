@@ -4,7 +4,8 @@
 #   45 5 * * *         bash /home/deploy/easyprospect-dados/backup.sh completo >> /home/deploy/easyprospect-dados/backup.log 2>&1
 #
 # Fica em ./backups (14 dias de banco, 2 cópias dos arquivos) e, cifrado com age,
-# no R2. A configuração do R2 vem de backup-r2.env, no formato do Foodie:
+# no R2 por 30 dias (RETENCAO_R2 no backup-r2.env muda o prazo). A configuração
+# do R2 vem de backup-r2.env, no formato do Foodie:
 #   RCLONE_CONFIG, RCLONE_REMOTE, R2_BUCKET, AGE_PUBLIC_KEY_FILE e, opcional, HEALTHCHECK_URL
 # Sem ela, a cópia local é feita e o script sai com erro. Volta: restaurar.sh.
 set -euo pipefail
@@ -71,3 +72,15 @@ DESTINO="$RCLONE_REMOTE:$R2_BUCKET/$(date -u +%Y/%m/%d)/$HORA"
 rclone --config "$RCLONE_CONFIG" copy "$TMP/r2" "$DESTINO"
 rclone --config "$RCLONE_CONFIG" check --one-way --size-only "$TMP/r2" "$DESTINO" 2>/dev/null
 echo "$HORA $MODO: ${#ENVIAR[@]} arquivo(s) cifrado(s) no R2"
+
+# Retenção no R2: sem ela, o tar diário dos arquivos (~133 MB) passa dos 10 GB
+# gratuitos em uns 2 meses. Só roda depois de esta cópia chegar e ser conferida
+# (o set -e já saiu acima se não chegou), só mexe nas pastas datadas
+# (AAAA/MM/DD) e não derruba o backup se falhar: o que importa já está lá.
+RETENCAO_R2="${RETENCAO_R2:-30d}"
+if rclone --config "$RCLONE_CONFIG" delete --min-age "$RETENCAO_R2" \
+        --include '/20[0-9][0-9]/**' "$RCLONE_REMOTE:$R2_BUCKET" 2>"$TMP/retencao.err"; then
+    echo "$HORA $MODO: R2 sem cópias com mais de $RETENCAO_R2"
+else
+    echo "AVISO: retenção do R2 falhou: $(tail -n 1 "$TMP/retencao.err")"
+fi
